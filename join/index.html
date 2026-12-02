@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Join your team · StockFlow</title>
+  <style>
+    :root { color-scheme: light dark; --ink: #25332B; --sub: #647068; --bg: #F5F7F3; --card: #fff; --line: #DDE3DC; --field: #F5F7F3; --green: #1F8F4E; --red: #B3261E; }
+    @media (prefers-color-scheme: dark) { :root { --ink: #E7ECE7; --sub: #93A096; --bg: #111512; --card: #1A201C; --line: #2C352F; --field: #111512; --red: #F2B8B5; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+    main { max-width: 460px; margin: 0 auto; padding: 40px 20px; }
+    .card { background: var(--card); border-radius: 22px; padding: 26px 22px; box-shadow: 0 6px 24px rgba(0,0,0,.08); }
+    h1 { font-size: 24px; line-height: 1.25; margin: 14px 0 6px; }
+    p { color: var(--sub); margin: 8px 0; }
+    label { display: block; font-weight: 700; margin: 18px 0 6px; }
+    .hint { font-size: 14px; color: var(--sub); margin-top: 6px; }
+    input { font: inherit; width: 100%; min-height: 50px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--field); color: var(--ink); }
+    input:focus { outline: 3px solid color-mix(in srgb, var(--green) 40%, transparent); border-color: var(--green); }
+    .btn { display: flex; align-items: center; justify-content: center; font: inherit; font-weight: 800; border: 0; border-radius: 999px; min-height: 52px; padding: 0 24px; width: 100%; margin-top: 22px; background: var(--green); color: #fff; cursor: pointer; text-decoration: none; }
+    .btn.ghost { background: transparent; color: var(--green); margin-top: 10px; }
+    .btn[disabled] { opacity: .5; cursor: default; }
+    .err { color: var(--red); font-weight: 700; min-height: 22px; margin-top: 14px; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <svg width="52" height="52" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1F8F4E"/><path fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 19c0-2.8 2.2-5 5-5s5 2.2 5 5M16 8v6M13 11h6"/></svg>
+
+    <section id="loading"><h1>Opening your invite…</h1></section>
+
+    <section id="invalid" hidden>
+      <h1>This invite no longer works</h1>
+      <p>It may have expired or been cancelled. Ask the shop owner to send a new one.</p>
+    </section>
+
+    <section id="no-session" hidden>
+      <h1 data-t="title">Join your team</h1>
+      <p>Open this page from the link in your invite email.</p>
+      <a class="btn ghost" data-open-app href="#">I already use StockFlow</a>
+    </section>
+
+    <section id="setup" hidden>
+      <h1 data-t="title">Join your team</h1>
+      <p data-t="sub"></p>
+      <form id="setup-form" novalidate>
+        <label for="name">Your name</label>
+        <input id="name" autocomplete="name" required placeholder="e.g. Ada Obi">
+        <div class="hint">Your team sees this.</div>
+
+        <label for="username">Username</label>
+        <input id="username" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="ada" maxlength="24">
+        <div class="hint" id="username-hint">3–24 letters, numbers, . or _</div>
+
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="new-password" required minlength="6">
+        <div class="hint">At least 6 characters. You sign in to the app with your email and this.</div>
+
+        <div class="err" id="setup-err" role="alert" aria-live="assertive"></div>
+        <button class="btn" type="submit" id="setup-go">Join</button>
+      </form>
+    </section>
+
+    <section id="existing" hidden>
+      <h1 data-t="title">Join your team</h1>
+      <p data-t="sub"></p>
+      <p>You already have a StockFlow account. Open the app to accept and pick your username.</p>
+      <a class="btn" data-open-app href="#">Open StockFlow</a>
+      <a class="btn ghost" href="https://stockflowhome.vercel.app/#beta">Get the app</a>
+    </section>
+
+    <section id="wrong" hidden>
+      <h1>Different account</h1>
+      <p id="wrong-msg"></p>
+      <button class="btn ghost" id="sign-out" type="button">Sign out</button>
+    </section>
+
+    <section id="done" hidden>
+      <h1>You're in 🎉</h1>
+      <p id="done-msg"></p>
+      <a class="btn" data-open-app-plain href="stockflow://">Open StockFlow</a>
+      <a class="btn ghost" href="https://stockflowhome.vercel.app/#beta">Get the app</a>
+    </section>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+  // StockFlow staff invite (md-app migration 20261222000001). The invite email's link signs the person
+  // in and comes back here with ?invite=<token> and the session in the address. Someone new picks their
+  // name, username and password here; someone who already had an account is sent into the app to accept.
+  // Only the public key is used: the database checks the signed-in email matches the invite.
+  (function () {
+    'use strict';
+    var SUPABASE_URL = 'https://fpshdyotujchfdwasqxn.supabase.co';
+    var SUPABASE_KEY = 'sb_publishable__hAxNx0fuuoCQOAmRkkR3A_7nmyksie';
+    var USERNAME_OK = /^[a-z0-9._]{3,24}$/;
+
+    var token = new URLSearchParams(location.search).get('invite') || '';
+    var $ = function (id) { return document.getElementById(id); };
+    var sections = ['loading', 'invalid', 'no-session', 'setup', 'existing', 'wrong', 'done'];
+    function show(id) { sections.forEach(function (s) { $(s).hidden = s !== id; }); }
+
+    var appLink = 'stockflow://join?invite=' + encodeURIComponent(token);
+    document.querySelectorAll('[data-open-app]').forEach(function (a) { a.href = appLink; });
+
+    if (!token || !window.supabase || !window.supabase.createClient) { show('invalid'); return; }
+    var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { flowType: 'implicit', detectSessionInUrl: true, persistSession: true },
+    });
+
+    var preview = null;
+    function fillTitles() {
+      var shop = preview.shop_name || 'your shop';
+      document.querySelectorAll('[data-t="title"]').forEach(function (el) { el.textContent = 'Join ' + shop; });
+      document.querySelectorAll('[data-t="sub"]').forEach(function (el) {
+        el.textContent = 'You were invited as ' + (preview.role_label || 'staff') + '.';
+      });
+    }
+    function usernameHint() {
+      var u = $('username').value.trim().toLowerCase();
+      $('username-hint').textContent = '3–24 letters, numbers, . or _' +
+        (preview && preview.shop_tag ? '. You’ll be ' + (u || 'username') + '@' + preview.shop_tag : '');
+    }
+    $('username').addEventListener('input', function () {
+      var clean = this.value.replace(/[^a-zA-Z0-9._]/g, '');
+      if (clean !== this.value) this.value = clean;
+      usernameHint();
+    });
+
+    var FRIENDLY = {
+      USERNAME_TAKEN: 'That username is taken in this shop. Try another.',
+      INVALID_USERNAME: 'Use 3–24 letters, numbers, . or _, no spaces.',
+      INVALID_NAME: 'Add your name.',
+      INVALID_INVITE: 'This invite no longer works. Ask the owner for a new one.',
+      EMAIL_MISMATCH: 'This invite was sent to a different email.',
+      ALREADY_MEMBER: 'This account already belongs to a shop.',
+    };
+    function friendly(msg) {
+      msg = msg || '';
+      for (var k in FRIENDLY) if (msg.indexOf(k) !== -1) return FRIENDLY[k];
+      return 'Something went wrong. Try again.';
+    }
+
+    async function start() {
+      var res = await sb.rpc('email_invite_preview', { p_token: token });
+      preview = res.data;
+      if (res.error || !preview || !preview.valid) { show('invalid'); return; }
+      fillTitles();
+      usernameHint();
+
+      var s = await sb.auth.getSession();
+      var user = s.data && s.data.session && s.data.session.user;
+      // Drop the sign-in tokens from the address bar.
+      history.replaceState(null, '', location.pathname + '?invite=' + encodeURIComponent(token));
+      if (!user) { show('no-session'); return; }
+      if ((user.email || '').toLowerCase() !== preview.email) {
+        $('wrong-msg').textContent = 'You’re signed in as ' + user.email + ', but this invite is for ' + preview.email + '.';
+        show('wrong');
+        return;
+      }
+      var meta = user.user_metadata || {};
+      if (meta.invited_via === 'staff_invite') {
+        if (meta.full_name) $('name').value = meta.full_name;
+        show('setup');
+        $('name').focus();
+      } else {
+        show('existing');
+      }
+    }
+
+    $('setup-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var name = $('name').value.trim();
+      var username = $('username').value.trim().toLowerCase();
+      var password = $('password').value;
+      var err = $('setup-err');
+      if (!name) { err.textContent = 'Add your name.'; $('name').focus(); return; }
+      if (!USERNAME_OK.test(username)) { err.textContent = FRIENDLY.INVALID_USERNAME; $('username').focus(); return; }
+      if (password.length < 6) { err.textContent = 'Password needs at least 6 characters.'; $('password').focus(); return; }
+      err.textContent = '';
+      var go = $('setup-go');
+      go.disabled = true; go.textContent = 'Joining…';
+      try {
+        var acc = await sb.rpc('accept_email_invite', { p_token: token, p_username: username, p_display_name: name });
+        if (acc.error) { err.textContent = friendly(acc.error.message); return; }
+        var up = await sb.auth.updateUser({ password: password, data: { full_name: name, invited_via: null } });
+        $('done-msg').textContent = up.error
+          ? 'You joined, but your password wasn’t saved. In the app, tap “Forgot password” with ' + preview.email + '.'
+          : 'Open StockFlow and sign in with ' + preview.email + ' and your new password.';
+        await sb.auth.signOut({ scope: 'local' });
+        show('done');
+      } catch (x) {
+        err.textContent = 'No connection. Try again.';
+      } finally {
+        go.disabled = false; go.textContent = 'Join';
+      }
+    });
+
+    $('sign-out').addEventListener('click', async function () {
+      await sb.auth.signOut({ scope: 'local' });
+      show('no-session');
+    });
+
+    start().catch(function () { show('invalid'); });
+  })();
+</script>
+</body>
+</html>
