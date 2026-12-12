@@ -1142,7 +1142,7 @@
 
       var VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.0,1.0);}';
       var FS = [
-        'precision highp float;',
+        '#ifdef GL_FRAGMENT_PRECISION_HIGH','precision highp float;','#else','precision mediump float;','#endif',
         'uniform vec2 u_res;uniform float u_dpr;uniform float u_t;uniform float u_ph;uniform float u_lv;uniform float u_amp;',
         'uniform float u_flame;uniform float u_fill;uniform float u_sat;uniform float u_warm;uniform float u_en;uniform float u_halo;',
         'uniform float u_R;uniform float u_light;uniform float u_ang;',
