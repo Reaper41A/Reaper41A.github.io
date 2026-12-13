@@ -470,6 +470,18 @@
       .beta-ripples, .drop { display: none; }
     }
 
+
+    .route-key { display: flex; gap: 16px; margin-top: 12px; font-size: 13.5px; font-weight: 600; color: var(--sub); }
+    .route-key span { display: inline-flex; align-items: center; gap: 7px; }
+    .route-key i { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font: 800 11px/1 var(--body, inherit); font-style: normal; color: #fff; background: var(--green); }
+    .route-key i.me { width: 12px; height: 12px; background: var(--ink); }
+    .store i.ico { display: grid; place-items: center; color: var(--green-ink); }
+    .store i.ico svg { width: 28px; height: 28px; }
+    .crew { display: flex; justify-content: center; }
+    .crew span { position: relative; width: 44px; height: 44px; margin-left: -8px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; font-weight: 800; color: var(--green-ink); background: var(--green-soft); box-shadow: 0 0 0 3px rgba(255,255,255,.95); }
+    .crew span:first-child { margin-left: 0; }
+    .crew span.on::after { content: ""; position: absolute; right: 0; bottom: 1px; width: 11px; height: 11px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 2px #fff; }
+    .crew-note { margin-top: 8px; text-align: center; font-size: 13px; font-weight: 600; color: var(--faint); }
     /* Shopflow and Dropflow pages: the same glass and water, in each app's own colour. */
     .chat-art { display: grid; gap: 8px; margin-top: 18px; }
     .chat-art span { max-width: 82%; padding: 9px 13px; border-radius: 16px; font-size: 13.5px; font-weight: 600; background: rgba(255,255,255,.9); box-shadow: inset 0 0 0 1px var(--hair); }
@@ -502,10 +514,10 @@
     .offer .o-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
     .offer .o-btns span { display: grid; place-items: center; min-height: 44px; border-radius: 999px; font-size: 14.5px; font-weight: 700; background: rgba(255,255,255,.9); box-shadow: inset 0 0 0 1px var(--hair); }
     .offer .o-btns span.take { color: #fff; background: var(--green); box-shadow: none; }
-    .route { position: relative; margin-top: 18px; height: 120px; border-radius: 18px; background: linear-gradient(160deg, rgba(255,255,255,.85), rgba(255,255,255,.55)); box-shadow: inset 0 0 0 1px var(--hair); overflow: hidden; }
+    .route { position: relative; margin-top: 18px; height: 150px; border-radius: 18px; background: linear-gradient(160deg, rgba(255,255,255,.85), rgba(255,255,255,.55)); box-shadow: inset 0 0 0 1px var(--hair); overflow: hidden; }
     .route svg.path { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .route .stop { position: absolute; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; color: #fff; background: var(--green); box-shadow: 0 6px 14px -6px rgba(0,0,0,.4); }
-    .route .me { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 5px rgba(255,255,255,.9); }
+    .route .stop { position: absolute; transform: translate(-50%,-50%); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; color: #fff; background: var(--green); box-shadow: 0 6px 14px -6px rgba(0,0,0,.4); }
+    .route .me { position: absolute; transform: translate(-50%,-50%); width: 14px; height: 14px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 5px rgba(255,255,255,.9); }
     @media (prefers-reduced-motion: reduce) { .play .offer .o-clock i { animation: none; } }
 
   </style>
@@ -682,10 +694,11 @@
             <p>Google Maps opens with the shop first, then the customer.</p>
             <div class="route" aria-hidden="true">
               <svg class="path" viewBox="0 0 300 120" preserveAspectRatio="none"><path d="M30 92C80 92 90 40 140 44S220 90 268 30" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="7 7" opacity=".35"/></svg>
-              <span class="me" style="left:23px;top:85px"></span>
-              <span class="stop" style="left:125px;top:29px">1</span>
-              <span class="stop" style="left:253px;top:15px">2</span>
+              <span class="me" style="left:10%;top:76.7%"></span>
+              <span class="stop" style="left:46.7%;top:36.7%">1</span>
+              <span class="stop" style="left:89.3%;top:25%">2</span>
             </div>
+            <div class="route-key" aria-hidden="true"><span><i class="me"></i>You</span><span><i>1</i>The shop</span><span><i>2</i>The customer</span></div>
           </article>
 
           <article class="cell glass c-insight reveal" data-play>
@@ -710,7 +723,8 @@
             <h3>Your team, your rules</h3>
             <p>Invite riders with a code. Managers add riders, and dispatchers hand out jobs and see who’s on duty.</p>
             <div class="art" aria-hidden="true">
-              <div class="pin"><i style="--d:0s"></i><i style="--d:.15s"></i><i style="--d:.3s"></i><i style="--d:.45s"></i><i style="--d:.6s"></i><i style="--d:.75s"></i></div>
+              <div class="crew"><span class="on">T</span><span class="on">A</span><span>K</span><span class="on">F</span><span>J</span></div>
+              <div class="crew-note">3 of 5 riders on duty</div>
               <div class="perm"><div>Hand out jobs<span class="switch on"></span></div><div>Withdraw money<span class="switch"></span></div></div>
             </div>
           </article>
@@ -730,9 +744,9 @@
             <p>Take up to four jobs on one run. Each fare is fixed by its own distance, so a detour never costs you.</p>
             <div class="art" aria-hidden="true">
               <div class="store">
-                <div><i></i><b>Job 1 · Lekki</b><small>₦1,800</small></div>
-                <div><i></i><b>Job 2 · Ajah</b><small>₦2,400</small></div>
-                <div><i></i><b>Job 3 · VGC</b><small>₦2,000</small></div>
+                <div><i class="ico"><svg><use href="#i-bag"/></svg></i><b>Job 1 · Lekki</b><small>₦1,800</small></div>
+                <div><i class="ico"><svg><use href="#i-box"/></svg></i><b>Job 2 · Ajah</b><small>₦2,400</small></div>
+                <div><i class="ico"><svg><use href="#i-receipt"/></svg></i><b>Job 3 · VGC</b><small>₦2,000</small></div>
               </div>
               <div class="paid-row"><svg><use href="#i-lock"/></svg>Your location is shared only while you’re on duty.</div>
             </div>

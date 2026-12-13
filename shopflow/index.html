@@ -470,6 +470,18 @@
       .beta-ripples, .drop { display: none; }
     }
 
+
+    .route-key { display: flex; gap: 16px; margin-top: 12px; font-size: 13.5px; font-weight: 600; color: var(--sub); }
+    .route-key span { display: inline-flex; align-items: center; gap: 7px; }
+    .route-key i { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font: 800 11px/1 var(--body, inherit); font-style: normal; color: #fff; background: var(--green); }
+    .route-key i.me { width: 12px; height: 12px; background: var(--ink); }
+    .store i.ico { display: grid; place-items: center; color: var(--green-ink); }
+    .store i.ico svg { width: 28px; height: 28px; }
+    .crew { display: flex; justify-content: center; }
+    .crew span { position: relative; width: 44px; height: 44px; margin-left: -8px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; font-weight: 800; color: var(--green-ink); background: var(--green-soft); box-shadow: 0 0 0 3px rgba(255,255,255,.95); }
+    .crew span:first-child { margin-left: 0; }
+    .crew span.on::after { content: ""; position: absolute; right: 0; bottom: 1px; width: 11px; height: 11px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 2px #fff; }
+    .crew-note { margin-top: 8px; text-align: center; font-size: 13px; font-weight: 600; color: var(--faint); }
     /* Shopflow and Dropflow pages: the same glass and water, in each app's own colour. */
     .chat-art { display: grid; gap: 8px; margin-top: 18px; }
     .chat-art span { max-width: 82%; padding: 9px 13px; border-radius: 16px; font-size: 13.5px; font-weight: 600; background: rgba(255,255,255,.9); box-shadow: inset 0 0 0 1px var(--hair); }
@@ -502,10 +514,10 @@
     .offer .o-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
     .offer .o-btns span { display: grid; place-items: center; min-height: 44px; border-radius: 999px; font-size: 14.5px; font-weight: 700; background: rgba(255,255,255,.9); box-shadow: inset 0 0 0 1px var(--hair); }
     .offer .o-btns span.take { color: #fff; background: var(--green); box-shadow: none; }
-    .route { position: relative; margin-top: 18px; height: 120px; border-radius: 18px; background: linear-gradient(160deg, rgba(255,255,255,.85), rgba(255,255,255,.55)); box-shadow: inset 0 0 0 1px var(--hair); overflow: hidden; }
+    .route { position: relative; margin-top: 18px; height: 150px; border-radius: 18px; background: linear-gradient(160deg, rgba(255,255,255,.85), rgba(255,255,255,.55)); box-shadow: inset 0 0 0 1px var(--hair); overflow: hidden; }
     .route svg.path { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .route .stop { position: absolute; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; color: #fff; background: var(--green); box-shadow: 0 6px 14px -6px rgba(0,0,0,.4); }
-    .route .me { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 5px rgba(255,255,255,.9); }
+    .route .stop { position: absolute; transform: translate(-50%,-50%); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; color: #fff; background: var(--green); box-shadow: 0 6px 14px -6px rgba(0,0,0,.4); }
+    .route .me { position: absolute; transform: translate(-50%,-50%); width: 14px; height: 14px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 5px rgba(255,255,255,.9); }
     @media (prefers-reduced-motion: reduce) { .play .offer .o-clock i { animation: none; } }
 
   </style>
@@ -730,9 +742,9 @@
             <p>Report a damaged, wrong or missing item with photos while your money is still held. The shop has 48 hours to answer before our team steps in.</p>
             <div class="art" aria-hidden="true">
               <div class="store">
-                <div><i></i><b>You report it</b><small>With photos</small></div>
-                <div><i></i><b>Shop answers</b><small>Within 48 hours</small></div>
-                <div><i></i><b>Refunded</b><small>To your wallet</small></div>
+                <div><i class="ico"><svg><use href="#i-pen"/></svg></i><b>You report it</b><small>With photos</small></div>
+                <div><i class="ico"><svg><use href="#i-store"/></svg></i><b>Shop answers</b><small>Within 48 hours</small></div>
+                <div><i class="ico"><svg><use href="#i-naira"/></svg></i><b>Refunded</b><small>To your wallet</small></div>
               </div>
               <div class="paid-row"><svg><use href="#i-lock"/></svg>Your money stays held until it’s settled.</div>
             </div>
