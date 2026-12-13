@@ -1,7 +1,7 @@
 /* Shared look for the legal pages: privacy.html, terms.html, changes.html.
    Same glass and water as the homepage, kept calm for reading: one brand colour, a still pool. */
-@font-face { font-family: "Bricolage Grotesque"; src: url("/fonts/bricolage-grotesque.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
-@font-face { font-family: "Bricolage Grotesque"; src: url("/fonts/bricolage-grotesque-naira.woff2") format("woff2"); font-weight: 200 800; font-display: swap; unicode-range: U+20A6; }
+@font-face { font-family: "Bricolage Grotesque"; src: url("fonts/bricolage-grotesque.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Bricolage Grotesque"; src: url("fonts/bricolage-grotesque-naira.woff2") format("woff2"); font-weight: 200 800; font-display: swap; unicode-range: U+20A6; }
 :root {
   color-scheme: light;
   --bg: #E9F5EE; --ink: #0B1F15; --sub: #3D5146; --faint: #5E7166;
