@@ -6,1071 +6,377 @@
   <title>Dropflow · Deliver for the shops around you</title>
   <meta name="description" content="Dropflow brings riders and delivery companies paid jobs from shops nearby. Take a job, collect it, hand it over with a code, and your share is paid to your wallet. Join the Android beta.">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#F1ECFB">
+  <meta name="theme-color" content="#0D0624">
   <meta property="og:title" content="Dropflow · Deliver for the shops around you">
   <meta property="og:description" content="Paid delivery jobs from shops near you, with fares set up front. Ride solo or run a company. Join the Dropflow beta on Android.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='8' y='12' width='48' height='42' rx='9' fill='%237B3FF2'/%3E%3Cpath d='M10 64H46L58 80H70.5M69 28L78.1 71.7M61 26H71' fill='none' stroke='%231A1A1F' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='81' r='9.5' fill='none' stroke='%231A1A1F' stroke-width='7'/%3E%3Ccircle cx='80' cy='81' r='9.5' fill='none' stroke='%231A1A1F' stroke-width='7'/%3E%3C/svg%3E">
   <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/previews/previews.css">
   <style>
-    /* Fonts are served from /fonts so the page makes no third-party font request. */
-    @font-face { font-family: "Bricolage Grotesque"; src: url("/fonts/bricolage-grotesque.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
-    @font-face { font-family: "Bricolage Grotesque"; src: url("/fonts/bricolage-grotesque-naira.woff2") format("woff2"); font-weight: 200 800; font-display: swap; unicode-range: U+20A6; }
-    @font-face { font-family: "Caveat"; src: url("/fonts/caveat.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
-    @font-face { font-family: "Caveat"; src: url("/fonts/caveat-naira.woff2") format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+20A6; }
-
-    /*
-      One brand colour (the app's own) with ink and glass. Water is the motif: slow waves,
-      light that drifts, ripples where you tap. Every loop is slow and even; nothing bounces.
-    */
-    :root {
-      color-scheme: light;
-      --bg: #ECE9F5; --ink: #120B1F; --sub: #514961; --faint: #827C92;
-      --green: #4B0EC5; --green-ink: #36098F; --green-deep: #200550; --forest: #170633;
-      --green-soft: rgba(75,14,197, .12); --foam: #F6F4FB;
-      /* What's new groups in beta.js read these three. Kept to one family on purpose. */
-      --drop: #6E3BB7; --shop: #7E778F;
-      --danger: #C22F35; --wait: #8A5A00;
-      --glass: linear-gradient(140deg, rgba(255,255,255,.78), rgba(255,255,255,.46));
-      --glass-solid: rgba(255,255,255,.86);
-      --glass-edge: rgba(255,255,255,.82);
-      --hair: rgba(18,11,31, .09);
-      --lift: 0 1px 0 rgba(255,255,255,.9) inset, 0 24px 60px -30px rgba(26,6,60, .38), 0 2px 6px -2px rgba(26,6,60, .08);
-      --r-xl: 36px; --r-lg: 28px; --r-md: 20px;
-      --ease: cubic-bezier(.22, .61, .36, 1);
-      --display: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      --hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: hidden; overflow-x: clip; scroll-padding-top: 100px; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.6 var(--display); overflow-x: hidden; overflow-x: clip; -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; }
-    a { color: inherit; }
-    img, svg { display: block; }
-    p { margin: 0; }
-    h1, h2, h3 { margin: 0; font-weight: 800; letter-spacing: -0.035em; line-height: 1.02; text-wrap: balance; }
-    h2 { font-size: clamp(34px, 5vw, 60px); }
-    h3 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
-    .wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 20px; }
-    .narrow { max-width: 820px; margin: 0 auto; }
-    .lead { color: var(--sub); font-size: clamp(17px, 1.5vw, 20px); line-height: 1.55; max-width: 58ch; }
-    .section { padding: clamp(72px, 10vw, 130px) 0; position: relative; }
-    .section.flush { padding-top: 0; }
-    .head { margin-bottom: clamp(32px, 4.5vw, 56px); }
-    .head.center { text-align: center; }
-    .head.center .lead { margin-left: auto; margin-right: auto; }
-    .head h2 { max-width: 17ch; }
-    .head.center h2 { margin: 0 auto; }
-    .head .lead { margin-top: 18px; }
-    .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; letter-spacing: .02em; color: var(--green-ink); margin-bottom: 14px; }
-    .eyebrow::before { content: ""; width: 18px; height: 2px; border-radius: 2px; background: currentColor; }
-
-    /* ---------- The water behind everything ---------- */
-    .pool { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: radial-gradient(120% 80% at 50% -10%, #F7F6FC 0%, var(--bg) 55%, #E2DDF0 100%); }
-    .pool i { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .55; will-change: transform; animation: drift 38s var(--ease) infinite alternate; }
-    .pool i:nth-child(1) { width: 52vmax; height: 52vmax; left: -14vmax; top: -18vmax; background: radial-gradient(circle, #B59FE6, transparent 65%); }
-    .pool i:nth-child(2) { width: 46vmax; height: 46vmax; right: -16vmax; top: 18vh; background: radial-gradient(circle, #D7C9F2, transparent 65%); animation-duration: 46s; animation-delay: -12s; }
-    .pool i:nth-child(3) { width: 40vmax; height: 40vmax; left: 20vw; bottom: -20vmax; background: radial-gradient(circle, #A88EDC, transparent 65%); animation-duration: 54s; animation-delay: -24s; opacity: .4; }
-    @keyframes drift { 0% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(4vmax, 3vmax, 0); } 100% { transform: translate3d(-3vmax, 5vmax, 0); } }
-
-    /* ---------- Glass ---------- */
-    .glass { background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7); border: 1px solid var(--glass-edge); box-shadow: var(--lift); }
-    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background: var(--glass-solid); } }
-
-    /* ---------- Buttons: pills, a light sheen, and a ripple where you press ---------- */
-    .btn { position: relative; overflow: hidden; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 28px; border-radius: 999px; font: inherit; font-weight: 700; font-size: 16.5px; text-decoration: none; border: 0; cursor: pointer; white-space: nowrap; transition: transform .35s var(--ease), box-shadow .35s var(--ease), background-color .25s; }
-    .btn svg { width: 18px; height: 18px; transition: transform .35s var(--ease); }
-    .btn:hover svg { transform: translateX(3px); }
-    .btn:active { transform: scale(.97); }
-    .btn[disabled] { opacity: .55; cursor: default; }
-    .btn::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.45) 50%, transparent 70%); transform: translateX(-110%); transition: transform .9s var(--ease); }
-    .btn:hover::after { transform: translateX(110%); }
-    .btn-primary { color: #fff; background: linear-gradient(180deg, #6729E4 0%, var(--green) 55%, #3F0BA7 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(0,0,0,.08), 0 12px 26px -12px rgba(75,14,197,.75); }
-    .btn-primary:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(0,0,0,.08), 0 16px 32px -12px rgba(75,14,197,.8); }
-    .btn-ghost { color: var(--ink); background: rgba(255,255,255,.55); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); box-shadow: inset 0 0 0 1px rgba(255,255,255,.9), 0 8px 22px -14px rgba(26,6,60,.4); }
-    .btn-ghost:hover { background: rgba(255,255,255,.75); }
-    .btn-light { color: var(--forest); background: #fff; box-shadow: 0 12px 30px -14px rgba(0,0,0,.45); }
-    .ripple { position: absolute; z-index: -1; border-radius: 50%; pointer-events: none; background: rgba(255,255,255,.45); transform: scale(0); animation: ripple .7s var(--ease) forwards; }
-    .btn-ghost .ripple, .btn-light .ripple { background: rgba(75,14,197,.18); }
-    @keyframes ripple { to { transform: scale(1); opacity: 0; } }
-    .btn:focus-visible, a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
-
-    .skip { position: absolute; left: -999px; top: 8px; z-index: 100; background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 999px; }
-    .skip:focus { left: 12px; }
-
-    /* ---------- Nav: a floating glass bar ---------- */
-    .nav { position: sticky; top: 12px; z-index: 50; padding: 0 12px; }
-    .nav .bar { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; padding: 0 8px 0 22px; border-radius: 999px; }
-    .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; font-size: 22px; letter-spacing: -0.035em; }
-    .logo .flow { color: var(--green); }
-    .mark { width: 30px; height: 29px; color: var(--ink); }
-    .nav-links { display: flex; gap: 4px; font-size: 15.5px; font-weight: 600; color: var(--sub); }
-    .nav-links a { text-decoration: none; padding: 9px 14px; border-radius: 999px; transition: background .25s, color .25s; }
-    .nav-links a:hover { color: var(--ink); background: rgba(255,255,255,.6); }
-    .nav .btn { min-height: 48px; padding: 0 22px; font-size: 15.5px; }
-    @media (max-width: 920px) { .nav-links { display: none; } }
-
-    /* ---------- Hero ---------- */
-    .hero { position: relative; padding: clamp(40px, 7vw, 96px) 0 clamp(150px, 16vw, 210px); }
-    .hero .wrap { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(28px, 5vw, 72px); align-items: center; }
-    .chip-beta { display: inline-flex; align-items: center; gap: 10px; padding: 7px 16px 7px 8px; border-radius: 999px; font-size: 14.5px; font-weight: 600; color: var(--sub); }
-    .chip-beta b { padding: 3px 11px; border-radius: 999px; background: var(--green); color: #fff; font-size: 12.5px; font-weight: 700; letter-spacing: .02em; }
-    h1 { font-size: clamp(46px, 7.4vw, 92px); letter-spacing: -0.045em; line-height: .98; margin: 22px 0 22px; }
-    h1 .tint { background: linear-gradient(100deg, var(--green-deep), var(--green) 45%, #814DD9 70%, var(--green) 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: tide 9s ease-in-out infinite alternate; }
-    @keyframes tide { to { background-position: 100% 0; } }
-    .hero .lead { font-size: clamp(18px, 1.7vw, 21px); }
-    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
-    .proof { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
-    .proof span { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; font-size: 14.5px; font-weight: 600; color: var(--sub); background: rgba(255,255,255,.5); box-shadow: inset 0 0 0 1px rgba(255,255,255,.85); }
-    .proof svg { width: 17px; height: 17px; color: var(--green); }
-
-    /* The phone */
-    .stage { position: relative; display: grid; place-items: center; min-height: 600px; }
-    .phone { width: 300px; height: 610px; border-radius: 52px; padding: 11px; background: linear-gradient(160deg, rgba(255,255,255,.9), rgba(255,255,255,.35)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.9), 0 50px 90px -40px rgba(26,6,60,.55), 0 0 0 10px rgba(255,255,255,.18); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); animation: land 1.1s var(--ease) both; }
-    @keyframes land { from { opacity: 0; transform: translateY(26px); } }
-    .screen { position: relative; height: 100%; border-radius: 42px; overflow: hidden; background: linear-gradient(180deg, #F8F7FB, #F0EEF6); box-shadow: inset 0 0 0 1px var(--hair); }
-    .island { position: absolute; top: 10px; left: 50%; width: 92px; height: 26px; margin-left: -46px; border-radius: 99px; background: #120B1F; }
-    .sbar { display: flex; justify-content: space-between; padding: 14px 26px 0; font-size: 12.5px; font-weight: 700; }
-    .app { padding: 22px 16px 0; }
-    .app-top { display: flex; justify-content: space-between; align-items: center; }
-    .app-top small { display: block; font-size: 12px; color: var(--faint); font-weight: 600; }
-    .app-top strong { font-size: 17px; letter-spacing: -.02em; }
-    .avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 14px; color: var(--green-ink); background: var(--green-soft); }
-    .search { margin-top: 14px; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px var(--hair); font-size: 13px; color: var(--faint); }
-    .search svg { width: 15px; height: 15px; }
-    .sales-card { position: relative; overflow: hidden; margin-top: 12px; padding: 16px 16px 18px; border-radius: 24px; color: #fff; background: linear-gradient(160deg, #5513D7, var(--green-deep)); box-shadow: 0 18px 30px -18px rgba(32,5,80,.8); }
-    .sales-card small { font-size: 12.5px; opacity: .85; font-weight: 600; position: relative; }
-    .sales-card .big { position: relative; font-size: 31px; font-weight: 800; letter-spacing: -.035em; line-height: 1.1; margin-top: 2px; }
-    .sales-card .up { position: relative; display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: rgba(255,255,255,.18); }
-    .sales-card .water { position: absolute; left: 0; right: 0; bottom: 0; height: 58%; overflow: hidden; transform: translateY(100%); animation: fill 2.4s var(--ease) .9s forwards; }
-    @keyframes fill { to { transform: translateY(0); } }
-    .wave { position: absolute; left: 0; bottom: 0; width: 200%; height: 100%; animation: flow 14s linear infinite; }
-    .wave.w2 { animation-duration: 21s; animation-direction: reverse; opacity: .7; }
-    @keyframes flow { to { transform: translateX(-50%); } }
-    .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-    .tile { padding: 12px 13px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1px var(--hair); font-size: 12px; color: var(--faint); font-weight: 600; }
-    .tile b { display: block; margin-top: 2px; font-size: 16px; color: var(--ink); letter-spacing: -.02em; }
-    .tile .held { color: var(--green-ink); font-size: 11.5px; font-weight: 700; margin-top: 2px; display: block; }
-    .feed-title { margin: 14px 2px 6px; font-size: 13px; font-weight: 700; }
-    .feed { height: 118px; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); }
-    .feed-inner { animation: scrollfeed 12s var(--ease) infinite; }
-    @keyframes scrollfeed { 0%, 30% { transform: translateY(0); } 50%, 80% { transform: translateY(-50px); } 100% { transform: translateY(0); } }
-    .sale { display: flex; align-items: center; gap: 10px; padding: 8px 4px; font-size: 13px; }
-    .sale .ic { width: 32px; height: 32px; border-radius: 11px; display: grid; place-items: center; background: var(--green-soft); color: var(--green-ink); flex: none; }
-    .sale .ic svg { width: 16px; height: 16px; }
-    .sale div { flex: 1; min-width: 0; }
-    .sale b { display: block; font-size: 13px; }
-    .sale small { color: var(--faint); font-size: 11.5px; }
-    .sale em { font-style: normal; font-weight: 700; }
-    .tabbar { position: absolute; left: 14px; right: 14px; bottom: 14px; height: 54px; border-radius: 99px; display: flex; justify-content: space-around; align-items: center; background: rgba(255,255,255,.75); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.9), 0 10px 24px -14px rgba(26,6,60,.4); }
-    .tabbar span { width: 22px; height: 6px; border-radius: 9px; background: rgba(18,11,31,.16); }
-    .tabbar span.on { width: 34px; background: var(--green); }
-
-    .float { position: absolute; display: flex; align-items: center; gap: 11px; padding: 11px 16px 11px 11px; border-radius: 22px; font-size: 14px; font-weight: 700; line-height: 1.3; animation: land .9s var(--ease) both, hover 8s ease-in-out infinite alternate; }
-    .float small { display: block; font-weight: 500; color: var(--faint); font-size: 12.5px; }
-    .float .dot { width: 36px; height: 36px; border-radius: 13px; display: grid; place-items: center; background: var(--green-soft); color: var(--green-ink); flex: none; }
-    .float .dot svg { width: 18px; height: 18px; }
-    .float.f1 { top: 9%; left: -6%; animation-delay: 1.5s, 0s; }
-    .float.f2 { top: 46%; right: -8%; animation-delay: 1.9s, -3s; }
-    .float.f3 { bottom: 10%; left: -2%; animation-delay: 2.3s, -5s; }
-    @keyframes hover { from { translate: 0 0; } to { translate: 0 -6px; } }
-
-    /* The waves that close the hero */
-    .waves { position: absolute; left: 0; right: 0; bottom: -1px; height: clamp(110px, 13vw, 170px); overflow: hidden; pointer-events: none; }
-    .waves svg { position: absolute; left: 0; bottom: 0; width: 200%; height: 100%; animation: flow 26s linear infinite; }
-    .waves svg.b { animation-duration: 38s; animation-direction: reverse; height: 85%; }
-    .waves svg.c { animation-duration: 52s; height: 70%; }
-
-    @media (max-width: 960px) {
-      .hero .wrap { grid-template-columns: 1fr; }
-      .stage { min-height: 560px; }
-      .float.f1 { left: 2%; } .float.f2 { right: 0; } .float.f3 { left: 4%; }
-    }
-    @media (max-width: 520px) {
-      .stage { transform: scale(.9); margin: -30px 0; }
-      .float { display: none; }
-      .cta-row .btn { flex: 1 1 100%; }
+    :root { --brand: #7B3FF2; --brand-ink: #5B22CC; --brand-soft: #EBE2FF; --logo-dark: #B696FF; --foot: #0E0720; --drop: #7B3FF2; }
+    .sg { font-family: var(--display); font-weight: 800; }
+    /* The night ride: the town slides past, the rider stays with you */
+    .run { height: 760vh; background: #1C1433; color: #fff; }
+    .nightsky { position: absolute; inset: 0; background: linear-gradient(#0D0624 0%, #23104F 44%, #56279E 72%, #A65FD0 88%); }
+    .stars { position: absolute; inset: 0 0 40%; background-image: radial-gradient(1.5px 1.5px at 20px 30px, #fff, transparent), radial-gradient(1.2px 1.2px at 130px 80px, #d9ccff, transparent), radial-gradient(1.8px 1.8px at 210px 24px, #fff, transparent), radial-gradient(1px 1px at 70px 130px, #fff, transparent), radial-gradient(1.4px 1.4px at 260px 150px, #ffe9b8, transparent); background-size: 290px 180px; -webkit-mask: linear-gradient(#000 30%, transparent); mask: linear-gradient(#000 30%, transparent); }
+    .moon { position: absolute; left: 88%; top: 15%; width: 92px; height: 92px; margin: -46px; border-radius: 50%; background: radial-gradient(circle at 36% 34%, #FFFDF2, #E6DFF5 72%); box-shadow: 0 0 90px 26px rgba(206, 180, 255, .32); }
+    .strip { position: absolute; left: 0; bottom: var(--road); background-repeat: repeat-x; background-position: 0 100%; will-change: transform; }
+    .far { height: calc(330px * var(--u)); width: calc(100% + 1600px * var(--u)); background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1600 320%22%3E%3Crect x=%220%22 y=%22110%22 width=%2296%22 height=%22210%22 rx=%228%22 fill=%22%233A2278%22/%3E%3Crect x=%22102%22 y=%22110%22 width=%2296%22 height=%22210%22 rx=%228%22 fill=%22%233A2278%22/%3E%3Crect x=%22210%22 y=%22204%22 width=%2260%22 height=%22116%22 rx=%228%22 fill=%22%233A2278%22/%3E%3Crect x=%22282%22 y=%22190%22 width=%2296%22 height=%22130%22 rx=%228%22 fill=%22%233A2278%22/%3E%3Crect x=%22390%22 y=%22230%22 width=%2260%22 height=%2290%22 rx=%228%22 fill=%22%233A2278%22/%3E%3Crect x=%22456%22 y=%22204%22 width=%2278%22 height=%22116%22 rx=%228%22 fill=%22%233A2278%22/%3E%3Crect x=%22534%22 y=%22110%22 width=%2244%22 height=%22210%22 rx=%228%22 fill=%22%233A2278%22/%3E%3Crect x=%22584%22 y=%22190%22 width=%2296%22 height=%22130%22 rx=%228%22 fill=%22%233A2278%22/%3E%3Crect x=%22692%22 y=%22110%22 width=%2260%22 height=%22210%22 rx=%228%22 fill=%22%233A2278%22/%3E%3Crect x=%22752%22 y=%22230%22 width=%228%22 height=%2290%22 rx=%228%22 fill=%22%233A2278%22/%3E%3Cpath d=%22M1146 300V58q6-14 12 0v242M1120 300l30-200 34 200%22 stroke=%22%233A2278%22 stroke-width=%229%22 fill=%22none%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M1152 70L1082 236M1152 70L1222 236%22 stroke=%22%233A2278%22 stroke-width=%222%22/%3E%3Cpath d=%22M1152 85L1038 236M1152 85L1266 236%22 stroke=%22%233A2278%22 stroke-width=%222%22/%3E%3Cpath d=%22M1152 100L994 236M1152 100L1310 236%22 stroke=%22%233A2278%22 stroke-width=%222%22/%3E%3Cpath d=%22M1152 115L950 236M1152 115L1354 236%22 stroke=%22%233A2278%22 stroke-width=%222%22/%3E%3Cpath d=%22M1152 130L906 236M1152 130L1398 236%22 stroke=%22%233A2278%22 stroke-width=%222%22/%3E%3Cpath d=%22M1152 145L862 236M1152 145L1442 236%22 stroke=%22%233A2278%22 stroke-width=%222%22/%3E%3Cpath d=%22M1152 160L818 236M1152 160L1486 236%22 stroke=%22%233A2278%22 stroke-width=%222%22/%3E%3Cpath d=%22M1152 175L774 236M1152 175L1530 236%22 stroke=%22%233A2278%22 stroke-width=%222%22/%3E%3Crect x=%22740%22 y=%22234%22 width=%22860%22 height=%2212%22 rx=%224%22 fill=%22%233A2278%22/%3E%3Crect x=%22800%22 y=%22240%22 width=%2210%22 height=%2270%22 rx=%223%22 fill=%22%233A2278%22/%3E%3Crect x=%22896%22 y=%22240%22 width=%2210%22 height=%2270%22 rx=%223%22 fill=%22%233A2278%22/%3E%3Crect x=%22992%22 y=%22240%22 width=%2210%22 height=%2270%22 rx=%223%22 fill=%22%233A2278%22/%3E%3Crect x=%221088%22 y=%22240%22 width=%2210%22 height=%2270%22 rx=%223%22 fill=%22%233A2278%22/%3E%3Crect x=%221184%22 y=%22240%22 width=%2210%22 height=%2270%22 rx=%223%22 fill=%22%233A2278%22/%3E%3Crect x=%221280%22 y=%22240%22 width=%2210%22 height=%2270%22 rx=%223%22 fill=%22%233A2278%22/%3E%3Crect x=%221376%22 y=%22240%22 width=%2210%22 height=%2270%22 rx=%223%22 fill=%22%233A2278%22/%3E%3Crect x=%221472%22 y=%22240%22 width=%2210%22 height=%2270%22 rx=%223%22 fill=%22%233A2278%22/%3E%3Crect x=%221568%22 y=%22240%22 width=%2210%22 height=%2270%22 rx=%223%22 fill=%22%233A2278%22/%3E%3C/svg%3E"); background-size: calc(1600px * var(--u)) auto; margin-bottom: calc(-20px * var(--u)); }
+    .mid { height: calc(350px * var(--u)); width: calc(100% + 1400px * var(--u)); background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1400 350%22%3E%3Crect x=%220%22 y=%22160%22 width=%22132%22 height=%22190%22 rx=%2212%22 fill=%22%2325155A%22/%3E%3Crect x=%2214%22 y=%22176%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23FFE3A6%22 opacity=%22.85%22/%3E%3Crect x=%2248%22 y=%22176%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23FFC15A%22 opacity=%22.85%22/%3E%3Crect x=%2248%22 y=%22260%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23FFD27A%22 opacity=%22.85%22/%3E%3Crect x=%22140%22 y=%22160%22 width=%22162%22 height=%22190%22 rx=%2212%22 fill=%22%2325155A%22/%3E%3Crect x=%22154%22 y=%22176%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23FFD27A%22 opacity=%22.85%22/%3E%3Crect x=%22222%22 y=%22176%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23FFD27A%22 opacity=%22.85%22/%3E%3Crect x=%22256%22 y=%22218%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23FFC15A%22 opacity=%22.85%22/%3E%3Crect x=%22188%22 y=%22260%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23FFE3A6%22 opacity=%22.85%22/%3E%3Crect x=%22310%22 y=%22180%22 width=%22102%22 height=%22170%22 rx=%2212%22 fill=%22%2325155A%22/%3E%3Crect x=%22324%22 y=%22196%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23B79BFF%22 opacity=%22.85%22/%3E%3Crect x=%22358%22 y=%22196%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23B79BFF%22 opacity=%22.85%22/%3E%3Crect x=%22324%22 y=%22238%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23FFE3A6%22 opacity=%22.85%22/%3E%3Crect x=%22324%22 y=%22280%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23FFC15A%22 opacity=%22.85%22/%3E%3Crect x=%22420%22 y=%22210%22 width=%22102%22 height=%22140%22 rx=%2212%22 fill=%22%23301C6C%22/%3E%3Crect x=%22468%22 y=%22226%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23FFC15A%22 opacity=%22.85%22/%3E%3Crect x=%22468%22 y=%22268%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23FFC15A%22 opacity=%22.85%22/%3E%3Crect x=%22530%22 y=%2280%22 width=%22192%22 height=%22270%22 rx=%2212%22 fill=%22%232A1860%22/%3E%3Crect x=%22612%22 y=%2296%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23B79BFF%22 opacity=%22.85%22/%3E%3Crect x=%22680%22 y=%2296%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23FFC15A%22 opacity=%22.85%22/%3E%3Crect x=%22646%22 y=%22138%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23FFC15A%22 opacity=%22.85%22/%3E%3Crect x=%22680%22 y=%22138%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23B79BFF%22 opacity=%22.85%22/%3E%3Crect x=%22544%22 y=%22180%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23B79BFF%22 opacity=%22.85%22/%3E%3Crect x=%22646%22 y=%22180%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23FFC15A%22 opacity=%22.85%22/%3E%3Crect x=%22544%22 y=%22222%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23B79BFF%22 opacity=%22.85%22/%3E%3Crect x=%22612%22 y=%22264%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23FFC15A%22 opacity=%22.85%22/%3E%3Crect x=%22646%22 y=%22264%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23FFC15A%22 opacity=%22.85%22/%3E%3Crect x=%22730%22 y=%22160%22 width=%22132%22 height=%22190%22 rx=%2212%22 fill=%22%232A1860%22/%3E%3Crect x=%22812%22 y=%22176%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23FFE3A6%22 opacity=%22.85%22/%3E%3Crect x=%22744%22 y=%22260%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23FFD27A%22 opacity=%22.85%22/%3E%3Crect x=%22812%22 y=%22260%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23FFE3A6%22 opacity=%22.85%22/%3E%3Crect x=%22870%22 y=%2280%22 width=%22162%22 height=%22270%22 rx=%2212%22 fill=%22%2325155A%22/%3E%3Crect x=%22884%22 y=%22138%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23FFE3A6%22 opacity=%22.85%22/%3E%3Crect x=%22884%22 y=%22180%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23FFC15A%22 opacity=%22.85%22/%3E%3Crect x=%22952%22 y=%22180%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23FFE3A6%22 opacity=%22.85%22/%3E%3Crect x=%22884%22 y=%22222%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23FFC15A%22 opacity=%22.85%22/%3E%3Crect x=%22918%22 y=%22222%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23FFC15A%22 opacity=%22.85%22/%3E%3Crect x=%22952%22 y=%22222%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23FFC15A%22 opacity=%22.85%22/%3E%3Crect x=%221040%22 y=%22180%22 width=%22132%22 height=%22170%22 rx=%2212%22 fill=%22%232A1860%22/%3E%3Crect x=%221122%22 y=%22196%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23B79BFF%22 opacity=%22.85%22/%3E%3Crect x=%221088%22 y=%22238%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23FFD27A%22 opacity=%22.85%22/%3E%3Crect x=%221088%22 y=%22280%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23FFD27A%22 opacity=%22.85%22/%3E%3Crect x=%221122%22 y=%22280%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23B79BFF%22 opacity=%22.85%22/%3E%3Crect x=%221180%22 y=%22160%22 width=%22102%22 height=%22190%22 rx=%2212%22 fill=%22%23301C6C%22/%3E%3Crect x=%221194%22 y=%22176%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23FFE3A6%22 opacity=%22.85%22/%3E%3Crect x=%221290%22 y=%22180%22 width=%22102%22 height=%22170%22 rx=%2212%22 fill=%22%2325155A%22/%3E%3Crect x=%221338%22 y=%22238%22 width=%2218%22 height=%2222%22 rx=%225%22 fill=%22%23FFD27A%22 opacity=%22.85%22/%3E%3C/svg%3E"); background-size: calc(1400px * var(--u)) auto; margin-bottom: calc(-20px * var(--u)); }
+    .lamps { height: calc(300px * var(--u)); width: calc(100% + 760px * var(--u)); background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 760 300%22%3E%3Cpath d=%22M40 300V70q0-30 30-30h16%22 fill=%22none%22 stroke=%22%23120A2B%22 stroke-width=%228%22 stroke-linecap=%22round%22/%3E%3Crect x=%2278%22 y=%2232%22 width=%2242%22 height=%2215%22 rx=%227.5%22 fill=%22%23120A2B%22/%3E%3Cdefs%3E%3ClinearGradient id=%22l%22 x2=%220%22 y2=%221%22%3E%3Cstop stop-color=%22%23FFE2A0%22 stop-opacity=%22.5%22/%3E%3Cstop offset=%221%22 stop-color=%22%23FFE2A0%22 stop-opacity=%220%22/%3E%3C/linearGradient%3E%3CradialGradient id=%22g%22%3E%3Cstop stop-color=%22%23FFE9B8%22/%3E%3Cstop offset=%221%22 stop-color=%22%23FFC25C%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d=%22M82 46h34l86 254H-2z%22 fill=%22url(%23l)%22/%3E%3Ccircle cx=%2299%22 cy=%2246%22 r=%2232%22 fill=%22url(%23g)%22/%3E%3C/svg%3E"); background-size: calc(760px * var(--u)) auto; }
+    .ground { position: absolute; inset: auto 0 0; height: var(--road); background: linear-gradient(#4A3A78 0 9%, #241A40 9% 100%); }
+    .dash { position: absolute; left: 0; bottom: calc(var(--road) * .36); height: 7px; width: calc(100% + 220px); background: repeating-linear-gradient(90deg, #E9DFFF 0 96px, transparent 96px 220px); opacity: .55; will-change: transform; }
+    .world { position: absolute; left: 0; bottom: var(--road); will-change: transform; } .world > svg { position: absolute; bottom: 0; height: auto; } .world .s { width: calc(700px * var(--u)); margin-left: calc(-380px * var(--u)); bottom: calc(-4px * var(--u)); } .world .h { width: calc(620px * var(--u)); margin-left: calc(-180px * var(--u)); }
+    .rider { position: absolute; z-index: 4; bottom: calc(var(--road) * .52); left: var(--rx); width: calc(310px * var(--u)); margin-left: calc(-155px * var(--u)); will-change: transform; }
+    .bike { overflow: visible; filter: drop-shadow(0 14px 10px rgba(5, 0, 20, .5)); }
+    .beam { position: absolute; left: 74%; top: 34%; width: calc(440px * var(--u)); height: calc(190px * var(--u)); background: linear-gradient(90deg, rgba(255, 243, 207, .62), rgba(255, 243, 207, 0)); clip-path: polygon(0 14%, 100% 0, 100% 100%, 0 26%); transform-origin: 0 20%; }
+    .trip { position: absolute; left: 50%; bottom: calc(100% + 26px * var(--u)); transform: translateX(-50%); white-space: nowrap; padding: 9px 18px; border-radius: 99px; background: #fff; color: #1A1130; font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; box-shadow: 0 12px 26px -10px rgba(0, 0, 0, .7); transition: opacity .3s; }
+    .run .phone { z-index: 3; } .run .snow { z-index: 2; }
+    .beat { left: 47%; right: var(--gut); top: 17vh; }
+    .b0 { top: clamp(100px, 13.5vh, 150px); } .b0 h1 { font-size: clamp(44px, min(5.5vw, 10.4vh), 96px); } .b0 .lead { color: rgba(255, 255, 255, .86); margin: 18px 0 24px; max-width: 54ch; font-size: clamp(18px, min(1.4vw, 2.4vh), 21px); }
+    .b0 .tags { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; } .test { font-size: 15.5px; font-weight: 700; padding: 8px 16px; border-radius: 99px; background: rgba(255, 255, 255, .16); }
+    .beat h2 { font-size: clamp(38px, 5.4vw, 84px); } .beat p { margin-top: 18px; font-size: clamp(18px, 1.55vw, 23px); line-height: 1.45; max-width: 36ch; color: rgba(255, 255, 255, .88); }
+    @media (max-width: 800px) {
+      .run { height: 680vh; } .beat { left: var(--gut); top: 102px; } .beat h2 { font-size: 33px; } .beat p { margin-top: 8px; font-size: 17px; line-height: 1.4; max-width: none; }
+      .b0 { top: 100px; } .b0 h1 { font-size: clamp(42px, 12.2vw, 58px); } .b0 .lead { margin: 14px 0 18px; font-size: 17.5px; line-height: 1.42; } .b0 .tags { margin-bottom: 14px; } .b0 .btn { min-height: 50px; padding: 0 22px; }
+      .moon { width: 58px; height: 58px; margin: -29px; left: 17%; top: 42%; } .trip { font-size: 14.5px; padding: 6px 12px; left: 48%; } .beam { display: none; }
     }
 
-    /* ---------- Strip ---------- */
-    .strip { position: relative; background: #fff; padding: 6px 0 0; }
-    .strip-band { margin: 0 auto; max-width: 1180px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
-    .strip-track { display: flex; width: max-content; gap: 12px; padding: 12px 0; animation: marquee 60s linear infinite; }
-    .strip-track span { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 999px; background: var(--foam); box-shadow: inset 0 0 0 1px var(--hair); font-size: 15.5px; font-weight: 600; white-space: nowrap; color: var(--sub); }
-    .strip-track span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
-    @keyframes marquee { to { transform: translateX(calc(-50% - 6px)); } }
+    @media (max-width: 800px) and (max-height: 700px), (max-width: 380px) { .b0 { top: 98px; } .b0 h1 { font-size: clamp(34px, 10.6vw, 42px); } .b0 .lead { font-size: 16.5px; line-height: 1.38; margin: 10px 0 14px; } .b0 .btn { min-height: 48px; padding: 0 17px; font-size: 16px; } .beat:not(.b0) { top: 92px; } }
+    @media (max-height: 520px) and (orientation: landscape) { .b0 .tags { display: none; } .beat, .b0 { top: 78px; left: 47%; } .b0 h1 { font-size: 34px; } .b0 .lead { font-size: 16px; line-height: 1.36; margin: 8px 0 12px; } .b0 .btn { min-height: 48px; padding: 0 17px; font-size: 16px; } .beat h2 { font-size: 34px; } .beat p { font-size: 16px; margin-top: 6px; } .moon { width: 54px; height: 54px; margin: -27px; left: 40%; top: 36%; } .trip { font-size: 14.5px; padding: 6px 12px; } }
+    @media (min-width: 801px) and (orientation: portrait) { .run .moon { top: 9%; } }
+    /* Today, drawn to scale: the longer the ride, the longer the lane */
+    .earn { background: var(--brand); color: #fff; overflow: hidden; }
+    .earn .wrap { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(40px, 6vw, 100px); align-items: center; }
+    .facts { margin-top: 34px; display: grid; gap: 22px; } .facts li { color: rgba(255, 255, 255, .9); line-height: 1.45; } .facts b { display: block; color: #fff; font-size: 21px; letter-spacing: -.02em; }
+    .runs { display: grid; gap: 9px; } .runs li { display: flex; align-items: center; gap: 14px; } .lane { width: calc(var(--w) * .8); min-height: 58px; border-radius: 22px; padding: 8px 20px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #1E0F48; position: relative; overflow: hidden; transform-origin: 0 50%; }
+    .lane::before { content: ""; position: absolute; left: 16px; right: 16px; bottom: 7px; height: 3px; border-radius: 2px; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .34) 0 16px, transparent 16px 28px); }
+    .lane b { font-size: 18px; white-space: nowrap; letter-spacing: -.01em; line-height: 1.15; } .lane em { font-style: normal; font-weight: 500; opacity: .74; } .lane small { font-size: 15px; opacity: .78; white-space: nowrap; } .runs strong { font-size: 21px; letter-spacing: -.02em; }
+    .js .runs li { opacity: 0; } .js .in .runs li { opacity: 1; transition: opacity .2s var(--d); } .js .lane { clip-path: inset(0 100% 0 0 round 22px); } .js .in .lane { clip-path: inset(0 0 0 0 round 22px); transition: clip-path .9s var(--out) var(--d); }
+    .sum { display: flex; align-items: center; gap: 16px; margin-top: 26px; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, .3); font-weight: 700; font-size: 20px; } .sum strong { margin-left: auto; font-size: clamp(40px, 4.6vw, 68px); letter-spacing: -.05em; line-height: 1; font-weight: 800; } .paid { display: inline-flex; align-items: center; gap: 6px; background: #fff; color: var(--brand-ink); border-radius: 99px; padding: 6px 14px; font-size: 16px; } .paid svg { width: 16px; height: 16px; }
+    @media (max-width: 900px) { .earn .wrap { grid-template-columns: minmax(0, 1fr); } .lane { width: max(var(--w), 62%); flex: 0 1 auto; padding: 8px 14px; min-height: 60px; } .lane b { font-size: 16.5px; white-space: normal; } .lane em { font-size: 15px; } .runs li { justify-content: space-between; gap: 10px; } .runs strong { font-size: 18px; } }
 
-    /* White water between the pool sections */
-    .on-white { background: #fff; }
-    .tide-out { position: relative; height: 90px; overflow: hidden; margin-top: -1px; }
-    .tide-out svg { position: absolute; left: 0; top: 0; width: 200%; height: 100%; animation: flow 44s linear infinite reverse; }
+    /* The road: seven stops, and your own progress along it */
+    .road-sec { overflow: hidden; } .tour { position: relative; margin-top: clamp(40px, 5vw, 70px); }
+    .tour > svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; } .tar { fill: none; stroke: #2A2044; stroke-linecap: round; } .tar.l { stroke: #F6F5F2; stroke-dasharray: 22 26; opacity: .55; stroke-linecap: round; } .tar.p { stroke: var(--brand); }
+    .puck { position: absolute; left: 0; top: 0; width: 64px; height: 64px; margin: -32px; border-radius: 24px; background: #fff; display: grid; place-items: center; box-shadow: 0 14px 26px -8px rgba(30, 10, 80, .6), 0 0 0 5px var(--brand); will-change: transform; color: #1A1A1F; z-index: 2; } .puck svg { width: 42px; height: 42px; }
+    .stopp { position: relative; width: calc(50% - 110px); padding: 26px 0; } @media (min-width: 861px) { .stopp + .stopp { margin-top: -120px; } .stopp:nth-of-type(even) { margin-left: auto; } }
+    .card { background: #fff; border-radius: var(--r-l); padding: clamp(24px, 2.6vw, 38px); } .card p { margin-top: 10px; color: var(--sub); } .card .art { margin-top: 24px; }
+    @media (max-width: 860px) { .stopp { width: auto; margin: 0 0 0 46px; padding: 14px 0; } .puck { width: 48px; height: 48px; margin: -24px; border-radius: 18px; } .puck svg { width: 32px; height: 32px; } .card { padding: 24px 20px 22px; border-radius: 32px; } }
+    .offer { border-radius: 28px; background: var(--paper); padding: 20px; } .offer strong { font-size: 40px; letter-spacing: -.04em; line-height: 1; } .offer small { display: block; color: var(--sub); font-size: 16px; margin: 4px 0 14px; } .offer .time { height: 7px; border-radius: 4px; background: #E2DDEB; overflow: hidden; margin-bottom: 16px; } .offer .time i { display: block; height: 100%; width: 74%; border-radius: 4px; background: var(--brand); } .two { display: grid; grid-template-columns: 1.1fr 1fr; gap: 8px; } .two span { text-align: center; padding: 13px 4px; white-space: nowrap; border-radius: 99px; font-weight: 700; font-size: 17px; box-shadow: inset 0 0 0 2px var(--brand); color: var(--brand-ink); } .two .go { background: var(--brand); color: #fff; }
+    .dir { display: grid; gap: 0; } .dir li { display: grid; grid-template-columns: 46px 1fr; gap: 14px; align-items: center; min-height: 64px; font-weight: 700; font-size: 19px; position: relative; } .dir li:not(:last-child)::after { content: ""; position: absolute; left: 21px; top: 55px; width: 4px; height: 18px; border-radius: 2px; background: #D9CCF7; } .dir i { width: 46px; height: 46px; border-radius: 17px; display: grid; place-items: center; background: #1A1A1F; color: #fff; font-style: normal; font-weight: 800; } .dir li:first-child i { background: var(--brand-soft); box-shadow: inset 0 0 0 14px var(--brand-soft), inset 0 0 0 30px var(--brand); } .dir li:last-child i { background: var(--brand); } .dir small { display: block; font-weight: 500; color: var(--sub); font-size: 16px; }
+    .bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 9px; height: 170px; align-items: end; } .bars i { height: calc(var(--h) * 100%); border-radius: 14px; background: #DCCDFB; transform-origin: 50% 100%; } .bars i:last-child { background: var(--brand); } .js .bars i { transform: scaleY(0); transition: transform .9s var(--out) var(--d); } .js .in .bars i { transform: none; } .ends { display: flex; justify-content: space-between; font-size: 16px; font-weight: 700; margin-top: 10px; }
+    .proof { display: grid; gap: 10px; } .proof div, .runz div { display: flex; align-items: center; gap: 12px; padding: 15px 18px; border-radius: 22px; background: var(--paper); font-weight: 700; } .proof small { margin-left: auto; font-size: 16px; font-weight: 700; color: var(--brand-ink); display: flex; align-items: center; gap: 6px; white-space: nowrap; } .proof svg { width: 18px; height: 18px; } .proof .nx { background: var(--brand); color: #fff; } .proof .nx small { color: #fff; }
+    .crew { display: flex; margin-bottom: 16px; } .crew span { width: 60px; height: 60px; margin-right: -10px; border-radius: 23px; border: 4px solid #fff; background: var(--brand); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 21px; } .crew .z { background: #D8D3E2; color: #5A5468; } .list { display: grid; gap: 10px; } .list > div { display: flex; align-items: center; padding: 14px 16px 14px 20px; border-radius: 22px; background: var(--paper); font-weight: 600; }
+    .sw { margin-left: auto; width: 56px; height: 34px; padding: 0; border: 0; border-radius: 17px; background: #BDB6CB; position: relative; cursor: pointer; transition: background-color .25s; } .sw::after { content: ""; position: absolute; left: 3px; top: 3px; width: 28px; height: 28px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0, 0, 0, .25); transition: transform .28s var(--out); } .sw[aria-checked="true"] { background: var(--brand); } .sw[aria-checked="true"]::after { transform: translateX(22px); }
+    .who { display: grid; gap: 10px; } .who button { display: grid; gap: 2px; text-align: left; border: 0; border-radius: 24px; padding: 16px 20px; background: var(--paper); cursor: pointer; line-height: 1.4; transition: background-color .25s, color .25s; } .who b { font-size: 19px; letter-spacing: -.02em; } .who span { color: var(--sub); transition: color .25s; } .who [aria-pressed="true"] { background: #23104F; color: #fff; } .who [aria-pressed="true"] span { color: rgba(255, 255, 255, .84); }
+    .runz { display: grid; gap: 10px; } .runz b { margin-left: auto; } .tiny { margin-top: 44px; text-align: center; color: var(--sub); position: relative; }
 
-    /* ---------- Story: the sales book ---------- */
-    .story { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 88px); align-items: center; }
-    .story ul { list-style: none; padding: 0; margin: 30px 0 0; display: grid; gap: 18px; }
-    .story li { display: flex; gap: 14px; color: var(--sub); }
-    .story li b { color: var(--ink); }
-    .tick { width: 28px; height: 28px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--green-soft); color: var(--green-ink); }
-    .tick svg { width: 15px; height: 15px; }
-    .ledger { position: relative; padding: 26px 26px 22px; border-radius: var(--r-xl); background: linear-gradient(160deg, #FFFEF8, #FBF7EA); box-shadow: 0 30px 60px -34px rgba(26,6,60,.45), inset 0 0 0 1px rgba(18,11,31,.06); transform: rotate(-1.2deg); }
-    .ledger-head { display: flex; justify-content: space-between; font-weight: 700; color: var(--faint); font-size: 14px; padding: 0 4px 10px; border-bottom: 2px solid #E9B8B9; }
-    .lrow { display: grid; grid-template-columns: 26px 1fr 52px 96px; align-items: end; height: 46px; border-bottom: 1px solid #D6E1EC; font: 600 25px/1 var(--hand); color: #24459E; padding: 0 4px 6px; }
-    .lrow .n { font: 600 13px/1 var(--display); color: var(--faint); padding-bottom: 4px; }
-    .lrow .q, .lrow .a { text-align: right; }
-    .w { display: inline-block; clip-path: inset(0 100% 0 0); }
-    .ledger.play .w { animation: write .5s steps(12) forwards; }
-    @keyframes write { to { clip-path: inset(0 0 0 0); } }
-    .ledger-total { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding: 0 4px; font-weight: 800; }
-    .ledger-total strong { font-size: 30px; letter-spacing: -.03em; }
-    .stamp { font: 700 15px/1 var(--display); color: var(--green-ink); border: 2px solid currentColor; border-radius: 999px; padding: 7px 14px; opacity: 0; transform: rotate(-9deg) scale(1.15); transition: opacity .5s var(--ease) 3.6s, transform .6s var(--ease) 3.6s; }
-    .ledger.play .stamp { opacity: 1; transform: rotate(-9deg) scale(1); }
-    .pen { position: absolute; right: -14px; bottom: 54px; width: 46px; height: 46px; color: #24459E; transform: rotate(-8deg); }
-    @media (max-width: 900px) { .story { grid-template-columns: 1fr; } }
+    /* The code at the door */
+    .door { background: #120A24; color: #fff; } .door .lead { color: rgba(255, 255, 255, .8); margin: 22px auto 0; } .door .top { text-align: center; } .door h2 { max-width: 14ch; margin: 0 auto; }
+    .gate { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px) minmax(0, 1fr); gap: clamp(28px, 4.5vw, 72px); align-items: center; margin-top: clamp(48px, 6vw, 84px); }
+    .pass { background: #fff; color: #1A1130; border-radius: 52px; padding: 34px; text-align: center; box-shadow: 0 0 0 10px rgba(123, 63, 242, .28), 0 0 120px 10px rgba(123, 63, 242, .5); position: relative; } .pass .code { border-radius: 26px; overflow: hidden; position: relative; padding: 6px; } .pass svg { width: 100%; } .pass .code::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 26%; background: linear-gradient(transparent, rgba(123, 63, 242, .38)); border-bottom: 4px solid var(--brand); border-radius: 0 0 6px 6px; transform: translateY(-110%); } .js .in .pass .code::after { animation: scan 3.4s cubic-bezier(.45, 0, .55, 1) .4s 3; } @keyframes scan { to { transform: translateY(400%); } }
+    .pass strong { display: block; font-size: 42px; letter-spacing: .1em; line-height: 1.1; margin-top: 16px; } .pass span { color: #5A5468; font-size: 17px; }
+    .gate ul { display: grid; gap: 36px; } .gate ul:first-child { text-align: right; } .gate b { display: block; font-size: 23px; letter-spacing: -.02em; margin-bottom: 4px; } .gate li { color: rgba(255, 255, 255, .78); } .door .wrap > p { text-align: center; margin-top: clamp(44px, 5vw, 72px); color: rgba(255, 255, 255, .7); font-size: 16px; }
+    @media (max-width: 900px) { .gate { grid-template-columns: minmax(0, 1fr); } .gate .pass { order: -1; width: min(340px, 88%); margin: 0 auto 14px; padding: 26px; border-radius: 44px; } .gate ul, .gate ul:first-child { text-align: left; gap: 22px; } }
 
-    /* ---------- Features ---------- */
-    .bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; }
-    .cell { position: relative; overflow: hidden; display: flex; flex-direction: column; padding: 28px; border-radius: var(--r-xl); min-height: 340px; }
-    .cell p { color: var(--sub); margin-top: 10px; max-width: 46ch; }
-    .cell .art { margin-top: auto; padding-top: 24px; }
-    .c-stock { grid-column: span 4; }
-    .c-sync { grid-column: span 2; }
-    .c-insight, .c-money, .c-team { grid-column: span 2; }
-    .c-type, .c-market { grid-column: span 3; }
-    @media (max-width: 980px) { .bento { grid-template-columns: 1fr 1fr; } .bento .cell { grid-column: span 1; } .bento .c-stock, .bento .c-type, .bento .c-market { grid-column: span 2; } }
-    @media (max-width: 640px) { .bento { grid-template-columns: 1fr; } .bento .cell, .bento .c-stock, .bento .c-type, .bento .c-market { grid-column: span 1; min-height: 0; } }
-
-    /* Stock levels as glass tubes of water */
-    .tubes { display: flex; align-items: flex-end; gap: 14px; height: 170px; }
-    .tube { position: relative; flex: 1; height: 100%; border-radius: 26px; overflow: hidden; background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.95), inset 0 -10px 20px -14px rgba(26,6,60,.25); }
-    .tube .lvl { position: absolute; left: 0; right: 0; bottom: 0; height: var(--h); transform: translateY(105%); transition: transform 1.6s var(--ease) var(--d, 0s); background: linear-gradient(180deg, #8657D3, var(--green)); }
-    .tube.low .lvl { background: linear-gradient(180deg, #B9A8DC, #9B84C8); }
-    .tube .lvl svg { position: absolute; left: 0; top: -9px; width: 200%; height: 10px; animation: flow 6s linear infinite; }
-    .cell.play .tube .lvl { transform: translateY(0); }
-    .tube label { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 12.5px; font-weight: 700; color: #fff; }
-    .tube.low label { color: var(--green-deep); }
-    .tube em { position: absolute; top: 10px; left: 0; right: 0; text-align: center; font-style: normal; font-size: 12px; font-weight: 700; color: var(--faint); }
-    .stock-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-    .stock-tags span { font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,.6); box-shadow: inset 0 0 0 1px rgba(255,255,255,.9); color: var(--sub); }
-
-    /* Offline: drops rise into the cloud */
-    .sync { position: relative; height: 170px; }
-    .sync .cloud { position: absolute; top: 0; left: 50%; width: 110px; height: 110px; margin-left: -55px; color: var(--green); }
-    .sync .cloud > svg { width: 100%; height: 100%; }
-    .sync .cloud .ok { position: absolute; left: 50%; top: 56%; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--green-ink); opacity: 0; transition: opacity .6s var(--ease) 1.4s; }
-    .sync .cloud .ok svg { width: 15px; height: 15px; }
-    .cell.play .sync .cloud .ok { opacity: 1; }
-    .sync .ph { position: absolute; bottom: 0; left: 50%; width: 64px; height: 50px; margin-left: -32px; border-radius: 14px; background: rgba(255,255,255,.7); box-shadow: inset 0 0 0 1px rgba(255,255,255,.95), 0 10px 20px -12px rgba(26,6,60,.4); }
-    .drop { position: absolute; bottom: 44px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50% 50% 50% 0; rotate: 135deg; background: #885CD4; opacity: 0; }
-    .cell.play .drop { animation: rise 3.2s var(--ease) infinite; animation-delay: var(--d); }
-    @keyframes rise { 0% { opacity: 0; translate: var(--x) 0; } 15% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; translate: 0 -76px; } }
-
-    /* Profit: bars that fill like water */
-    .chart { display: flex; align-items: flex-end; gap: 9px; height: 140px; }
-    .chart i { flex: 1; height: 100%; border-radius: 12px; position: relative; overflow: hidden; background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.9); }
-    .chart i::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--h) * 100%); background: linear-gradient(180deg, #936BD7, var(--green)); transform: translateY(101%); transition: transform 1.2s var(--ease) var(--d, 0s); border-radius: 10px 10px 0 0; }
-    .chart i.top::after { background: linear-gradient(180deg, #6729E4, var(--green-deep)); }
-    .cell.play .chart i::after { transform: translateY(0); }
-    .chart-legend { display: flex; justify-content: space-between; margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--faint); }
-
-    .owed { display: grid; gap: 10px; }
-    .owed div { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 18px; background: rgba(255,255,255,.62); box-shadow: inset 0 0 0 1px rgba(255,255,255,.95); font-size: 14.5px; font-weight: 600; }
-    .owed b { margin-left: auto; }
-    .tag { font-style: normal; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
-    .tag.due { background: var(--green); color: #fff; }
-    .tag.paid { background: var(--green-soft); color: var(--green-ink); }
-
-    .pin { display: flex; gap: 10px; justify-content: center; }
-    .pin i { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(75,14,197,.35); transition: background .3s var(--ease) var(--d), box-shadow .3s var(--ease) var(--d); }
-    .cell.play .pin i { background: var(--green); box-shadow: inset 0 0 0 2px var(--green); }
-    .perm { display: grid; gap: 10px; margin-top: 22px; }
-    .perm div { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; color: var(--sub); padding: 10px 14px; border-radius: 16px; background: rgba(255,255,255,.62); box-shadow: inset 0 0 0 1px rgba(255,255,255,.95); }
-    .switch { width: 38px; height: 23px; border-radius: 99px; background: rgba(18,11,31,.15); position: relative; flex: none; }
-    .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 17px; height: 17px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
-    .switch.on { background: var(--green); }
-    .switch.on::after { transform: translateX(15px); }
-
-    .types { display: grid; gap: 10px; }
-    .types > div { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 20px; background: rgba(255,255,255,.5); box-shadow: inset 0 0 0 1px rgba(255,255,255,.9); transition: background .6s var(--ease), box-shadow .6s var(--ease), transform .6s var(--ease); }
-    .types > div.on { background: rgba(255,255,255,.92); box-shadow: inset 0 0 0 1.5px var(--green), 0 14px 26px -18px rgba(26,6,60,.5); transform: translateX(4px); }
-    .types .ic { width: 38px; height: 38px; border-radius: 13px; display: grid; place-items: center; background: var(--green-soft); color: var(--green-ink); flex: none; }
-    .types .ic svg { width: 19px; height: 19px; }
-    .types b { display: block; font-size: 15.5px; }
-    .types small { color: var(--faint); font-size: 13.5px; }
-
-    .store { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .store div { padding: 10px; border-radius: 20px; background: rgba(255,255,255,.66); box-shadow: inset 0 0 0 1px rgba(255,255,255,.95); font-size: 13px; }
-    .store i { display: block; height: 70px; border-radius: 14px; margin-bottom: 8px; background: linear-gradient(160deg, #D6CDEF, #AF9AD9); }
-    .store div:nth-child(2) i { background: linear-gradient(160deg, #E3DDF3, #C3B5E6); }
-    .store div:nth-child(3) i { background: linear-gradient(160deg, #CBBFE9, #9E86CF); }
-    .store b { display: block; font-size: 13.5px; line-height: 1.3; }
-    .store small { color: var(--green-ink); font-weight: 700; }
-    .paid-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 12px 14px; border-radius: 18px; background: rgba(255,255,255,.62); box-shadow: inset 0 0 0 1px rgba(255,255,255,.95); font-size: 14px; font-weight: 600; color: var(--sub); }
-    .paid-row svg { width: 18px; height: 18px; color: var(--green-ink); flex: none; }
-
-    /* ---------- Flo ---------- */
-    .flo { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(32px, 6vw, 80px); align-items: center; padding: clamp(28px, 5vw, 60px); border-radius: 44px; }
-    .orb-wrap { position: relative; display: grid; place-items: center; min-height: 360px; }
-    /* Flo, as drawn in the app: a glass ball half full of liquid chrome (a port of the app's shader), with two eyes. */
-    .flo-face { position: relative; width: min(400px, 84vw); aspect-ratio: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-    .flo-face canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s ease; }
-    .flo-face.gl canvas { opacity: 1; }
-    .flo-face .plain { position: absolute; left: 18%; top: 18%; width: 64%; height: 64%; border-radius: 50%; overflow: hidden; background: #0B0C0F; box-shadow: 0 30px 50px -30px rgba(15,6,30,.55); transition: opacity .6s ease; }
-    .flo-face .plain::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 50%; background: #B9BDC4; border-top: 1.5px solid #fff; }
-    .flo-face.gl .plain { opacity: 0; }
-    .flo-eyes { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 14%; padding-bottom: 6%; pointer-events: none; }
-    .flo-eyes i { width: 10%; height: 16%; border-radius: 999px; background: #fff; box-shadow: 0 0 4px rgba(255,255,255,.9); transform-origin: 50% 50%; transform: scaleY(calc(var(--bl, 1) * var(--sq, 1))); transition: transform .08s ease-in; }
-    .flo-eyes.shut i { --bl: .1; }
-    .asks { display: grid; gap: 10px; margin-top: 28px; justify-items: start; }
-    .ask { display: inline-flex; align-items: center; gap: 12px; padding: 12px 18px; border-radius: 22px 22px 22px 8px; background: rgba(255,255,255,.78); box-shadow: inset 0 0 0 1px rgba(255,255,255,.95), 0 12px 26px -20px rgba(26,6,60,.5); font-weight: 600; }
-    .ask:nth-child(2) { margin-left: 28px; } .ask:nth-child(3) { margin-left: 8px; }
-    .ask svg { width: 18px; height: 18px; color: var(--green); flex: none; }
-    .flo-points { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; margin-top: 28px; }
-    .flo-points b { display: block; font-size: 16px; }
-    .flo-points span { color: var(--sub); font-size: 15px; }
-    .plan-note { margin-top: 22px; font-size: 14.5px; color: var(--faint); }
-    @media (max-width: 900px) { .flo { grid-template-columns: 1fr; } .orb-wrap { min-height: 300px; } }
-    @media (max-width: 520px) { .flo-points { grid-template-columns: 1fr; } .ask:nth-child(n) { margin-left: 0; } }
-
-    /* ---------- How it works ---------- */
-    .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; position: relative; isolation: isolate; }
-    .steps::before { content: ""; position: absolute; left: 8%; right: 8%; top: 52px; height: 4px; border-radius: 4px; background: linear-gradient(90deg, rgba(75,14,197,0), rgba(75,14,197,.55), rgba(75,14,197,0)) no-repeat; background-size: 40% 100%; animation: stream 4.5s linear infinite; z-index: -1; }
-    @keyframes stream { from { background-position: -60% 0; } to { background-position: 160% 0; } }
-    .step { padding: 28px; border-radius: var(--r-xl); }
-    .num { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 19px; color: #fff; background: linear-gradient(180deg, #6729E4, var(--green-deep)); box-shadow: 0 10px 20px -10px rgba(32,5,80,.8); margin-bottom: 22px; }
-    .step p { color: var(--sub); margin-top: 10px; }
-    @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } .steps::before { display: none; } }
-
-    /* ---------- Three apps ---------- */
-    .apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    .appcard { display: flex; flex-direction: column; padding: 28px; border-radius: var(--r-xl); }
-    .appcard .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
-    .appicon { width: 54px; height: 54px; border-radius: 18px; display: grid; place-items: center; color: #fff; background: linear-gradient(160deg, #6729E4, var(--green-deep)); box-shadow: 0 12px 22px -12px rgba(32,5,80,.8); }
-    .appicon svg { width: 26px; height: 26px; }
-    .a-shop .appicon, .a-drop .appicon { color: var(--green-ink); background: rgba(255,255,255,.9); box-shadow: inset 0 0 0 1px rgba(75,14,197,.25), 0 12px 22px -16px rgba(26,6,60,.5); }
-    .status { font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 99px; background: var(--green-soft); color: var(--green-ink); }
-    .who { font-size: 14px; font-weight: 700; color: var(--faint); }
-    .appcard h3 { font-size: 26px; margin-top: 4px; }
-    .appcard p { color: var(--sub); margin-top: 10px; }
-    .more-link { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 18px; min-height: 44px; font-weight: 700; color: var(--green-ink); text-decoration: none; }
-    .more-link svg { width: 16px; height: 16px; transition: transform .35s var(--ease); }
-    .more-link:hover svg { transform: translateX(3px); }
-    .here { margin-top: auto; padding-top: 18px; min-height: 44px; display: flex; align-items: center; font-size: 14.5px; font-weight: 600; color: var(--faint); }
-    @media (max-width: 900px) { .apps { grid-template-columns: 1fr; } }
-
-    .journey { margin-top: 18px; padding: 28px; border-radius: var(--r-xl); }
-    .journey h3 { font-size: 19px; }
-    .track { display: grid; grid-template-columns: auto 1fr auto 1fr auto 1fr auto; align-items: center; gap: 12px; margin-top: 22px; }
-    .node { display: flex; align-items: center; gap: 10px; font-size: 14.5px; }
-    .node b { display: block; }
-    .node small { color: var(--faint); font-size: 13px; }
-    .bubble { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none; color: var(--green-ink); background: rgba(255,255,255,.9); box-shadow: inset 0 0 0 1.5px rgba(75,14,197,.3); }
-    .bubble svg { width: 20px; height: 20px; }
-    .pipe { position: relative; height: 10px; min-width: 24px; border-radius: 10px; background: rgba(255,255,255,.7); box-shadow: inset 0 0 0 1px rgba(255,255,255,.95), inset 0 2px 4px rgba(26,6,60,.08); overflow: hidden; }
-    .pipe::after { content: ""; position: absolute; inset: 2px; border-radius: 8px; background: repeating-linear-gradient(90deg, rgba(75,14,197,.7) 0 14px, rgba(75,14,197,.18) 14px 28px); animation: pipe 1.4s linear infinite; }
-    @keyframes pipe { to { background-position: 28px 0; } }
-    @media (max-width: 860px) { .track { grid-template-columns: 1fr; } .pipe { width: 10px; height: 26px; min-width: 0; margin-left: 17px; } .pipe::after { background: repeating-linear-gradient(180deg, rgba(75,14,197,.7) 0 8px, rgba(75,14,197,.18) 8px 16px); animation-name: pipe-v; } }
-    @keyframes pipe-v { to { background-position: 0 16px; } }
-
-    /* ---------- Beta ---------- */
-    #beta { overflow: hidden; isolation: isolate; }
-    .beta-ripples { position: absolute; left: 50%; top: 60%; width: 0; height: 0; pointer-events: none; z-index: -1; }
-    .beta-ripples i { position: absolute; left: -380px; top: -380px; width: 760px; height: 760px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(75,14,197,.22); opacity: 0; animation: ring 9s var(--ease) infinite; }
-    .beta-ripples i:nth-child(2) { animation-delay: 3s; } .beta-ripples i:nth-child(3) { animation-delay: 6s; }
-    .beta-card, .news { border-radius: var(--r-xl); padding: clamp(26px, 4.5vw, 44px); }
-    .beta-card h3, .news h3 { font-size: 25px; font-weight: 800; margin: 0 0 8px; }
-    .beta-card p { color: var(--sub); margin: 0 0 18px; }
-    .beta-card a { color: var(--green-ink); font-weight: 600; }
-    .beta-card .muted { color: var(--faint); font-size: 15px; margin: 0; }
-    .beta-state[hidden] { display: none; }
-    .beta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-    .beta-or { display: flex; align-items: center; gap: 12px; color: var(--faint); font-size: 14.5px; margin: 24px 0; }
-    .beta-or::before, .beta-or::after { content: ""; flex: 1; height: 1px; background: rgba(18,11,31,.12); }
-    .beta-form { display: flex; flex-wrap: wrap; gap: 12px; }
-    .beta-form input { flex: 1 1 240px; min-height: 56px; padding: 0 24px; border-radius: 999px; border: 0; background: rgba(255,255,255,.75); box-shadow: inset 0 0 0 1px rgba(18,11,31,.14); color: var(--ink); font: inherit; font-size: 16.5px; transition: box-shadow .3s var(--ease), background .3s; }
-    .beta-form input::placeholder { color: var(--faint); }
-    .beta-form input:focus { outline: none; background: #fff; box-shadow: inset 0 0 0 2px var(--green), 0 0 0 5px rgba(75,14,197,.14); }
-    .beta-pill { display: inline-flex; align-items: center; gap: 8px; padding: 5px 13px; border-radius: 999px; font-size: 14px; font-weight: 700; background: var(--green-soft); color: var(--green-ink); margin-bottom: 14px; }
-    .beta-pill.wait { background: rgba(245,158,11,.16); color: var(--wait); }
-    .beta-pill.off { background: rgba(194,47,53,.1); color: var(--danger); }
-    .beta-card .beta-msg { margin: 16px 0 0; font-size: 15.5px; color: var(--sub); }
-    .beta-card .beta-msg.err { color: var(--danger); }
-    .beta-msg[hidden] { display: none; }
-    .beta-steps { margin: 22px 0 0; padding-left: 20px; color: var(--sub); }
-    .beta-steps li { margin: 6px 0; }
-    .beta-who { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 24px; padding-top: 16px; border-top: 1px solid rgba(18,11,31,.1); font-size: 14.5px; color: var(--sub); }
-    .beta-who[hidden] { display: none; }
-    .beta-who button { min-height: 44px; background: none; border: 0; padding: 0 4px; font: inherit; font-weight: 700; color: var(--green-ink); cursor: pointer; }
-    @media (max-width: 600px) { .beta-row .btn, .beta-form .btn { width: 100%; } }
-
-    .news { margin-top: 18px; }
-    .news[hidden] { display: none; }
-    .news > p { color: var(--sub); margin: 0 0 14px; }
-    .news details { border-top: 1px solid rgba(18,11,31,.1); }
-    .news details[hidden] { display: none; }
-    .news summary { cursor: pointer; list-style: none; padding: 16px 0; min-height: 44px; }
-    .news summary::-webkit-details-marker { display: none; }
-    .news summary span { display: grid; gap: 2px; }
-    .news summary small { font-size: 14.5px; font-weight: 500; color: var(--faint); }
-    .news-tag { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; background: var(--green-soft); color: var(--green-ink); vertical-align: 2px; }
-    .news-group { padding: 0 0 16px; }
-    .news-group b { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; }
-    .news-group b::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
-    .news-group ul { margin: 6px 0 0; padding-left: 22px; color: var(--sub); }
-    .news-group li { margin: 4px 0; }
-    .news-more { margin-top: 8px; background: none; border: 0; padding: 12px 0; min-height: 44px; font: inherit; font-weight: 700; color: var(--green-ink); cursor: pointer; }
-    .news-more[hidden] { display: none; }
-
-    /* ---------- FAQ ---------- */
-    .faq-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(28px, 5vw, 72px); align-items: start; }
-    .faq { display: grid; gap: 10px; }
-    .faq details { border-radius: 24px; padding: 0 22px; }
-    .faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 64px; font-weight: 700; font-size: 17.5px; }
-    .faq summary::-webkit-details-marker { display: none; }
-    .faq summary::after { content: ""; flex: none; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,.8) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 6v12M6 12h12' stroke='%2336098F' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/16px no-repeat; box-shadow: inset 0 0 0 1px rgba(18,11,31,.08); transition: transform .45s var(--ease); }
-    .faq details[open] summary::after { transform: rotate(45deg); }
-    .faq details p { color: var(--sub); padding: 0 0 20px; }
-    .faq details p a { color: var(--green-ink); font-weight: 600; }
-    .faq-grid .lead a { color: var(--green-ink); font-weight: 600; }
-    @media (max-width: 900px) { .faq-grid { grid-template-columns: 1fr; } }
-
-    /* ---------- Close and footer ---------- */
-    .close { position: relative; margin-top: clamp(120px, 12vw, 170px); color: #fff; background: linear-gradient(180deg, var(--green-deep), var(--forest)); }
-    .close .crest { position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 90px; overflow: hidden; pointer-events: none; }
-    .close .crest svg { position: absolute; left: 0; bottom: 0; width: 200%; height: 100%; animation: flow 30s linear infinite; }
-    .close .crest svg.b { animation-duration: 44s; animation-direction: reverse; height: 80%; }
-    .final { text-align: center; padding: clamp(40px, 6vw, 80px) 0 clamp(48px, 6vw, 72px); }
-    .final h2 { color: #fff; }
-    .final p { color: rgba(255,255,255,.8); max-width: 46ch; margin: 18px auto 0; font-size: 19px; }
-    .final .cta-row { justify-content: center; }
-    .final .btn-ghost { color: #fff; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
-    .final .btn-ghost:hover { background: rgba(255,255,255,.18); }
-    footer { padding: 40px 0 46px; border-top: 1px solid rgba(255,255,255,.12); color: rgba(255,255,255,.72); font-size: 15px; }
-    footer .wrap { display: grid; grid-template-columns: 1fr auto; gap: 28px; }
-    footer .logo { color: #fff; }
-    footer .mark { color: #fff; }
-    footer nav { display: flex; flex-wrap: wrap; gap: 4px 22px; max-width: 520px; }
-    footer nav a { min-height: 40px; display: inline-flex; align-items: center; text-decoration: none; color: rgba(255,255,255,.85); }
-    footer nav a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
-    .copy { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.12); font-size: 14px; }
-    @media (max-width: 760px) { footer .wrap { grid-template-columns: 1fr; } }
-
-    /* ---------- Rise in on scroll (only once the script says it can run) ---------- */
-    .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .9s var(--ease), transform .9s var(--ease); transition-delay: var(--rd, 0s); }
-    .js .reveal.in { opacity: 1; transform: none; }
-
-    /* ---------- Less motion: everything holds still in its finished state ---------- */
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      *, *::before, *::after { animation: none !important; transition: none !important; }
-      .js .reveal { opacity: 1; transform: none; }
-      .sales-card .water { transform: none; }
-      .tube .lvl, .chart i::after { transform: none; }
-      .w { clip-path: none; }
-      .stamp { opacity: 1; transform: rotate(-9deg); }
-      .pin i { background: var(--green); box-shadow: inset 0 0 0 2px var(--green); }
-      .sync .cloud .ok { opacity: 1; }
-      .beta-ripples, .drop { display: none; }
-    }
-
-
-    .route-key { display: flex; gap: 16px; margin-top: 12px; font-size: 13.5px; font-weight: 600; color: var(--sub); }
-    .route-key span { display: inline-flex; align-items: center; gap: 7px; }
-    .route-key i { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font: 800 11px/1 var(--body, inherit); font-style: normal; color: #fff; background: var(--green); }
-    .route-key i.me { width: 12px; height: 12px; background: var(--ink); }
-    .store i.ico { display: grid; place-items: center; color: var(--green-ink); }
-    .store i.ico svg { width: 28px; height: 28px; }
-    .crew { display: flex; justify-content: center; }
-    .crew span { position: relative; width: 44px; height: 44px; margin-left: -8px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; font-weight: 800; color: var(--green-ink); background: var(--green-soft); box-shadow: 0 0 0 3px rgba(255,255,255,.95); }
-    .crew span:first-child { margin-left: 0; }
-    .crew span.on::after { content: ""; position: absolute; right: 0; bottom: 1px; width: 11px; height: 11px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 2px #fff; }
-    .crew-note { margin-top: 8px; text-align: center; font-size: 13px; font-weight: 600; color: var(--faint); }
-    /* Shopflow and Dropflow pages: the same glass and water, in each app's own colour. */
-    .chat-art { display: grid; gap: 8px; margin-top: 18px; }
-    .chat-art span { max-width: 82%; padding: 9px 13px; border-radius: 16px; font-size: 13.5px; font-weight: 600; background: rgba(255,255,255,.9); box-shadow: inset 0 0 0 1px var(--hair); }
-    .chat-art span.me { justify-self: end; color: #fff; background: var(--green); box-shadow: none; }
-    .chat-art span.voice { display: inline-flex; align-items: center; gap: 3px; }
-    .chat-art span.voice i { width: 3px; border-radius: 3px; background: currentColor; opacity: .55; }
-    .vid { position: relative; margin-top: 18px; aspect-ratio: 16/9; border-radius: 18px; overflow: hidden; background: linear-gradient(150deg, var(--green-deep), var(--forest)); }
-    .vid .play { position: absolute; inset: 0; margin: auto; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.88); color: var(--green-ink); }
-    .vid .play svg { width: 20px; height: 20px; margin-left: 3px; }
-    .vid small { position: absolute; left: 12px; bottom: 10px; color: #fff; font-size: 12.5px; font-weight: 700; }
-    .vid em { position: absolute; right: 12px; bottom: 10px; color: rgba(255,255,255,.85); font-size: 12px; font-style: normal; font-weight: 700; }
-    .codecard { width: min(320px, 78vw); padding: 26px; border-radius: 32px; text-align: center; }
-    .codecard small { display: block; font-size: 13.5px; font-weight: 700; color: var(--faint); }
-    .qr { width: 156px; height: 156px; margin: 16px auto; display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; padding: 12px; border-radius: 22px; background: #fff; box-shadow: inset 0 0 0 1px var(--hair); }
-    .qr i { border-radius: 2px; background: var(--ink); }
-    .qr i.o { background: transparent; }
-    .code6 { font: 800 30px/1 var(--display); letter-spacing: .14em; color: var(--ink); }
-    .code-ok { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--green-ink); background: var(--green-soft); }
-    .code-ok svg { width: 16px; height: 16px; }
-    .offer { margin-top: 18px; padding: 18px; border-radius: 22px; background: rgba(255,255,255,.88); box-shadow: inset 0 0 0 1px var(--hair); }
-    .offer .o-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-    .offer b { font-size: 28px; letter-spacing: -.02em; }
-    .offer .o-top span { font-size: 14px; font-weight: 700; color: var(--faint); }
-    .offer .o-route { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 14.5px; font-weight: 600; color: var(--sub); }
-    .offer .o-route i { flex: 1; height: 2px; border-radius: 2px; background: repeating-linear-gradient(90deg, var(--green) 0 6px, transparent 6px 11px); }
-    .offer .o-clock { margin-top: 14px; height: 6px; border-radius: 6px; background: var(--green-soft); overflow: hidden; }
-    .offer .o-clock i { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--green); transform-origin: left; transform: scaleX(1); }
-    .play .offer .o-clock i { animation: clock 12s linear infinite; }
-    @keyframes clock { from { transform: scaleX(1); } to { transform: scaleX(0); } }
-    .offer .o-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-    .offer .o-btns span { display: grid; place-items: center; min-height: 44px; border-radius: 999px; font-size: 14.5px; font-weight: 700; background: rgba(255,255,255,.9); box-shadow: inset 0 0 0 1px var(--hair); }
-    .offer .o-btns span.take { color: #fff; background: var(--green); box-shadow: none; }
-    .route { position: relative; margin-top: 18px; height: 150px; border-radius: 18px; background: linear-gradient(160deg, rgba(255,255,255,.85), rgba(255,255,255,.55)); box-shadow: inset 0 0 0 1px var(--hair); overflow: hidden; }
-    .route svg.path { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .route .stop { position: absolute; transform: translate(-50%,-50%); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; color: #fff; background: var(--green); box-shadow: 0 6px 14px -6px rgba(0,0,0,.4); }
-    .route .me { position: absolute; transform: translate(-50%,-50%); width: 14px; height: 14px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 5px rgba(255,255,255,.9); }
-    @media (prefers-reduced-motion: reduce) { .play .offer .o-clock i { animation: none; } }
-
+    .final { background: linear-gradient(#24104F 0%, #7A3A9E 46%, #E97F86 72%, #FFC98A 92%); padding-bottom: clamp(260px, 30vw, 420px); --u: .9; --road: 74px; } .final .far { width: 100%; opacity: .7; z-index: -1; } .final .ground, .final .dash { z-index: -1; } .final .rider { left: 50%; z-index: 0; } .final .beam, .final .trip { display: none; } .final .lead { color: rgba(255, 255, 255, .92); } @media (max-width: 800px) { .final { --u: .62; --road: 56px; } }
+    @media (prefers-reduced-motion: reduce) { .js .runs li, .js .lane, .js .bars i { opacity: 1; clip-path: none; transform: none; transition: none !important; } }
   </style>
-  <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
-  <a class="skip" href="#beta">Skip to the beta</a>
-  <div class="pool" aria-hidden="true"><i></i><i></i><i></i></div>
-
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <defs>
-      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-      <symbol id="i-box" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7.5L12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5l9 4.5 9-4.5M12 12v9"/></g></symbol>
-      <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.3 4.6 4.6 0 0 0 7 18.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
-      <symbol id="i-store" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9.5V20h16V9.5"/><path d="M3 9.5L5 4h14l2 5.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M10 20v-5h4v5"/></g></symbol>
-      <symbol id="i-bag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></g></symbol>
-      <symbol id="i-scooter" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="17" r="2.5"/><path d="M8.5 17h7l2-7h-3M17.5 10L16 5h-3"/></g></symbol>
-      <symbol id="i-home" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-6.5 8 6.5V20H4z"/><path d="M10 20v-5h4v5"/></g></symbol>
-      <symbol id="i-signal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18"/><path d="M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 4-2.4M15 10.6A10 10 0 0 1 19 13M2 9.5a14.5 14.5 0 0 1 4-2.8M12 20h.01"/></g></symbol>
-      <symbol id="i-naira" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 20V4l10 16V4M4 10h16M4 14h16"/></g></symbol>
-      <symbol id="i-receipt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></g></symbol>
-      <symbol id="i-pen" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></g></symbol>
-      <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></g></symbol>
-      <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z" fill="currentColor"/></symbol>
-      <symbol id="i-person" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></g></symbol>
-      <symbol id="i-network" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v4M12 11.5L6.5 17M12 11.5l5.5 5.5"/></g></symbol>
-      <symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></g></symbol>
-      <symbol id="mark" viewBox="4 8 92 88"><rect x="8" y="12" width="48" height="42" rx="9" fill="var(--green)"/><path d="M10 64H46L58 80H70.5M69 28L78.1 71.7M61 26H71" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="81" r="9.5" fill="none" stroke="currentColor" stroke-width="7"/><circle cx="80" cy="81" r="9.5" fill="none" stroke="currentColor" stroke-width="7"/></symbol>
-      <!-- One wave, two periods wide, so sliding it by half its width loops without a seam. -->
-      <symbol id="wave" viewBox="0 0 2880 400" preserveAspectRatio="none"><path d="M0 60C240 10 480 10 720 60S1200 110 1440 60S1920 10 2160 60S2640 110 2880 60V400H0Z"/></symbol>
-    </defs>
-  </svg>
-
+  <a class="skip" href="#features">Skip to what it does</a>
   <header class="nav" id="nav">
-    <div class="bar glass">
-      <a class="logo" href="#top" aria-label="Dropflow home"><svg class="mark"><use href="#mark"/></svg><span>drop<span class="flow">flow</span></span></a>
-      <nav class="nav-links" aria-label="Sections">
-        <a href="#features">Features</a>
-        <a href="#paid">Getting paid</a>
-        <a href="#how">How it works</a>
-        <a href="#ecosystem">Three apps</a>
-        <a href="#faq">FAQ</a>
-      </nav>
+    <div class="nav-in">
+      <a class="logo" href="#top" aria-label="Dropflow, top of the page"><svg viewBox="4 8 92 88" aria-hidden="true"><defs><clipPath id="nd"><rect x="8" y="12" width="48" height="42" rx="9"/></clipPath><mask id="ndm"><path d="M0 0H100V100H0z" fill="#fff"/><path d="M6 39C16 47 25 43 32 34S49 21 58 29" stroke="#000" stroke-width="5.5" stroke-linecap="square" fill="none"/></mask></defs><g clip-path="url(#nd)"><g mask="url(#ndm)"><path d="M0 8h62v50H0z" fill="var(--logo,var(--brand))"/><path d="M2 8H62V29H58C49 21 39 25 32 34C25 43 16 47 6 39H2Z" fill="currentColor"/></g></g><g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 64H46L58 80H70.5M69 28L78.1 71.7M61 26H71"/><circle cx="24" cy="81" r="9.5" stroke-width="7"/><circle cx="80" cy="81" r="9.5" stroke-width="7"/></g></svg><svg class="word" viewBox="-10 -790 4626 1030" style="height:24px" aria-hidden="true"><path d="M312 12Q232 12 169 -26Q106 -64 69.5 -129Q33 -194 33 -273Q33 -353 70 -417.5Q107 -482 170 -520Q233 -558 311 -558Q371 -558 417.5 -535.5Q464 -513 491 -472L468 -442V-757H618V0H478V-100L492 -69Q464 -29 416 -8.5Q368 12 312 12ZM330 -123Q371 -123 402 -142Q433 -161 450.5 -195Q468 -229 468 -273Q468 -317 450.5 -351Q433 -385 402 -404Q371 -423 330 -423Q289 -423 256.5 -403.5Q224 -384 206 -350.5Q188 -317 188 -273Q188 -229 206 -195Q224 -161 256.5 -142Q289 -123 330 -123ZM728 0V-546H868V-415L858 -434Q876 -503 917.5 -527.5Q959 -552 1016 -552H1048V-422H1001Q946 -422 912 -388.5Q878 -355 878 -294V0ZM1385 12Q1304 12 1237.5 -25Q1171 -62 1131.5 -126.5Q1092 -191 1092 -273Q1092 -356 1131.5 -420Q1171 -484 1237.5 -521Q1304 -558 1385 -558Q1466 -558 1532 -521Q1598 -484 1637.5 -420Q1677 -356 1677 -273Q1677 -191 1637.5 -126.5Q1598 -62 1532 -25Q1466 12 1385 12ZM1385 -123Q1426 -123 1456.5 -142Q1487 -161 1504.5 -195Q1522 -229 1522 -273Q1522 -317 1504.5 -350.5Q1487 -384 1456.5 -403.5Q1426 -423 1385 -423Q1344 -423 1313 -403.5Q1282 -384 1264.5 -350.5Q1247 -317 1247 -273Q1247 -229 1264.5 -195Q1282 -161 1313 -142Q1344 -123 1385 -123ZM1765 200V-546H1905V-442L1892 -472Q1919 -513 1965.5 -535.5Q2012 -558 2072 -558Q2150 -558 2213 -520Q2276 -482 2313 -417.5Q2350 -353 2350 -273Q2350 -194 2313.5 -129Q2277 -64 2214 -26Q2151 12 2071 12Q2015 12 1967.5 -8.5Q1920 -29 1891 -69L1915 -100V200ZM2053 -123Q2095 -123 2127 -142Q2159 -161 2177 -195Q2195 -229 2195 -273Q2195 -317 2177 -350.5Q2159 -384 2127 -403.5Q2095 -423 2053 -423Q2013 -423 1981.5 -404Q1950 -385 1932.5 -351Q1915 -317 1915 -273Q1915 -229 1932.5 -195Q1950 -161 1981.5 -142Q2013 -123 2053 -123Z" fill="currentColor"/><path d="M2504 0V-416H2412V-546H2504V-554Q2504 -619 2529.5 -664Q2555 -709 2603 -733Q2651 -757 2719 -757Q2732 -757 2747 -755.5Q2762 -754 2772 -752V-624Q2762 -626 2754.5 -626.5Q2747 -627 2739 -627Q2697 -627 2675.5 -608.5Q2654 -590 2654 -554V-546H2771V-416H2654V0ZM2848 0V-757H2998V0ZM3379 12Q3298 12 3231.5 -25Q3165 -62 3125.5 -126.5Q3086 -191 3086 -273Q3086 -356 3125.5 -420Q3165 -484 3231.5 -521Q3298 -558 3379 -558Q3460 -558 3526 -521Q3592 -484 3631.5 -420Q3671 -356 3671 -273Q3671 -191 3631.5 -126.5Q3592 -62 3526 -25Q3460 12 3379 12ZM3379 -123Q3420 -123 3450.5 -142Q3481 -161 3498.5 -195Q3516 -229 3516 -273Q3516 -317 3498.5 -350.5Q3481 -384 3450.5 -403.5Q3420 -423 3379 -423Q3338 -423 3307 -403.5Q3276 -384 3258.5 -350.5Q3241 -317 3241 -273Q3241 -229 3258.5 -195Q3276 -161 3307 -142Q3338 -123 3379 -123ZM3903 0 3715 -546H3870L4002 -152L3948 -153L4095 -546H4225L4371 -153L4317 -152L4449 -546H4605L4416 0H4286L4134 -422H4186L4033 0Z" fill="var(--logo,var(--brand))"/></svg></a>
+      <nav class="nav-links" aria-label="Sections"><a href="#features">Features</a><a href="#paid">Getting paid</a><a href="#how">How it works</a><a href="#ecosystem">Three apps</a><a href="#faq">FAQ</a></nav>
       <a class="btn btn-primary" href="#beta">Join the beta</a>
+      <div class="garland" aria-hidden="true"></div><div class="garland b" aria-hidden="true"></div>
     </div>
   </header>
 
   <main id="top">
-    <section class="hero">
-      <div class="wrap">
-        <div>
-          <span class="chip-beta glass"><b>Beta</b>Now testing on Android</span>
-          <h1>Deliver for the shops <span class="tint">around you.</span></h1>
-          <p class="lead">Dropflow brings you paid delivery jobs from shops nearby. Take a job, collect it, hand it over, and your share goes to your wallet. Ride on your own, or run a whole delivery company.</p>
-          <div class="cta-row">
-            <a class="btn btn-primary" href="#beta">Join the beta <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-            <a class="btn btn-ghost" href="#features">See what it does</a>
-          </div>
-          <div class="proof">
-            <span><svg aria-hidden="true"><use href="#i-naira"/></svg>Fares set up front</span>
-            <span><svg aria-hidden="true"><use href="#i-store"/></svg>Jobs from shops near you</span>
-            <span><svg aria-hidden="true"><use href="#i-network"/></svg>Solo or a company</span>
-          </div>
-        </div>
-
-        <div class="stage" aria-hidden="true">
-          <div class="phone">
-            <div class="screen">
-              <div class="island"></div>
-              <div class="sbar"><span>9:41</span><span>●●●</span></div>
-              <div class="app">
-                <div class="app-top"><div><small>On duty</small><strong>Hi, Tunde</strong></div><div class="avatar">T</div></div>
-                <div class="search"><svg><use href="#i-search"/></svg>Open jobs near you · 6</div>
-                <div class="sales-card">
-                  <div class="water">
-                    <svg class="wave"><use href="#wave" fill="rgba(255,255,255,.14)"/></svg>
-                    <svg class="wave w2"><use href="#wave" fill="rgba(255,255,255,.12)"/></svg>
-                  </div>
-                  <small>Brought in today</small>
-                  <div class="big">₦<span data-count="14600">0</span></div>
-                  <span class="up">7 jobs done</span>
-                </div>
-                <div class="tiles"><div class="tile">This week<b>₦62,400</b><span class="held">23 jobs</span></div><div class="tile">Open near you<b>6 jobs</b><span class="held">Closest shop 0.9 km</span></div></div>
-                <div class="feed-title">Open jobs</div>
-                <div class="feed">
-                  <div class="feed-inner">
-                    <div class="sale"><span class="ic"><svg><use href="#i-scooter"/></svg></span><div><b>Mama Ada → Lekki Phase 1</b><small>2.4 km · Motorbike</small></div><em>₦1,800</em></div>
-                    <div class="sale"><span class="ic"><svg><use href="#i-scooter"/></svg></span><div><b>Bello Mart → Ajah</b><small>5.1 km · Motorbike</small></div><em>₦2,400</em></div>
-                    <div class="sale"><span class="ic"><svg><use href="#i-scooter"/></svg></span><div><b>Chi’s Pharmacy → Ikoyi</b><small>1.9 km · Bicycle</small></div><em>₦1,200</em></div>
-                    <div class="sale"><span class="ic"><svg><use href="#i-scooter"/></svg></span><div><b>Mega Foods → Yaba</b><small>4.6 km · Car</small></div><em>₦3,100</em></div>
-                    <div class="sale"><span class="ic"><svg><use href="#i-scooter"/></svg></span><div><b>Ola Stores → Surulere</b><small>3.3 km · Motorbike</small></div><em>₦1,900</em></div>
-                  </div>
-                </div>
-              </div>
-              <div class="tabbar"><span class="on"></span><span></span><span></span><span></span><span></span></div>
-            </div>
-          </div>
-          <div class="float glass f1"><span class="dot"><svg><use href="#i-store"/></svg></span><div>New job nearby<small>₦1,800 · the shop is 0.9 km away</small></div></div>
-          <div class="float glass f2"><span class="dot"><svg><use href="#i-check"/></svg></span><div>Pickup code scanned<small>The order is with you now</small></div></div>
-          <div class="float glass f3"><span class="dot"><svg><use href="#i-home"/></svg></span><div>Delivered<small>Your share goes to your wallet</small></div></div>
-        </div>
-      </div>
-
-      <div class="waves" aria-hidden="true">
-        <svg class="c"><use href="#wave" fill="rgba(255,255,255,.35)"/></svg>
-        <svg class="b"><use href="#wave" fill="rgba(255,255,255,.55)"/></svg>
-        <svg><use href="#wave" fill="#fff"/></svg>
-      </div>
-    </section>
-    <div class="strip" aria-label="Highlights">
-      <div class="strip-band">
-        <div class="strip-track">
-          <span>Jobs from shops nearby</span><span>First to take it wins</span><span>Fares set up front</span><span>Directions in one tap</span><span>Pickup and hand-over codes</span><span>Photo proof</span><span>Location only on duty</span><span>Several jobs at once</span><span>Paid to your wallet</span><span>Solo riders</span><span>Delivery companies</span><span>Invite your riders</span>
-          <span aria-hidden="true">Jobs from shops nearby</span><span aria-hidden="true">First to take it wins</span><span aria-hidden="true">Fares set up front</span><span aria-hidden="true">Directions in one tap</span><span aria-hidden="true">Pickup and hand-over codes</span><span aria-hidden="true">Photo proof</span><span aria-hidden="true">Location only on duty</span><span aria-hidden="true">Several jobs at once</span><span aria-hidden="true">Paid to your wallet</span><span aria-hidden="true">Solo riders</span><span aria-hidden="true">Delivery companies</span><span aria-hidden="true">Invite your riders</span>
-        </div>
-      </div>
-    </div>
-    <div class="on-white">
-      <section class="section">
-        <div class="wrap story">
-          <div class="reveal">
-            <span class="eyebrow">Your day</span>
-            <h2>Know what you’ve earned, job by job.</h2>
-            <p class="lead" style="margin-top:18px">Every job you finish is added to your day with what it paid. Home shows today, this week, and how many jobs are waiting near you.</p>
-            <ul>
-              <li><span class="tick"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span><b>See the fare before you take it.</b> What you earn, how far the shop is, and where it goes.</span></li>
-              <li><span class="tick"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span><b>No haggling.</b> The fare is fixed by road distance when the buyer pays. Detours never change it.</span></li>
-              <li><span class="tick"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span><b>Withdraw to your bank.</b> From your Dropflow wallet, after a quick identity check.</span></li>
-            </ul>
-          </div>
-          <div class="reveal" style="--rd:.15s">
-            <div class="ledger" id="ledger" role="img" aria-label="A rider’s day filling in line by line and totalling 9,800 naira">
-              <div class="ledger-head"><span>Today’s jobs</span><span>Saturday</span></div>
-              <div class="lrow"><span class="n">1</span><span><span class="w" style="animation-delay:0.20s">Mama Ada → Lekki</span></span><span class="q"><span class="w" style="animation-delay:0.55s">2km</span></span><span class="a"><span class="w" style="animation-delay:0.65s">₦1,800</span></span></div>
-              <div class="lrow"><span class="n">2</span><span><span class="w" style="animation-delay:0.85s">Bello Mart → Ajah</span></span><span class="q"><span class="w" style="animation-delay:1.20s">5km</span></span><span class="a"><span class="w" style="animation-delay:1.30s">₦2,400</span></span></div>
-              <div class="lrow"><span class="n">3</span><span><span class="w" style="animation-delay:1.50s">Chi’s → Ikoyi</span></span><span class="q"><span class="w" style="animation-delay:1.85s">2km</span></span><span class="a"><span class="w" style="animation-delay:1.95s">₦1,500</span></span></div>
-              <div class="lrow"><span class="n">4</span><span><span class="w" style="animation-delay:2.15s">Mega Foods → Yaba</span></span><span class="q"><span class="w" style="animation-delay:2.50s">4km</span></span><span class="a"><span class="w" style="animation-delay:2.60s">₦2,200</span></span></div>
-              <div class="lrow"><span class="n">5</span><span><span class="w" style="animation-delay:2.80s">Ola Stores → Surulere</span></span><span class="q"><span class="w" style="animation-delay:3.15s">3km</span></span><span class="a"><span class="w" style="animation-delay:3.25s">₦1,900</span></span></div>
-              <div class="ledger-total"><span>Total</span><span class="stamp">Paid</span><strong>₦<span data-count="9800">0</span></strong></div>
-              <svg class="pen"><use href="#i-pen"/></svg>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
-    <div class="tide-out" aria-hidden="true">
-      <svg style="transform:scaleY(-1)"><use href="#wave" fill="#fff"/></svg>
-    </div>
-    <section class="section flush" id="features" style="padding-top:clamp(40px,6vw,80px)">
-      <div class="wrap">
-        <div class="head reveal">
-          <span class="eyebrow">Features</span>
-          <h2>Built for life on the road.</h2>
-          <p class="lead">One big button for the next step, the shop and the door one tap apart, and proof at every hand-over.</p>
-        </div>
-
-        <div class="bento">
-          <article class="cell glass c-stock reveal" data-play>
-            <h3>Jobs come to you</h3>
-            <p>While you’re on duty, nearby jobs pop up with what you earn, how far the shop is and where it goes. First to take it wins, and passing asks no questions.</p>
-            <div class="art" aria-hidden="true">
-              <div class="offer">
-                <div class="o-top"><b>₦1,800</b><span>Shop 0.9 km away</span></div>
-                <div class="o-route"><span>Mama Ada Stores</span><i></i><span>Lekki Phase 1</span></div>
-                <div class="o-clock"><i></i></div>
-                <div class="o-btns"><span>Not this one</span><span class="take">Take it</span></div>
-              </div>
-            </div>
-          </article>
-
-          <article class="cell glass c-sync reveal" style="--rd:.08s">
-            <h3>Directions in one tap</h3>
-            <p>Google Maps opens with the shop first, then the customer.</p>
-            <div class="route" aria-hidden="true">
-              <svg class="path" viewBox="0 0 300 120" preserveAspectRatio="none"><path d="M30 92C80 92 90 40 140 44S220 90 268 30" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="7 7" opacity=".35"/></svg>
-              <span class="me" style="left:10%;top:76.7%"></span>
-              <span class="stop" style="left:46.7%;top:36.7%">1</span>
-              <span class="stop" style="left:89.3%;top:25%">2</span>
-            </div>
-            <div class="route-key" aria-hidden="true"><span><i class="me"></i>You</span><span><i>1</i>The shop</span><span><i>2</i>The customer</span></div>
-          </article>
-
-          <article class="cell glass c-insight reveal" data-play>
-            <h3>See your week</h3>
-            <p>Today’s jobs and earnings, this week, and how many jobs wait near you.</p>
-            <div class="art" aria-hidden="true">
-              <div class="chart"><i style="--h:.45;--d:0s"></i><i style="--h:.6;--d:.08s"></i><i style="--h:.38;--d:.16s"></i><i style="--h:.72;--d:.24s"></i><i style="--h:.66;--d:.32s"></i><i style="--h:.84;--d:.4s"></i><i class="top" style="--h:1;--d:.48s"></i></div>
-              <div class="chart-legend"><span>Sun</span><span>Today</span></div>
-            </div>
-          </article>
-
-          <article class="cell glass c-money reveal" style="--rd:.08s">
-            <h3>Proof at every step</h3>
-            <p>The shop scans your pickup code, you take a photo of the goods and the door, and the buyer scans your hand-over code.</p>
-            <div class="art owed" aria-hidden="true">
-              <div><span>Pickup code</span><b>Scanned</b><em class="tag paid">Done</em></div>
-              <div><span>Hand-over code</span><b>At the door</b><em class="tag due">Next</em></div>
-            </div>
-          </article>
-
-          <article class="cell glass c-team reveal" data-play style="--rd:.16s">
-            <h3>Your team, your rules</h3>
-            <p>Invite riders with a code. Managers add riders, and dispatchers hand out jobs and see who’s on duty.</p>
-            <div class="art" aria-hidden="true">
-              <div class="crew"><span class="on">T</span><span class="on">A</span><span>K</span><span class="on">F</span><span>J</span></div>
-              <div class="crew-note">3 of 5 riders on duty</div>
-              <div class="perm"><div>Hand out jobs<span class="switch on"></span></div><div>Withdraw money<span class="switch"></span></div></div>
-            </div>
-          </article>
-
-          <article class="cell glass c-type reveal">
-            <h3>How do you deliver?</h3>
-            <p>The first thing Dropflow asks. Your answer sets up the app for you.</p>
-            <div class="art types" id="types">
-              <div><span class="ic"><svg aria-hidden="true"><use href="#i-person"/></svg></span><span><b>On my own</b><small>You’re the boss: take jobs, and get paid to your own wallet.</small></span></div>
-              <div><span class="ic"><svg aria-hidden="true"><use href="#i-network"/></svg></span><span><b>I run a company</b><small>Add riders, hand out jobs and see your team’s day on a map.</small></span></div>
-              <div><span class="ic"><svg aria-hidden="true"><use href="#i-scooter"/></svg></span><span><b>I have an invite code</b><small>Join the delivery company you ride for.</small></span></div>
-            </div>
-          </article>
-
-          <article class="cell glass c-market reveal" style="--rd:.08s">
-            <h3>Carry more than one</h3>
-            <p>Take up to four jobs on one run. Each fare is fixed by its own distance, so a detour never costs you.</p>
-            <div class="art" aria-hidden="true">
-              <div class="store">
-                <div><i class="ico"><svg><use href="#i-bag"/></svg></i><b>Job 1 · Lekki</b><small>₦1,800</small></div>
-                <div><i class="ico"><svg><use href="#i-box"/></svg></i><b>Job 2 · Ajah</b><small>₦2,400</small></div>
-                <div><i class="ico"><svg><use href="#i-receipt"/></svg></i><b>Job 3 · VGC</b><small>₦2,000</small></div>
-              </div>
-              <div class="paid-row"><svg><use href="#i-lock"/></svg>Your location is shared only while you’re on duty.</div>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-    <section class="section" id="paid">
-      <div class="wrap">
-        <div class="flo glass reveal">
-          <div class="orb-wrap" aria-hidden="true">
-            <div class="codecard glass">
-              <small>Your hand-over code</small>
-              <div class="qr"><i></i><i></i><i></i><i></i><i class="o"></i><i class="o"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="o"></i><i class="o"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="o"></i><i class="o"></i><i></i><i></i><i></i><i class="o"></i><i></i><i></i><i></i><i class="o"></i><i class="o"></i><i></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i></i><i></i><i class="o"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i></i><i></i><i></i><i></i><i></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="o"></i><i></i><i class="o"></i><i></i><i></i><i></i><i></i><i class="o"></i><i class="o"></i><i></i><i></i><i class="o"></i><i></i></div>
-              <div class="code6">9QX 3MD</div>
-              <span class="code-ok"><svg><use href="#i-check"/></svg>Show this to the buyer</span>
-            </div>
-          </div>
-          <div>
-            <span class="eyebrow">Getting paid</span>
-            <h2>Get paid for every drop.</h2>
-            <p class="lead" style="margin-top:18px">The buyer’s money is held from the moment they pay. When they scan your code at the door, the job is done, and your share is on its way to your wallet.</p>
-            <div class="flo-points">
-              <div><b>Fair fares</b><span>Set by road distance, the vehicle and fuel prices, with more in rush hour.</span></div>
-              <div><b>Paid when it’s received</b><span>Your share is released once the buyer’s short return window ends.</span></div>
-              <div><b>Verified businesses</b><span>Our team checks every delivery business before its jobs start.</span></div>
-              <div><b>Your location, your shift</b><span>Tracking stops the moment you go off duty.</span></div>
-            </div>
-            <p class="plan-note">Solo riders manage their own wallet. In a company, the manager does.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-    <section class="section flush" id="how">
-      <div class="wrap">
-        <div class="head center reveal">
-          <span class="eyebrow">How it works</span>
-          <h2>On the road in minutes.</h2>
-          <p class="lead">No paperwork piles. Tell Dropflow how you deliver and you’re close to your first job.</p>
-        </div>
-        <ol class="steps">
-          <li class="step glass reveal"><span class="num" aria-hidden="true">1</span><h3>Choose how you deliver</h3><p>On your own, as a company, or with an invite code from the company you ride for.</p></li>
-          <li class="step glass reveal" style="--rd:.1s"><span class="num" aria-hidden="true">2</span><h3>Add your vehicle and area</h3><p>Bicycle, motorbike, tricycle, car, van or truck. Our team verifies your business.</p></li>
-          <li class="step glass reveal" style="--rd:.2s"><span class="num" aria-hidden="true">3</span><h3>Go on duty</h3><p>Jobs from shops near you start coming in. Take one, collect it and hand it over.</p></li>
+    <!-- One delivery, at night. Scrolling rides: the town slides past, and the app's real screens follow the job. -->
+    <section class="stage run" id="run" data-nav="dark" aria-label="One delivery with Dropflow, from offer to payment">
+      <div class="pin">
+        <div class="nightsky"></div><div class="stars"></div><div class="moon"></div>
+        <div class="strip far"></div><div class="strip mid"></div>
+        <div class="ground"></div><div class="dash"></div>
+        <div class="world" aria-hidden="true"><svg class="s" viewBox="440 84 640 324" aria-hidden="true"><defs><radialGradient id="lg"><stop offset="0" stop-color="#FFD98A" stop-opacity=".95"/><stop offset="1" stop-color="#FFC25C" stop-opacity="0"/></radialGradient><linearGradient id="lc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE2A0" stop-opacity=".6"/><stop offset="1" stop-color="#FFE2A0" stop-opacity="0"/></linearGradient></defs><ellipse cx="752" cy="300" rx="360" ry="190" fill="url(#lg)" opacity=".5"/><rect x="500" y="112" width="504" height="290" rx="20" fill="#F7E9CC"/><rect x="500" y="112" width="504" height="22" rx="11" fill="#E9D3A6"/><rect x="544" y="196" width="416" height="206" rx="12" fill="#4A3325"/><rect x="548" y="200" width="408" height="198" rx="10" fill="#6B4A33"/><rect x="556" y="240" width="392" height="5" rx="2.5" fill="#9A6B43"/><path d="M565 216h4v5q4 2 4 6v13h-12v-13q0-4 4-6z" fill="#2E86AB"/><path d="M579 216h4v5q4 2 4 6v13h-12v-13q0-4 4-6z" fill="#2E86AB"/><path d="M593 216h4v5q4 2 4 6v13h-12v-13q0-4 4-6z" fill="#2E86AB"/><path d="M607 216h4v5q4 2 4 6v13h-12v-13q0-4 4-6z" fill="#2E86AB"/><path d="M623 222q8-5 16 0v18h-16z" fill="#F2B134"/><path d="M641 222q8-5 16 0v18h-16z" fill="#F2B134"/><path d="M659 222q8-5 16 0v18h-16z" fill="#F2B134"/><rect x="682" y="218" width="13" height="22" rx="2" fill="#E8D9B5"/><rect x="685" y="223" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="697" y="218" width="13" height="22" rx="2" fill="#E8D9B5"/><rect x="700" y="223" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="712" y="218" width="13" height="22" rx="2" fill="#E8D9B5"/><rect x="715" y="223" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="732" y="218" width="13" height="22" rx="2" fill="#F6F0E2"/><rect x="735" y="223" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="747" y="218" width="13" height="22" rx="2" fill="#F6F0E2"/><rect x="750" y="223" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="762" y="218" width="13" height="22" rx="2" fill="#F6F0E2"/><rect x="765" y="223" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="782" y="218" width="13" height="22" rx="2" fill="#C8553D"/><rect x="785" y="223" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="797" y="218" width="13" height="22" rx="2" fill="#C8553D"/><rect x="800" y="223" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="812" y="218" width="13" height="22" rx="2" fill="#C8553D"/><rect x="815" y="223" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="827" y="218" width="13" height="22" rx="2" fill="#C8553D"/><rect x="830" y="223" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="847" y="224" width="11" height="16" rx="2.5" fill="#C8553D"/><rect x="847" y="229" width="11" height="5" rx="0" fill="#fff" opacity=".55"/><rect x="860" y="224" width="11" height="16" rx="2.5" fill="#C8553D"/><rect x="860" y="229" width="11" height="5" rx="0" fill="#fff" opacity=".55"/><path d="M878 222q8-5 16 0v18h-16z" fill="#2E86AB"/><path d="M896 222q8-5 16 0v18h-16z" fill="#2E86AB"/><path d="M914 222q8-5 16 0v18h-16z" fill="#2E86AB"/><rect x="556" y="278" width="392" height="5" rx="2.5" fill="#9A6B43"/><path d="M565 254h4v5q4 2 4 6v13h-12v-13q0-4 4-6z" fill="#F6F0E2"/><path d="M579 254h4v5q4 2 4 6v13h-12v-13q0-4 4-6z" fill="#F6F0E2"/><path d="M593 254h4v5q4 2 4 6v13h-12v-13q0-4 4-6z" fill="#F6F0E2"/><path d="M607 254h4v5q4 2 4 6v13h-12v-13q0-4 4-6z" fill="#F6F0E2"/><rect x="623" y="262" width="11" height="16" rx="2.5" fill="#E8D9B5"/><rect x="623" y="267" width="11" height="5" rx="0" fill="#fff" opacity=".55"/><rect x="636" y="262" width="11" height="16" rx="2.5" fill="#E8D9B5"/><rect x="636" y="267" width="11" height="5" rx="0" fill="#fff" opacity=".55"/><path d="M654 260q8-5 16 0v18h-16z" fill="#0B9D4F"/><path d="M672 260q8-5 16 0v18h-16z" fill="#0B9D4F"/><rect x="695" y="262" width="11" height="16" rx="2.5" fill="#E4572E"/><rect x="695" y="267" width="11" height="5" rx="0" fill="#fff" opacity=".55"/><rect x="708" y="262" width="11" height="16" rx="2.5" fill="#E4572E"/><rect x="708" y="267" width="11" height="5" rx="0" fill="#fff" opacity=".55"/><rect x="726" y="256" width="13" height="22" rx="2" fill="#2E86AB"/><rect x="729" y="261" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="741" y="256" width="13" height="22" rx="2" fill="#2E86AB"/><rect x="744" y="261" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="756" y="256" width="13" height="22" rx="2" fill="#2E86AB"/><rect x="759" y="261" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="771" y="256" width="13" height="22" rx="2" fill="#2E86AB"/><rect x="774" y="261" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="791" y="262" width="11" height="16" rx="2.5" fill="#E8D9B5"/><rect x="791" y="267" width="11" height="5" rx="0" fill="#fff" opacity=".55"/><rect x="804" y="262" width="11" height="16" rx="2.5" fill="#E8D9B5"/><rect x="804" y="267" width="11" height="5" rx="0" fill="#fff" opacity=".55"/><rect x="817" y="262" width="11" height="16" rx="2.5" fill="#E8D9B5"/><rect x="817" y="267" width="11" height="5" rx="0" fill="#fff" opacity=".55"/><rect x="830" y="262" width="11" height="16" rx="2.5" fill="#E8D9B5"/><rect x="830" y="267" width="11" height="5" rx="0" fill="#fff" opacity=".55"/><rect x="848" y="256" width="13" height="22" rx="2" fill="#C8553D"/><rect x="851" y="261" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="863" y="256" width="13" height="22" rx="2" fill="#C8553D"/><rect x="866" y="261" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="883" y="262" width="11" height="16" rx="2.5" fill="#F6F0E2"/><rect x="883" y="267" width="11" height="5" rx="0" fill="#fff" opacity=".55"/><rect x="896" y="262" width="11" height="16" rx="2.5" fill="#F6F0E2"/><rect x="896" y="267" width="11" height="5" rx="0" fill="#fff" opacity=".55"/><rect x="909" y="262" width="11" height="16" rx="2.5" fill="#F6F0E2"/><rect x="909" y="267" width="11" height="5" rx="0" fill="#fff" opacity=".55"/><rect x="927" y="256" width="13" height="22" rx="2" fill="#E8D9B5"/><rect x="930" y="261" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="556" y="316" width="392" height="5" rx="2.5" fill="#9A6B43"/><rect x="562" y="294" width="13" height="22" rx="2" fill="#E8D9B5"/><rect x="565" y="299" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="577" y="294" width="13" height="22" rx="2" fill="#E8D9B5"/><rect x="580" y="299" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="592" y="294" width="13" height="22" rx="2" fill="#E8D9B5"/><rect x="595" y="299" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><path d="M612 298q8-5 16 0v18h-16z" fill="#E4572E"/><path d="M630 298q8-5 16 0v18h-16z" fill="#E4572E"/><path d="M653 298q8-5 16 0v18h-16z" fill="#E8D9B5"/><path d="M671 298q8-5 16 0v18h-16z" fill="#E8D9B5"/><path d="M694 298q8-5 16 0v18h-16z" fill="#0B9D4F"/><path d="M712 298q8-5 16 0v18h-16z" fill="#0B9D4F"/><path d="M730 298q8-5 16 0v18h-16z" fill="#0B9D4F"/><rect x="753" y="294" width="13" height="22" rx="2" fill="#E4572E"/><rect x="756" y="299" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="768" y="294" width="13" height="22" rx="2" fill="#E4572E"/><rect x="771" y="299" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><path d="M791 292h4v5q4 2 4 6v13h-12v-13q0-4 4-6z" fill="#F6F0E2"/><path d="M805 292h4v5q4 2 4 6v13h-12v-13q0-4 4-6z" fill="#F6F0E2"/><rect x="821" y="294" width="13" height="22" rx="2" fill="#0B9D4F"/><rect x="824" y="299" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="836" y="294" width="13" height="22" rx="2" fill="#0B9D4F"/><rect x="839" y="299" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="851" y="294" width="13" height="22" rx="2" fill="#0B9D4F"/><rect x="854" y="299" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><path d="M874 292h4v5q4 2 4 6v13h-12v-13q0-4 4-6z" fill="#2E86AB"/><path d="M888 292h4v5q4 2 4 6v13h-12v-13q0-4 4-6z" fill="#2E86AB"/><path d="M902 292h4v5q4 2 4 6v13h-12v-13q0-4 4-6z" fill="#2E86AB"/><rect x="918" y="300" width="11" height="16" rx="2.5" fill="#C8553D"/><rect x="918" y="305" width="11" height="5" rx="0" fill="#fff" opacity=".55"/><path d="M524.0 168h38.0l0 30a19.0 15.8 0 0 1 -38.0 0z" fill="#0B9D4F"/><path d="M562.0 168h38.0l0 30a19.0 15.8 0 0 1 -38.0 0z" fill="#FDFBF5"/><path d="M600.0 168h38.0l0 30a19.0 15.8 0 0 1 -38.0 0z" fill="#0B9D4F"/><path d="M638.0 168h38.0l0 30a19.0 15.8 0 0 1 -38.0 0z" fill="#FDFBF5"/><path d="M676.0 168h38.0l0 30a19.0 15.8 0 0 1 -38.0 0z" fill="#0B9D4F"/><path d="M714.0 168h38.0l0 30a19.0 15.8 0 0 1 -38.0 0z" fill="#FDFBF5"/><path d="M752.0 168h38.0l0 30a19.0 15.8 0 0 1 -38.0 0z" fill="#0B9D4F"/><path d="M790.0 168h38.0l0 30a19.0 15.8 0 0 1 -38.0 0z" fill="#FDFBF5"/><path d="M828.0 168h38.0l0 30a19.0 15.8 0 0 1 -38.0 0z" fill="#0B9D4F"/><path d="M866.0 168h38.0l0 30a19.0 15.8 0 0 1 -38.0 0z" fill="#FDFBF5"/><path d="M904.0 168h38.0l0 30a19.0 15.8 0 0 1 -38.0 0z" fill="#0B9D4F"/><path d="M942.0 168h38.0l0 30a19.0 15.8 0 0 1 -38.0 0z" fill="#FDFBF5"/><rect x="520" y="160" width="464" height="14" rx="7" fill="#087A3D"/><rect x="560" y="106" width="384" height="46" rx="16" fill="#0B9D4F"/><text x="752" y="137" text-anchor="middle" class="sg" font-size="29" fill="#fff">Mama Ada Stores</text><rect x="600" y="346" width="304" height="56" rx="10" fill="#C98F55"/><rect x="592" y="338" width="320" height="14" rx="7" fill="#E0AC74"/><rect x="700" y="312" width="46" height="28" rx="6" fill="#2B3A36"/><rect x="704" y="316" width="38" height="18" rx="3" fill="#8FE3B6"/><path d="M508 400q-4-20 2-30q16-8 34 0q6 10 2 30z" fill="#F4EFE2"/><path d="M517 380h20" stroke="#0B9D4F" stroke-width="6" stroke-linecap="round"/><path d="M548 400q-4-20 2-30q16-8 34 0q6 10 2 30z" fill="#EFE7D3"/><path d="M557 380h20" stroke="#0B9D4F" stroke-width="6" stroke-linecap="round"/><path d="M528 370q-4-20 2-30q16-8 34 0q6 10 2 30z" fill="#FBF7EC"/><path d="M537 350h20" stroke="#0B9D4F" stroke-width="6" stroke-linecap="round"/><rect x="930" y="374" width="76" height="24" rx="5" fill="#D43D33"/><circle cx="941" cy="374" r="5.5" fill="#5A2E22"/><circle cx="959" cy="374" r="5.5" fill="#5A2E22"/><circle cx="977" cy="374" r="5.5" fill="#5A2E22"/><circle cx="995" cy="374" r="5.5" fill="#5A2E22"/><rect x="930" y="348" width="76" height="24" rx="5" fill="#F2B134"/><circle cx="941" cy="348" r="5.5" fill="#5A2E22"/><circle cx="959" cy="348" r="5.5" fill="#5A2E22"/><circle cx="977" cy="348" r="5.5" fill="#5A2E22"/><circle cx="995" cy="348" r="5.5" fill="#5A2E22"/><rect x="930" y="322" width="76" height="24" rx="5" fill="#D43D33"/><circle cx="941" cy="322" r="5.5" fill="#5A2E22"/><circle cx="959" cy="322" r="5.5" fill="#5A2E22"/><circle cx="977" cy="322" r="5.5" fill="#5A2E22"/><circle cx="995" cy="322" r="5.5" fill="#5A2E22"/><g class="season"><circle cx="536" cy="132" r="15" fill="none" stroke="#1E7A4A" stroke-width="9"/><path d="M530 146l6-7 6 7-2 10h-8z" fill="#D43D33"/><circle cx="550" cy="138" r="2.6" fill="#FF5A4F"/><circle cx="534" cy="147" r="2.6" fill="#FF5A4F"/><circle cx="521" cy="136" r="2.6" fill="#FF5A4F"/><circle cx="529" cy="119" r="2.6" fill="#FF5A4F"/><circle cx="544" cy="120" r="2.6" fill="#FF5A4F"/><path d="M566 110q10-12 26-8q16-10 36-2q22-10 44-1q24-9 46 1q26-10 50 0q22-9 44 0q22-8 42 1q16-6 28 1q18-4 46 2q10 2 12 8q-8 5-22 2q-20 7-40 0q-24 8-48 0q-26 8-50 0q-24 8-48 0q-26 8-50 0q-26 7-50 0q-24 7-44 0q-14 4-22-4z" fill="#fff"/></g></svg><svg class="h" viewBox="0 0 620 330" aria-hidden="true"><defs><radialGradient id="hg"><stop stop-color="#FFD98A" stop-opacity=".8"/><stop offset="1" stop-color="#FFC25C" stop-opacity="0"/></radialGradient></defs><path d="M55 326q10-110 2-220l9 2q8 110-1 218z" fill="#5E4632"/><path d="M64 106Q27 71 -10 109Q27 91 64 112z" fill="#256B4A"/><path d="M64 106Q31 109 -2 139Q31 129 64 112z" fill="#256B4A"/><path d="M64 106Q45 47 26 90Q45 67 64 112z" fill="#256B4A"/><path d="M64 106Q101 71 138 109Q101 91 64 112z" fill="#256B4A"/><path d="M64 106Q97 109 130 139Q97 129 64 112z" fill="#256B4A"/><path d="M64 106Q83 47 102 90Q83 67 64 112z" fill="#256B4A"/><path d="M64 106Q64 48 64 92Q64 68 64 112z" fill="#256B4A"/><rect x="120" y="60" width="330" height="270" rx="18" fill="#E9D7F2"/><path d="M98 78q-4-14 10-20L270 6q15-5 30 0l162 52q14 6 10 20z" fill="#7C5AB8"/><rect x="154" y="102" width="82" height="64" rx="10" fill="#fff"/><rect x="158" y="106" width="74" height="56" rx="7" fill="#FFD27A"/><path d="M195.0 106v56" stroke="#fff" stroke-width="4"/><rect x="334" y="102" width="82" height="64" rx="10" fill="#fff"/><rect x="338" y="106" width="74" height="56" rx="7" fill="#FFD27A"/><path d="M375.0 106v56" stroke="#fff" stroke-width="4"/><rect x="252" y="196" width="74" height="134" rx="14" fill="#5B3A86"/><circle cx="312" cy="266" r="5" fill="#FFD27A"/><ellipse cx="289" cy="250" rx="130" ry="110" fill="url(#hg)" opacity=".6"/><rect x="430" y="206" width="190" height="124" rx="12" fill="#C9B4DC"/><rect x="462" y="190" width="126" height="140" rx="14" fill="#2F6BFF"/><rect x="474" y="204" width="14" height="114" rx="6" fill="#5D8BFF"/><rect x="502" y="204" width="14" height="114" rx="6" fill="#5D8BFF"/><rect x="530" y="204" width="14" height="114" rx="6" fill="#5D8BFF"/><rect x="558" y="204" width="14" height="114" rx="6" fill="#5D8BFF"/><rect x="440" y="222" width="16" height="24" rx="5" fill="#fff"/><text x="448" y="239" text-anchor="middle" class="sg" font-size="12" fill="#1A1A1F">14</text><g class="season"><circle cx="525" cy="236" r="19" fill="none" stroke="#1E7A4A" stroke-width="11"/><path d="M518 254l7-8 7 8-2 12h-10z" fill="#D43D33"/></g><g><path d="M372 330v-62q0-26 24-26t24 26v62z" fill="#FF7A3C"/><circle cx="396" cy="222" r="20" fill="#7A4A2E"/><path d="M374 220q-2-26 22-26t22 26q-8-10-22-10t-22 10z" fill="#23160F"/><path d="M414 262l22 14" stroke="#FF7A3C" stroke-width="13" stroke-linecap="round"/><rect x="430" y="258" width="14" height="24" rx="4" fill="#1A1A1F"/></g></svg></div>
+        <div class="strip lamps"></div>
+        <div class="phone" id="phone" data-preview="drop" aria-hidden="true"><div class="phone-b"></div><div class="phone-s"><div class="view" inert></div><div class="sbar"><span></span><svg viewBox="0 0 50 13" fill="currentColor" aria-hidden="true"><path d="M1 12.5a1 1 0 0 1-.7-1.7L10 1.2q1-1 1 .5v9.8a1 1 0 0 1-1 1z"/><path d="M23 12.3q-.7 0-1.2-.6L15.4 4q-.6-.8.2-1.4A12 12 0 0 1 23 .2a12 12 0 0 1 7.4 2.4q.8.6.2 1.4l-6.4 7.7q-.5.6-1.2.6z"/><rect x="35" y="2" width="13" height="9" rx="2.6"/><rect x="48.6" y="4.6" width="1.4" height="3.8" rx=".7"/></svg></div><div class="hbar"></div><div class="glint"></div></div></div>
+        <div class="rider" aria-hidden="true"><div class="beam"></div><svg class="bike" viewBox="-6 -22 330 246" aria-hidden="true"><defs><linearGradient id="bm" x1="0" x2="1"><stop stop-color="#FFF3CF" stop-opacity=".75"/><stop offset="1" stop-color="#FFF3CF" stop-opacity="0"/></linearGradient><clipPath id="bx"><rect x="10" y="34" width="92" height="80" rx="18"/></clipPath></defs>
+<g transform="translate(70 186)"><g class="wheel"><circle r="34" fill="#17102B"/><circle r="20" fill="#CFC6E6"/><circle r="13" fill="#17102B"/><path d="M0-19V19M-19 0H19" stroke="#CFC6E6" stroke-width="5"/><circle r="5" fill="#CFC6E6"/></g></g><g transform="translate(242 186)"><g class="wheel"><circle r="34" fill="#17102B"/><circle r="20" fill="#CFC6E6"/><circle r="13" fill="#17102B"/><path d="M0-19V19M-19 0H19" stroke="#CFC6E6" stroke-width="5"/><circle r="5" fill="#CFC6E6"/></g></g>
+<path d="M242 186L222 92" stroke="#CFC6E6" stroke-width="11" stroke-linecap="round"/><path d="M204 76l24-6" stroke="#17102B" stroke-width="10" stroke-linecap="round"/>
+<path d="M30 168q-8-44 34-46h84q12 0 16 14l6 22h26l14-62q4-14 18-10 10 4 8 16l-14 66q-4 16-20 16h-72q-12 0-20-14-12-22-38-20-22 2-28 18-12 4-14 0z" fill="#7B3FF2"/><path d="M212 96q4-14 18-10 10 4 8 16l-6 28q-16 2-28-4z" fill="#9B6BFA"/>
+<path d="M62 112h92q10 0 8 12H56q-4-12 6-12z" fill="#17102B"/>
+<g clip-path="url(#bx)"><path d="M10 34h92v80H10z" fill="#1A1130"/><path d="M4 88q22 16 40-8t54-14v60H4z" fill="#7B3FF2"/><path d="M4 88q22 16 40-8t54-14" stroke="#fff" stroke-width="6" fill="none"/></g>
+<g class="season"><path d="M50 34h13v80H50z" fill="#FFC83D"/><path d="M56 34q-26-4-22-18 12-8 22 18 8-26 22-18 4 14-22 18z" fill="#FFC83D"/></g>
+<path d="M132 112l42 12-2 44h22" stroke="#2B2150" stroke-width="22" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M176 170h22" stroke="#F4F0FF" stroke-width="14" stroke-linecap="round"/>
+<path d="M130 104L146 56" stroke="#F2EDFF" stroke-width="42" stroke-linecap="round"/><path d="M119 90l38 8" stroke="#FFC83D" stroke-width="9"/><path d="M150 58l30 30 32-10" stroke="#D9CCFF" stroke-width="15" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="158" cy="14" r="27" fill="#7B3FF2"/><path d="M160 4h23q4 14-2 22h-21q-6-11 0-22z" fill="#17102B"/><path d="M166 8h12" stroke="#8D7BC9" stroke-width="4" stroke-linecap="round"/>
+<g class="season"><path d="M130 6q6-34 34-30 22 4 22 18-28-6-56 12z" fill="#D8353B"/><path d="M132-4q-16-14-30-2" stroke="#D8353B" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M130 8q26-18 56-12" stroke="#fff" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="99" cy="0" r="9" fill="#fff"/></g>
+<circle cx="234" cy="96" r="8" fill="#FFF3CF"/></svg><div class="trip"></div></div>
+        <canvas class="snow" aria-hidden="true"></canvas>
+        <ol class="pin-ui">
+          <li class="beat b0">
+            <div class="tags"><span class="test">Android beta</span><span class="greet"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="12" r="6.4" fill="#fff"/><path d="M4.2 10.2q5.8 3 11.6 0" stroke="#C8242F" stroke-width="2" fill="none"/><rect x="8" y="3.2" width="4" height="3" rx="1.2" fill="#FFD873"/></svg><span></span></span></div>
+            <h1>Deliver for the shops around you</h1>
+            <p class="lead">Dropflow brings you paid delivery jobs from shops nearby. Take a job, collect it, hand it over, and your share goes to your wallet. Ride on your own, or run a whole delivery company.</p>
+            <div class="acts"><a class="btn btn-primary" href="#beta">Join the beta</a><a class="btn btn-ghost" href="#features">See what it does</a></div>
+          </li>
+          <li class="beat"><h2>A job pops up</h2><p>₦1,800 to you, and the shop is 0.9 km away. Take it, or pass. Nobody asks why.</p></li>
+          <li class="beat"><h2>Collect it</h2><p>Mama Ada scans your pickup code, and the order is with you now.</p></li>
+          <li class="beat"><h2>Ride</h2><p>One tap opens Google Maps with the shop first, then the customer.</p></li>
+          <li class="beat"><h2>Hand it over</h2><p>Ada scans your code at her gate. That’s your proof, and hers.</p></li>
+          <li class="beat"><h2>Get paid</h2><p>The job joins today’s total, and your share goes to your wallet once the buyer’s short return window ends.</p></li>
         </ol>
       </div>
     </section>
-    <section class="section" id="ecosystem">
+
+    <section class="sec earn">
       <div class="wrap">
-        <div class="head reveal">
-          <span class="eyebrow">One network</span>
+        <div class="rise">
+          <h2>Know what you’ve earned, job by job</h2>
+          <ul class="facts">
+            <li><b>See the fare before you take it</b> What you earn, how far the shop is, and where it goes.</li>
+            <li><b>No haggling</b> The fare is fixed by road distance when the buyer pays. Detours never change it.</li>
+            <li><b>Withdraw to your bank</b> From your Dropflow wallet, after a quick identity check.</li>
+          </ul>
+        </div>
+        <div data-in>
+          <ol class="runs" aria-label="Today’s seven jobs"><li style="--w:56%;--d:0.0s"><span class="lane"><b>Mama Ada<em> to </em>Lekki</b><small>2.1 km</small></span><strong>₦1,800</strong></li><li style="--w:92%;--d:0.1s"><span class="lane"><b>Bello Mart<em> to </em>Ajah</b><small>5 km</small></span><strong>₦2,400</strong></li><li style="--w:58%;--d:0.2s"><span class="lane"><b>Chi’s<em> to </em>Ikoyi</b><small>2.2 km</small></span><strong>₦1,500</strong></li><li style="--w:81%;--d:0.3s"><span class="lane"><b>Mega Foods<em> to </em>Yaba</b><small>4.1 km</small></span><strong>₦2,200</strong></li><li style="--w:71%;--d:0.4s"><span class="lane"><b>Ola Stores<em> to </em>Surulere</b><small>3.3 km</small></span><strong>₦1,900</strong></li><li style="--w:100%;--d:0.5s"><span class="lane"><b>Mama Ada<em> to </em>VGC</b><small>5.6 km</small></span><strong>₦2,600</strong></li><li style="--w:80%;--d:0.6s"><span class="lane"><b>Bello Mart<em> to </em>Maroko</b><small>4 km</small></span><strong>₦2,200</strong></li></ol>
+          <div class="sum">Today <span class="paid"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>7 jobs</span><strong>₦14,600</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec road-sec" id="features">
+      <div class="wrap">
+        <div class="rise">
+          <h2>Built for life on the road</h2>
+          <p class="lead" style="margin-top:22px">One big button for the next step, the shop and the door one tap apart, and proof at every hand-over.</p>
+        </div>
+        <div class="tour" id="tour"><svg aria-hidden="true"><path class="tar"/><path class="tar p"/><path class="tar l"/></svg><div class="puck" aria-hidden="true"><svg viewBox="4 8 92 88" aria-hidden="true"><defs><clipPath id="pkd"><rect x="8" y="12" width="48" height="42" rx="9"/></clipPath><mask id="pkdm"><path d="M0 0H100V100H0z" fill="#fff"/><path d="M6 39C16 47 25 43 32 34S49 21 58 29" stroke="#000" stroke-width="5.5" stroke-linecap="square" fill="none"/></mask></defs><g clip-path="url(#pkd)"><g mask="url(#pkdm)"><path d="M0 8h62v50H0z" fill="#7B3FF2"/><path d="M2 8H62V29H58C49 21 39 25 32 34C25 43 16 47 6 39H2Z" fill="currentColor"/></g></g><g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 64H46L58 80H70.5M69 28L78.1 71.7M61 26H71"/><circle cx="24" cy="81" r="9.5" stroke-width="7"/><circle cx="80" cy="81" r="9.5" stroke-width="7"/></g></svg></div>
+          <article class="stopp" data-in><div class="card"><h3>Jobs come to you</h3><p>While you’re on duty, nearby jobs pop up with what you earn, how far the shop is and where it goes. First to take it wins, and passing asks no questions.</p><div class="art"><div class="offer"><strong>₦1,800</strong><small>Mama Ada Stores to Lekki Phase 1. Shop 0.9 km away</small><div class="time"><i></i></div><div class="two"><span>Not this one</span><span class="go">Take it</span></div></div></div></div></article>
+          <article class="stopp" data-in><div class="card"><h3>Directions in one tap</h3><p>Google Maps opens with the shop first, then the customer.</p><div class="art"><ol class="dir"><li><i></i><span>You</span></li><li><i>1</i><span>The shop<small>7 Market Road</small></span></li><li><i>2</i><span>The customer<small>14 Admiralty Way</small></span></li></ol></div></div></article>
+          <article class="stopp" data-in><div class="card"><h3>Proof at every step</h3><p>The shop scans your pickup code, you take a photo of the goods and the door, and the buyer scans your hand-over code.</p><div class="art"><div class="proof"><div>Pickup code<small>Scanned <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></small></div><div>Photo of the goods<small>Done <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></small></div><div class="nx">Hand-over code<small>Next</small></div></div></div></div></article>
+          <article class="stopp" data-in><div class="card"><h3>Carry more than one</h3><p>Take up to four jobs on one run. Each fare is fixed by its own distance, so a detour never costs you.</p><div class="art"><div class="runz"><div>Job 1, Lekki<b>₦1,800</b></div><div>Job 2, Ajah<b>₦2,400</b></div><div>Job 3, VGC<b>₦2,000</b></div></div></div></div></article>
+          <article class="stopp" data-in><div class="card"><h3>See your week</h3><p>Today’s jobs and earnings, this week, and how many jobs wait near you.</p><div class="art"><div class="bars"><i style="--h:0.42;--d:0.00s"></i><i style="--h:0.6;--d:0.06s"></i><i style="--h:0.36;--d:0.12s"></i><i style="--h:0.7;--d:0.18s"></i><i style="--h:0.84;--d:0.24s"></i><i style="--h:0.55;--d:0.30s"></i><i style="--h:1;--d:0.36s"></i></div><div class="ends"><span>Wed</span><span>Today, ₦14,600</span></div></div></div></article>
+          <article class="stopp" data-in><div class="card"><h3>Your team, your rules</h3><p>Invite riders with a code. Managers add riders, and dispatchers hand out jobs and see who’s on duty.</p><div class="art"><div class="crew" aria-hidden="true"><span>T</span><span>A</span><span>K</span><span class="z">F</span><span class="z">J</span></div><div class="list"><div>Hand out jobs<button class="sw" type="button" role="switch" aria-checked="true" aria-label="Hand out jobs"></button></div><div>Withdraw money<button class="sw" type="button" role="switch" aria-checked="false" aria-label="Withdraw money"></button></div></div></div></div></article>
+          <article class="stopp" data-in><div class="card"><h3>How do you deliver?</h3><p>The first thing Dropflow asks. Your answer sets up the app for you.</p><div class="art"><div class="who"><button type="button" aria-pressed="true"><b>On my own</b><span>You’re the boss: take jobs, and get paid to your own wallet.</span></button><button type="button" aria-pressed="false"><b>I run a company</b><span>Add riders, hand out jobs and see your team’s day on a map.</span></button><button type="button" aria-pressed="false"><b>I have an invite code</b><span>Join the delivery company you ride for.</span></button></div></div></div></article>
+        </div>
+        <p class="tiny">Your location is shared only while you’re on duty.</p>
+      </div>
+    </section>
+
+    <section class="sec door" id="paid" data-nav="dark">
+      <div class="wrap">
+        <div class="top rise"><h2>Get paid for every drop</h2>
+        <p class="lead">The buyer’s money is held from the moment they pay. When they scan your code at the door, the job is done, and your share is on its way to your wallet.</p></div>
+        <div class="gate" data-in>
+          <ul><li><b>Fair fares</b>Set by road distance, the vehicle and fuel prices, with more in rush hour.</li><li><b>Paid when it’s received</b>Your share is released once the buyer’s short return window ends.</li></ul>
+          <div class="pass" role="img" aria-label="A hand-over code for the buyer to scan: 9QX 3MD"><div class="code"><svg viewBox="0 0 29 29" aria-hidden="true"><path class="qrline" stroke="#120A24" d="M0 0.5h7m1 0h2m1 0h1m1 0h1m5 0h2m1 0h7m-29 1h1m5 0h1m1 0h2m2 0h2m2 0h3m1 0h1m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m3 0h3m2 0h2m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h2m1 0h1m3 0h3m1 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m1 0h1m2 0h4m1 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m3 0h4m3 0h1m1 0h1m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-21 1h1m1 0h3m1 0h4m-18 1h1m1 0h2m1 0h3m1 0h5m1 0h3m1 0h2m1 0h1m2 0h1m1 0h2m-25 1h2m1 0h1m1 0h1m2 0h2m2 0h9m3 0h1m-29 1h1m3 0h3m3 0h1m1 0h2m4 0h1m2 0h1m1 0h1m2 0h2m-26 1h1m2 0h1m2 0h2m1 0h1m7 0h1m1 0h2m5 0h1m-29 1h2m2 0h1m1 0h1m2 0h2m3 0h1m2 0h1m1 0h1m3 0h1m1 0h2m-25 1h3m2 0h3m4 0h3m2 0h1m1 0h2m3 0h3m-29 1h1m1 0h1m1 0h3m2 0h1m2 0h2m2 0h1m2 0h2m1 0h2m2 0h3m-28 1h1m1 0h2m2 0h2m1 0h2m2 0h1m1 0h1m2 0h4m1 0h1m2 0h1m-23 1h2m1 0h1m2 0h2m1 0h1m3 0h1m1 0h1m2 0h3m1 0h1m-26 1h1m5 0h1m1 0h1m3 0h2m1 0h1m2 0h2m1 0h1m1 0h3m-28 1h1m5 0h2m4 0h4m1 0h1m5 0h2m1 0h1m-25 1h1m1 0h2m1 0h1m5 0h2m2 0h3m6 0h1m-26 1h1m1 0h4m5 0h3m2 0h1m2 0h7m-19 1h3m1 0h1m3 0h3m1 0h1m3 0h5m-29 1h7m1 0h1m2 0h1m2 0h1m1 0h1m1 0h3m1 0h1m1 0h2m1 0h1m-28 1h1m5 0h1m1 0h2m2 0h4m2 0h3m3 0h2m1 0h2m-29 1h1m1 0h3m1 0h1m2 0h1m7 0h1m2 0h5m1 0h1m-27 1h1m1 0h3m1 0h1m1 0h3m4 0h3m1 0h2m2 0h3m2 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h1m2 0h1m1 0h1m-29 1h1m5 0h1m4 0h4m3 0h1m1 0h2m3 0h1m1 0h1m-28 1h7m1 0h1m1 0h2m1 0h1m2 0h1m1 0h4m1 0h1m1 0h1m1 0h1"/></svg></div><strong>9QX 3MD</strong><span>Show this to the buyer</span></div>
+          <ul><li><b>Verified businesses</b>Our team checks every delivery business before its jobs start.</li><li><b>Your location, your shift</b>Tracking stops the moment you go off duty.</li></ul>
+        </div>
+        <p>Solo riders manage their own wallet. In a company, the manager does.</p>
+      </div>
+    </section>
+
+    <section class="sec" id="how">
+      <div class="wrap">
+        <div class="rise">
+          <h2>On the road in minutes</h2>
+          <p class="lead" style="margin-top:22px">No paperwork piles. Tell Dropflow how you deliver and you’re close to your first job.</p>
+        </div>
+        <ol class="steps">
+          <li><h3>Choose how you deliver</h3><p>On your own, as a company, or with an invite code from the company you ride for.</p></li>
+          <li><h3>Add your vehicle and area</h3><p>Bicycle, motorbike, tricycle, car, van or truck. Our team verifies your business.</p></li>
+          <li><h3>Go on duty</h3><p>Jobs from shops near you start coming in. Take one, collect it and hand it over.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="sec family" id="ecosystem">
+      <div class="wrap">
+        <div class="rise">
           <h2>One flow. Three apps.</h2>
-          <p class="lead">Shoppers order in Shopflow, shops pack in StockFlow, and Dropflow riders carry it the last mile.</p>
+          <p class="lead" style="margin-top:22px">Orders start in Shopflow and are packed in StockFlow. Dropflow riders bring them to the door.</p>
         </div>
+        <ol class="order" aria-label="How an order flows">
+          <li class="parcel-line" aria-hidden="true"></li><li class="pc" aria-hidden="true"><svg class="parcel" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="6" width="34" height="31" rx="8" fill="#D9A05B"/><path d="M3 14a8 8 0 0 1 8-8h18a8 8 0 0 1 8 8v1H3z" fill="#C48843"/><path d="M16 6h8v31h-8z" fill="var(--brand)"/></svg></li>
+          <li class="stop"><i><svg viewBox="10 14 80 76" aria-hidden="true"><defs><clipPath id="oss"><path d="M22 44H78Q84 44 83 50L78 80Q77 88 69 88H31Q23 88 22 80L17 50Q16 44 22 44Z"/></clipPath><mask id="ossm"><path d="M0 0H100V100H0z" fill="#fff"/><path d="M16 70C30 82 42 76 50 66S70 50 84 60" stroke="#000" stroke-width="6" stroke-linecap="square" fill="none"/></mask></defs><path d="M30 42a20 20 0 0 1 40 0" fill="none" stroke="currentColor" stroke-width="8"/><rect x="12" y="38" width="76" height="11" rx="5.5" fill="currentColor"/><g clip-path="url(#oss)"><g mask="url(#ossm)"><path d="M10 40h80v50H10z" fill="#FF5E14"/><path d="M10 40H90V60H84C70 50 58 56 50 66C42 76 30 82 16 70H10Z" fill="currentColor"/></g></g></svg></i><b>Shopper orders</b><small>in Shopflow</small></li>
+          <li class="stop"><i><svg viewBox="28 14 44 72" aria-hidden="true"><g fill="none" stroke-width="11"><path d="M64 38V34Q64 22 52 22H48Q36 22 36 34V38Q36 50 48 50" stroke="currentColor"/><path d="M52 50Q64 50 64 62V66Q64 78 52 78H48Q36 78 36 66V62" stroke="#0B9D4F"/></g></svg></i><b>Shop packs it</b><small>stock updates in StockFlow</small></li>
+          <li class="stop"><i><svg viewBox="4 8 92 88" aria-hidden="true"><defs><clipPath id="odd"><rect x="8" y="12" width="48" height="42" rx="9"/></clipPath><mask id="oddm"><path d="M0 0H100V100H0z" fill="#fff"/><path d="M6 39C16 47 25 43 32 34S49 21 58 29" stroke="#000" stroke-width="5.5" stroke-linecap="square" fill="none"/></mask></defs><g clip-path="url(#odd)"><g mask="url(#oddm)"><path d="M0 8h62v50H0z" fill="#7B3FF2"/><path d="M2 8H62V29H58C49 21 39 25 32 34C25 43 16 47 6 39H2Z" fill="currentColor"/></g></g><g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 64H46L58 80H70.5M69 28L78.1 71.7M61 26H71"/><circle cx="24" cy="81" r="9.5" stroke-width="7"/><circle cx="80" cy="81" r="9.5" stroke-width="7"/></g></svg></i><b>Rider picks up</b><small>in Dropflow</small></li>
+          <li class="stop"><i><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M6 17.5L18 7l12 10.5V28a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" fill="currentColor"/><path d="M14.5 31v-7a3.5 3.5 0 0 1 7 0v7z" fill="var(--paper)"/></svg></i><b>Delivered</b><small>and you’re paid</small></li>
+        </ol>
         <div class="apps">
-          <article class="appcard glass a-stock reveal">
-            <div class="top">
-              <span class="appicon"><svg aria-hidden="true"><use href="#i-scooter"/></svg></span>
-              <span class="status">In beta</span>
-            </div>
-            <span class="who">For riders</span>
-            <h3>Dropflow</h3>
-            <p>Pick up orders from shops nearby and deliver them. Earn on your own schedule.</p>
-            <span class="here">You’re on its page</span>
-          </article>
-          <article class="appcard glass a-shop reveal" style="--rd:.1s">
-            <div class="top">
-              <span class="appicon"><svg viewBox="24 12 52 76" aria-hidden="true"><g fill="none" stroke-width="11"><path d="M64 38V34Q64 22 52 22H48Q36 22 36 34V38Q36 50 48 50" stroke="currentColor"/><path d="M52 50Q64 50 64 62V66Q64 78 52 78H48Q36 78 36 66V62" stroke="currentColor" opacity=".6"/></g></svg></span>
-              <span class="status">In beta</span>
-            </div>
-            <span class="who">For businesses</span>
-            <h3>StockFlow</h3>
-            <p>The app that runs the shop: stock, sales, books, staff and an online storefront.</p>
-            <a class="more-link" href="/">About StockFlow <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          </article>
-          <article class="appcard glass a-shop reveal" style="--rd:.2s">
-            <div class="top">
-              <span class="appicon"><svg aria-hidden="true"><use href="#i-bag"/></svg></span>
-              <span class="status">In beta</span>
-            </div>
-            <span class="who">For shoppers</span>
-            <h3>Shopflow</h3>
-            <p>Find shops near you, see what they have in stock, and order from your phone.</p>
-            <a class="more-link" href="/shopflow/">About Shopflow <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          </article>
-        </div>
-        <div class="journey glass reveal">
-          <h3>How an order flows</h3>
-          <div class="track">
-            <div class="node"><span class="bubble"><svg aria-hidden="true"><use href="#i-bag"/></svg></span><div><b>Shopper orders</b><small>in Shopflow</small></div></div>
-            <div class="pipe" aria-hidden="true"></div>
-            <div class="node"><span class="bubble"><svg aria-hidden="true"><use href="#i-store"/></svg></span><div><b>Shop packs it</b><small>stock updates in StockFlow</small></div></div>
-            <div class="pipe" aria-hidden="true"></div>
-            <div class="node"><span class="bubble"><svg aria-hidden="true"><use href="#i-scooter"/></svg></span><div><b>Rider picks up</b><small>in Dropflow</small></div></div>
-            <div class="pipe" aria-hidden="true"></div>
-            <div class="node"><span class="bubble"><svg aria-hidden="true"><use href="#i-home"/></svg></span><div><b>Delivered</b><small>and everyone is paid</small></div></div>
-          </div>
+          <div class="app" aria-current="page"><span class="app-ic" style="color:#1A1A1F"><svg viewBox="4 8 92 88" aria-hidden="true"><defs><clipPath id="adropd"><rect x="8" y="12" width="48" height="42" rx="9"/></clipPath><mask id="adropdm"><path d="M0 0H100V100H0z" fill="#fff"/><path d="M6 39C16 47 25 43 32 34S49 21 58 29" stroke="#000" stroke-width="5.5" stroke-linecap="square" fill="none"/></mask></defs><g clip-path="url(#adropd)"><g mask="url(#adropdm)"><path d="M0 8h62v50H0z" fill="#7B3FF2"/><path d="M2 8H62V29H58C49 21 39 25 32 34C25 43 16 47 6 39H2Z" fill="currentColor"/></g></g><g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 64H46L58 80H70.5M69 28L78.1 71.7M61 26H71"/><circle cx="24" cy="81" r="9.5" stroke-width="7"/><circle cx="80" cy="81" r="9.5" stroke-width="7"/></g></svg></span><span><strong style="color:var(--ink)">Dropflow</strong>For riders</span><span>Pick up orders from shops nearby and deliver them. Earn on your own schedule.</span><em>You’re on its page</em></div>
+          <a class="app" href="/"><span class="app-ic" style="color:#1A1A1F"><svg viewBox="28 14 44 72" aria-hidden="true"><g fill="none" stroke-width="11"><path d="M64 38V34Q64 22 52 22H48Q36 22 36 34V38Q36 50 48 50" stroke="currentColor"/><path d="M52 50Q64 50 64 62V66Q64 78 52 78H48Q36 78 36 66V62" stroke="#0B9D4F"/></g></svg></span><span><strong style="color:var(--ink)">StockFlow</strong>For businesses</span><span>The app that runs the shop: stock, sales, books, staff and an online storefront.</span><em>See StockFlow</em></a>
+          <a class="app" href="/shopflow/"><span class="app-ic" style="color:#1A1A1F"><svg viewBox="10 14 80 76" aria-hidden="true"><defs><clipPath id="ashops"><path d="M22 44H78Q84 44 83 50L78 80Q77 88 69 88H31Q23 88 22 80L17 50Q16 44 22 44Z"/></clipPath><mask id="ashopsm"><path d="M0 0H100V100H0z" fill="#fff"/><path d="M16 70C30 82 42 76 50 66S70 50 84 60" stroke="#000" stroke-width="6" stroke-linecap="square" fill="none"/></mask></defs><path d="M30 42a20 20 0 0 1 40 0" fill="none" stroke="currentColor" stroke-width="8"/><rect x="12" y="38" width="76" height="11" rx="5.5" fill="currentColor"/><g clip-path="url(#ashops)"><g mask="url(#ashopsm)"><path d="M10 40h80v50H10z" fill="#FF5E14"/><path d="M10 40H90V60H84C70 50 58 56 50 66C42 76 30 82 16 70H10Z" fill="currentColor"/></g></g></svg></span><span><strong style="color:var(--ink)">Shopflow</strong>For shoppers</span><span>Find shops near you, see what they have in stock, and order from your phone.</span><em>See Shopflow</em></a>
         </div>
       </div>
     </section>
-    <!-- Beta: approved testers download the preview app. beta.js runs this card for Dropflow. -->
-    <section class="section flush" id="beta" data-app="dropflow">
-      <div class="beta-ripples" aria-hidden="true"><i></i><i></i><i></i></div>
-      <div class="wrap">
-        <div class="narrow">
-          <div class="head center reveal">
-            <span class="eyebrow">Beta</span>
-            <h2>Try Dropflow first.</h2>
-            <p class="lead">Testers get new features first. Ask to join, and once you’re approved you can download the test app here. After that it updates itself.</p>
-          </div>
-          <div class="beta-card glass" aria-live="polite">
-            <div class="beta-state" data-state="loading"><p class="muted">Checking your access…</p></div>
-            <div class="beta-state" data-state="signed-out" hidden>
-              <h3>Sign in to join the beta</h3>
-              <p>Use the account you’ll use in Dropflow. Dropflow, Shopflow and StockFlow each use their own account, so an email already used for one of the others can’t join Dropflow.</p>
-              <div class="beta-row">
-                <button class="btn btn-primary" type="button" data-beta="google">Continue with Google</button>
-              </div>
-              <div class="beta-or">or get a sign-in link by email</div>
-              <form class="beta-form" data-beta="email-form">
-                <input type="email" name="email" autocomplete="email" placeholder="you@example.com" required aria-label="Email address">
-                <button class="btn btn-ghost" type="submit">Email me a link</button>
-              </form>
-              <p class="beta-msg" data-beta="msg" role="status" hidden></p>
-            </div>
-            <div class="beta-state" data-state="none" hidden>
-              <h3>Ask to join</h3>
-              <p>We’ll use the email you signed in with. You’ll find the download here once you’re approved.</p>
-              <form class="beta-row" data-beta="request-form">
-                <button class="btn btn-primary" type="submit">Ask for access</button>
-              </form>
-            </div>
-            <div class="beta-state" data-state="pending" hidden>
-              <span class="beta-pill wait">Waiting for approval</span>
-              <h3>Thanks, you’re on the list.</h3>
-              <p>We’ll look at your request soon. Come back to this page once you’re approved; the download will be right here.</p>
-            </div>
-            <div class="beta-state" data-state="revoked" hidden>
-              <span class="beta-pill off">Not active</span>
-              <h3>Your beta access is switched off.</h3>
-              <p>If you think this is a mistake, email <a href="mailto:stockflowapp.help@gmail.com?subject=Dropflow%20beta">stockflowapp.help@gmail.com</a>.</p>
-            </div>
-            <div class="beta-state" data-state="approved" hidden>
-              <span class="beta-pill">You’re a tester</span>
-              <h3>Download Dropflow</h3>
-              <p data-beta="build-line">Android only for now.</p>
-              <div class="beta-row">
-                <button class="btn btn-primary" type="button" data-beta="download">Download for Android</button>
-              </div>
-              <ol class="beta-steps">
-                <li>Open the downloaded file. If Android asks, allow installs from your browser.</li>
-                <li>Open Dropflow and sign in with this same account, so the app knows you’re a tester.</li>
-                <li>From then on, new versions arrive inside the app. You only come back here when the app asks for a fresh install.</li>
-              </ol>
-            </div>
-            <p class="beta-msg" data-beta="status-msg" role="status" hidden></p>
-            <div class="beta-who" data-beta="who" hidden><span data-beta="who-email"></span><button type="button" data-beta="signout">Sign out</button></div>
-          </div>
-          <div class="news glass" id="whats-new" aria-labelledby="whats-new-title" hidden>
-            <h3 id="whats-new-title">What’s new</h3>
-            <p>What each test version added and fixed.</p>
-            <div data-news="list"></div>
-            <button class="news-more" type="button" data-news="more" hidden>Show older updates</button>
-          </div>
+
+    <section class="sec beta-sec" id="beta" data-app="dropflow">
+      <div class="wrap beta-in">
+        <div class="rise">
+          <h2>Try Dropflow first</h2>
+          <p class="lead">Testers get new features first. Ask to join, and once you’re approved you can download the test app here. After that it updates itself.</p>
+        </div>
+        <div>
+          <!-- beta.js runs this card: it shows one .beta-state at a time. -->
+          <div aria-live="polite" class="beta-card">
+<div class="beta-state" data-state="loading"><p class="muted">Checking your access…</p></div>
+<div class="beta-state" data-state="signed-out" hidden="">
+<h3>Sign in to join the beta</h3>
+<p>Use the account you’ll use in Dropflow. Dropflow, Shopflow and StockFlow each use their own account, so an email already used for one of the others can’t join Dropflow.</p>
+<div class="beta-row">
+<button class="btn btn-primary" data-beta="google" type="button">Continue with Google</button>
+</div>
+<div class="beta-or">or get a sign-in link by email</div>
+<form class="beta-form" data-beta="email-form">
+<input aria-label="Email address" autocomplete="email" name="email" placeholder="you@example.com" required="" type="email"/>
+<button class="btn btn-ghost" type="submit">Email me a link</button>
+</form>
+<p class="beta-msg" data-beta="msg" hidden="" role="status"></p>
+</div>
+<div class="beta-state" data-state="none" hidden="">
+<h3>Ask to join</h3>
+<p>We’ll use the email you signed in with. You’ll find the download here once you’re approved.</p>
+<form class="beta-row" data-beta="request-form">
+<button class="btn btn-primary" type="submit">Ask for access</button>
+</form>
+</div>
+<div class="beta-state" data-state="pending" hidden="">
+<span class="beta-pill wait">Waiting for approval</span>
+<h3>Thanks, you’re on the list.</h3>
+<p>We’ll look at your request soon. Come back to this page once you’re approved; the download will be right here.</p>
+</div>
+<div class="beta-state" data-state="revoked" hidden="">
+<span class="beta-pill off">Not active</span>
+<h3>Your beta access is switched off.</h3>
+<p>If you think this is a mistake, email <a href="mailto:stockflowapp.help@gmail.com?subject=Dropflow%20beta">stockflowapp.help@gmail.com</a>.</p>
+</div>
+<div class="beta-state" data-state="approved" hidden="">
+<span class="beta-pill">You’re a tester</span>
+<h3>Download Dropflow</h3>
+<p data-beta="build-line">Android only for now.</p>
+<div class="beta-row">
+<button class="btn btn-primary" data-beta="download" type="button">Download for Android</button>
+</div>
+<ol class="beta-steps">
+<li>Open the downloaded file. If Android asks, allow installs from your browser.</li>
+<li>Open Dropflow and sign in with this same account, so the app knows you’re a tester.</li>
+<li>From then on, new versions arrive inside the app. You only come back here when the app asks for a fresh install.</li>
+</ol>
+</div>
+<p class="beta-msg" data-beta="status-msg" hidden="" role="status"></p>
+<div class="beta-who" data-beta="who" hidden=""><span data-beta="who-email"></span><button data-beta="signout" type="button">Sign out</button></div>
+</div>
+          <!-- Filled by beta.js from the releases the team publishes. -->
+          <div aria-labelledby="whats-new-title" class="news" hidden="" id="whats-new">
+<h3 id="whats-new-title">What’s new</h3>
+<p>What each test version added and fixed.</p>
+<div data-news="list"></div>
+<button class="news-more" data-news="more" hidden="" type="button">Show older updates</button>
+</div>
         </div>
       </div>
     </section>
-    <section class="section" id="faq">
-      <div class="wrap faq-grid">
-        <div class="head reveal">
-          <span class="eyebrow">FAQ</span>
-          <h2>Good to know.</h2>
+
+    <section class="sec" id="faq">
+      <div class="wrap faq-in">
+        <div class="rise">
+          <h2>Good to know</h2>
           <p class="lead">Something we didn’t cover? Write to <a href="mailto:stockflowapp.help@gmail.com?subject=Dropflow">stockflowapp.help@gmail.com</a>.</p>
         </div>
         <div class="faq">
-          <details class="glass"><summary>Do I set my own prices?</summary><p>No. Fares come from one rate card per vehicle, set by road distance from the shop to the buyer, and fuel prices. You see the fare before you take the job, and it never changes after.</p></details>
-          <details class="glass"><summary>When do I get paid?</summary><p>The buyer’s money is held when they pay. Once they confirm the hand-over and the short return window ends, your share goes to the wallet. Withdraw to your bank after a quick identity check.</p></details>
-          <details class="glass"><summary>Can I run a delivery company?</summary><p>Yes. Pick “I run a company” when you start. Invite riders with a code, add dispatchers to hand out jobs, and see your team’s day and who’s on duty on a map.</p></details>
-          <details class="glass"><summary>Which vehicles can I use?</summary><p>Bicycle, motorbike, tricycle, car, van or truck. Buyers choose the vehicle at checkout, and jobs go to riders on duty with that vehicle.</p></details>
-          <details class="glass"><summary>Is my location tracked all the time?</summary><p>No. Dropflow uses your location only while you’re on duty, to offer you the nearest jobs and show the shop and buyer where their delivery is. It stops when you go off duty.</p></details>
-          <details class="glass"><summary>Can I use my StockFlow or Shopflow account?</summary><p>No. Each app has its own account, so an email already used for StockFlow or Shopflow can’t sign in to Dropflow. Use a different email.</p></details>
-          <details class="glass"><summary>How do I join the beta?</summary><p>Sign in on <a href="#beta">the beta card</a> and ask for access. Once you’re approved, the Android download appears there.</p></details>
-          <details class="glass"><summary>Is my data safe?</summary><p>Your details travel over encrypted connections. Shops and buyers see your name, phone and vehicle only once you hold their job. Read our <a href="/privacy.html">Privacy Policy</a> for the details.</p></details>
+          <details><summary>Do I set my own prices?</summary><p>No. Fares come from one rate card per vehicle, set by road distance from the shop to the buyer, and fuel prices. You see the fare before you take the job, and it never changes after.</p></details>
+          <details><summary>When do I get paid?</summary><p>The buyer’s money is held when they pay. Once they confirm the hand-over and the short return window ends, your share goes to the wallet. Withdraw to your bank after a quick identity check.</p></details>
+          <details><summary>Can I run a delivery company?</summary><p>Yes. Pick “I run a company” when you start. Invite riders with a code, add dispatchers to hand out jobs, and see your team’s day and who’s on duty on a map.</p></details>
+          <details><summary>Which vehicles can I use?</summary><p>Bicycle, motorbike, tricycle, car, van or truck. Buyers choose the vehicle at checkout, and jobs go to riders on duty with that vehicle.</p></details>
+          <details><summary>Is my location tracked all the time?</summary><p>No. Dropflow uses your location only while you’re on duty, to offer you the nearest jobs and show the shop and buyer where their delivery is. It stops when you go off duty.</p></details>
+          <details><summary>Can I use my StockFlow or Shopflow account?</summary><p>No. Each app has its own account, so an email already used for StockFlow or Shopflow can’t sign in to Dropflow. Use a different email.</p></details>
+          <details><summary>How do I join the beta?</summary><p>Sign in on <a href="#beta">the beta card</a> and ask for access. Once you’re approved, the Android download appears there.</p></details>
+          <details><summary>Is my data safe?</summary><p>Your details travel over encrypted connections. Shops and buyers see your name, phone and vehicle only once you hold their job. Read our <a href="/privacy.html">Privacy Policy</a> for the details.</p></details>
         </div>
       </div>
     </section>
-
   </main>
-  <div class="close">
-    <div class="crest" aria-hidden="true">
-      <svg class="b"><use href="#wave" fill="rgba(32,5,80,.4)"/></svg>
-      <svg><use href="#wave" fill="#200550"/></svg>
-    </div>
-    <section class="final">
-      <div class="wrap">
-        <h2>Ride with the flow.</h2>
-        <p>Be one of the first riders and delivery companies on Dropflow and help shape what comes next.</p>
-        <div class="cta-row">
-          <a class="btn btn-light" href="#beta">Join the beta <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          <a class="btn btn-ghost" href="mailto:stockflowapp.help@gmail.com?subject=Dropflow">Talk to us</a>
-        </div>
-      </div>
-    </section>
-    <footer>
-      <div class="wrap">
-        <div>
-          <a class="logo" href="#top" aria-label="Dropflow home"><svg class="mark"><use href="#mark"/></svg><span>drop<span class="flow">flow</span></span></a>
-          <p style="margin-top:12px;max-width:340px">Delivery jobs from the shops around you.</p>
-        </div>
-        <nav aria-label="Footer">
-          <a href="#features">Features</a>
-          <a href="#paid">Getting paid</a>
-          <a href="#ecosystem">Three apps</a>
-          <a href="#faq">FAQ</a>
-          <a href="/shopflow/">Shopflow</a>
-          <a href="/">StockFlow</a>
-          <a href="/privacy.html">Privacy Policy</a>
-          <a href="/terms.html">Terms of Use</a>
-          <a href="/changes.html">What changed</a>
-          <a href="mailto:stockflowapp.help@gmail.com">stockflowapp.help@gmail.com</a>
-        </nav>
-        <div class="copy"><span>© <span id="year">2026</span> Dropflow</span><span>Part of the StockFlow network · Made in Nigeria</span></div>
-      </div>
-    </footer>
-  </div>
 
+  <section class="final" data-nav="dark">
+    <div class="strip far"></div><div class="ground"></div><div class="dash"></div>
+    <canvas class="snow" aria-hidden="true"></canvas>
+    <h2>Ride with the flow</h2>
+    <p class="lead">Be one of the first riders and delivery companies on Dropflow and help shape what comes next.</p>
+    <div class="acts"><a class="btn btn-light" href="#beta">Join the beta</a><a class="btn btn-ghost" href="mailto:stockflowapp.help@gmail.com?subject=Dropflow">Talk to us</a></div>
+    <div class="rider" id="parked" aria-hidden="true"></div>
+  </section>
+  <footer>
+    <div class="wrap">
+      <div><a class="logo" href="#top" aria-label="Dropflow, top of the page"><svg viewBox="4 8 92 88" aria-hidden="true"><defs><clipPath id="fd"><rect x="8" y="12" width="48" height="42" rx="9"/></clipPath><mask id="fdm"><path d="M0 0H100V100H0z" fill="#fff"/><path d="M6 39C16 47 25 43 32 34S49 21 58 29" stroke="#000" stroke-width="5.5" stroke-linecap="square" fill="none"/></mask></defs><g clip-path="url(#fd)"><g mask="url(#fdm)"><path d="M0 8h62v50H0z" fill="var(--logo,var(--brand))"/><path d="M2 8H62V29H58C49 21 39 25 32 34C25 43 16 47 6 39H2Z" fill="currentColor"/></g></g><g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 64H46L58 80H70.5M69 28L78.1 71.7M61 26H71"/><circle cx="24" cy="81" r="9.5" stroke-width="7"/><circle cx="80" cy="81" r="9.5" stroke-width="7"/></g></svg><svg class="word" viewBox="-10 -790 4626 1030" style="height:24px" aria-hidden="true"><path d="M312 12Q232 12 169 -26Q106 -64 69.5 -129Q33 -194 33 -273Q33 -353 70 -417.5Q107 -482 170 -520Q233 -558 311 -558Q371 -558 417.5 -535.5Q464 -513 491 -472L468 -442V-757H618V0H478V-100L492 -69Q464 -29 416 -8.5Q368 12 312 12ZM330 -123Q371 -123 402 -142Q433 -161 450.5 -195Q468 -229 468 -273Q468 -317 450.5 -351Q433 -385 402 -404Q371 -423 330 -423Q289 -423 256.5 -403.5Q224 -384 206 -350.5Q188 -317 188 -273Q188 -229 206 -195Q224 -161 256.5 -142Q289 -123 330 -123ZM728 0V-546H868V-415L858 -434Q876 -503 917.5 -527.5Q959 -552 1016 -552H1048V-422H1001Q946 -422 912 -388.5Q878 -355 878 -294V0ZM1385 12Q1304 12 1237.5 -25Q1171 -62 1131.5 -126.5Q1092 -191 1092 -273Q1092 -356 1131.5 -420Q1171 -484 1237.5 -521Q1304 -558 1385 -558Q1466 -558 1532 -521Q1598 -484 1637.5 -420Q1677 -356 1677 -273Q1677 -191 1637.5 -126.5Q1598 -62 1532 -25Q1466 12 1385 12ZM1385 -123Q1426 -123 1456.5 -142Q1487 -161 1504.5 -195Q1522 -229 1522 -273Q1522 -317 1504.5 -350.5Q1487 -384 1456.5 -403.5Q1426 -423 1385 -423Q1344 -423 1313 -403.5Q1282 -384 1264.5 -350.5Q1247 -317 1247 -273Q1247 -229 1264.5 -195Q1282 -161 1313 -142Q1344 -123 1385 -123ZM1765 200V-546H1905V-442L1892 -472Q1919 -513 1965.5 -535.5Q2012 -558 2072 -558Q2150 -558 2213 -520Q2276 -482 2313 -417.5Q2350 -353 2350 -273Q2350 -194 2313.5 -129Q2277 -64 2214 -26Q2151 12 2071 12Q2015 12 1967.5 -8.5Q1920 -29 1891 -69L1915 -100V200ZM2053 -123Q2095 -123 2127 -142Q2159 -161 2177 -195Q2195 -229 2195 -273Q2195 -317 2177 -350.5Q2159 -384 2127 -403.5Q2095 -423 2053 -423Q2013 -423 1981.5 -404Q1950 -385 1932.5 -351Q1915 -317 1915 -273Q1915 -229 1932.5 -195Q1950 -161 1981.5 -142Q2013 -123 2053 -123Z" fill="currentColor"/><path d="M2504 0V-416H2412V-546H2504V-554Q2504 -619 2529.5 -664Q2555 -709 2603 -733Q2651 -757 2719 -757Q2732 -757 2747 -755.5Q2762 -754 2772 -752V-624Q2762 -626 2754.5 -626.5Q2747 -627 2739 -627Q2697 -627 2675.5 -608.5Q2654 -590 2654 -554V-546H2771V-416H2654V0ZM2848 0V-757H2998V0ZM3379 12Q3298 12 3231.5 -25Q3165 -62 3125.5 -126.5Q3086 -191 3086 -273Q3086 -356 3125.5 -420Q3165 -484 3231.5 -521Q3298 -558 3379 -558Q3460 -558 3526 -521Q3592 -484 3631.5 -420Q3671 -356 3671 -273Q3671 -191 3631.5 -126.5Q3592 -62 3526 -25Q3460 12 3379 12ZM3379 -123Q3420 -123 3450.5 -142Q3481 -161 3498.5 -195Q3516 -229 3516 -273Q3516 -317 3498.5 -350.5Q3481 -384 3450.5 -403.5Q3420 -423 3379 -423Q3338 -423 3307 -403.5Q3276 -384 3258.5 -350.5Q3241 -317 3241 -273Q3241 -229 3258.5 -195Q3276 -161 3307 -142Q3338 -123 3379 -123ZM3903 0 3715 -546H3870L4002 -152L3948 -153L4095 -546H4225L4371 -153L4317 -152L4449 -546H4605L4416 0H4286L4134 -422H4186L4033 0Z" fill="var(--logo,var(--brand))"/></svg></a><p>Delivery jobs from the shops around you.</p></div>
+      <nav aria-label="Footer"><a href="#features">Features</a><a href="#paid">Getting paid</a><a href="/shopflow/">Shopflow</a><a href="/">StockFlow</a><a href="#faq">FAQ</a><a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms of Use</a><a href="/changes.html">What changed</a><a href="mailto:stockflowapp.help@gmail.com">stockflowapp.help@gmail.com</a></nav>
+      <div class="copy"><span>© <span data-year>2026</span> Dropflow</span><span>Part of the StockFlow network. Made in Nigeria</span></div>
+    </div>
+  </footer>
+
+  <script src="/site.js"></script>
   <script>
     (function () {
-      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      document.getElementById('year').textContent = new Date().getFullYear();
-
-      // The nav bar firms up once you scroll.
-      var nav = document.getElementById('nav');
-      var onScroll = function () { nav.classList.toggle('scrolled', window.scrollY > 8); };
-      window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
-
-      // A ripple where a button is pressed, like a drop landing on water.
-      document.addEventListener('pointerdown', function (e) {
-        if (reduce) return;
-        var b = e.target.closest && e.target.closest('.btn');
-        if (!b || b.disabled) return;
-        var r = b.getBoundingClientRect(), size = Math.max(r.width, r.height) * 2.2;
-        var s = document.createElement('span');
-        s.className = 'ripple';
-        s.style.cssText = 'width:' + size + 'px;height:' + size + 'px;left:' + (e.clientX - r.left - size / 2) + 'px;top:' + (e.clientY - r.top - size / 2) + 'px';
-        b.appendChild(s);
-        setTimeout(function () { s.remove(); }, 750);
+      var F = Flow, $ = F.$, $$ = F.$$, mix = F.mix, clamp = F.clamp;
+      var phone = F.Phone($('#phone')), run = $('#run'), far = $('.far', run), mid = $('.mid', run), lamps = $('.lamps'), dash = $('.dash', run), world = $('.world'), rider = $('.rider', run), wheels = $$('.wheel', rider), beam = $('.beam'), trip = $('.trip'), moon = $('.moon'), shopArt = $('.world .s'), homeArt = $('.world .h');
+      var SCREENS = [['home', '17:20'], ['offer', '17:22'], ['shop', '17:29'], ['road', '17:35'], ['door', '17:41'], ['wallet', '17:42']];
+      // How far the rider has gone at each moment. They slow into every stop.
+      var SHOP = 2700, HOME = 7000, rows, U = 1, RX = 0, ROAD = [[0, 0], [1, 900], [1.9, SHOP], [2.15, SHOP], [3.9, HOME], [5, HOME]];
+      F.Stage(run, {
+        measure: function (W, H) {
+          var big = W > 800; var low = big && H < 520; U = low ? .36 : big ? clamp(H / 900, .74, 1.25) : .5; var road = big ? Math.round(H * .12) : 66; RX = W * (big ? .68 : .2);
+          run.style.setProperty('--u', U); run.style.setProperty('--road', road + 'px'); run.style.setProperty('--rx', RX + 'px');
+          shopArt.style.left = RX + SHOP * U + 'px'; homeArt.style.left = RX + HOME * U + (big ? 40 : 0) + 'px';
+          if (big) { var s = low ? (H - 84) / 874 : Math.min(H * .84 / 874, W * (H > W ? .4 : .31) / 415), y = low ? .57 : .535; rows = [[0, .235, low ? .58 : .55, s, 4, 24, -3], [1, .24, y, s, 0, 7, 0], [2, .24, y, s, 0, -6, 0], [3, .24, y, s, 0, 8, 0], [4, .24, y, s * 1.02, 0, -5, 0], [5, .24, y, s, 0, 6, 0]]; }
+          else { var m = Math.min((H - 274) / 874, W * .7 / 415), y2 = 1 - (437 * m + 34) / H, b = $('.b0').offsetHeight, hs = Math.min(W * .84 / 415, .82); rows = [[0, .5, (b + 126 + 437 * hs) / H, hs, 8, 0, 0], [.9, .62, y2, m, 0, -6, 0], [2, .62, y2, m, 0, 6, 0], [3, .62, y2, m, 0, -8, 0], [4, .62, y2, m, 0, 6, 0], [5, .62, y2, m, 0, -4, 0]]; }
+        },
+        beat: function (i) { phone.show(SCREENS[i][0], SCREENS[i][1]); },
+        draw: function (p, n, W, H) {
+          F.place(phone.el, W, H, F.pose(rows, p));
+          var d = F.pose(ROAD, p)[1], x = d * U, big = W > 800;
+          var slide = function (el, v, w) { w *= U; el.style.transform = 'translate3d(' + (-((x * v) % w)).toFixed(1) + 'px,0,0)'; };
+          slide(far, .07, 1600); slide(mid, .3, 1400); slide(lamps, 1, 760);
+          dash.style.transform = 'translate3d(' + (-(x % 220)).toFixed(1) + 'px,0,0)';
+          world.style.transform = 'translate3d(' + (-x).toFixed(1) + 'px,0,0)';
+          for (var i = 0; i < wheels.length; i++) wheels[i].setAttribute('transform', 'rotate(' + (d * 1.68 % 360).toFixed(1) + ')');
+          // On a phone the rider comes in once the story starts.
+          rider.style.transform = 'translate3d(' + (big ? mix(W * (H < 520 ? .23 : .19), 0, F.ease(clamp(p / .9, 0, 1))) : mix(-W * .5, 0, F.ease(clamp((p - .35) / .5, 0, 1)))).toFixed(1) + 'px,0,0)';
+          var say = p < .6 ? '' : p < 1.9 ? 'Shop, ' + Math.max(0, .9 * (SHOP - d) / (SHOP - 900)).toFixed(1) + ' km' : p < 2.3 ? 'At the shop' : p < 3.86 ? 'Door, ' + Math.max(0, 2.1 * (HOME - d) / (HOME - SHOP)).toFixed(1) + ' km' : p < 4.6 ? 'At the door' : '+₦1,800';
+          if (!big) moon.style.opacity = clamp(p * 2 - 1, 0, 1);
+          if (say !== trip._t) { trip._t = say; trip.textContent = say; trip.style.opacity = say ? 1 : 0; }
+        }
       });
+      // The closing scene: parked up, as the sky turns.
+      $('#parked').appendChild($('.bike', rider).cloneNode(true));
 
-      var fmt = function (n) { return Math.round(n).toLocaleString('en-NG'); };
-      function countUp(el, delay) {
-        var target = +el.getAttribute('data-count');
-        if (reduce) { el.textContent = fmt(target); return; }
-        setTimeout(function () {
-          var start = performance.now(), dur = 1600;
-          (function tick(now) {
-            // A frame timestamp can be a hair earlier than `start`, so clamp at 0 as well.
-            var k = Math.max(0, Math.min(1, (now - start) / dur)), e = 1 - Math.pow(1 - k, 3);
-            el.textContent = fmt(target * e);
-            if (k < 1) requestAnimationFrame(tick);
-          })(start);
-        }, delay || 0);
+      // The road between the stops is drawn to fit the cards, whatever the screen.
+      var tour = $('#tour'), tar = $$('.tar', tour), puck = $('.puck'), L = 0, big;
+      function lay() {
+        var W = tour.clientWidth, cards = $$('.card', tour), t0 = tour.getBoundingClientRect().top; big = innerWidth > 860;
+        var c = big ? W / 2 : 14, pts = cards.map(function (k, i) { var r = k.getBoundingClientRect(); return [big ? c + (i % 2 ? -30 : 30) : c, r.top - t0 + r.height / 2]; });
+        var h = tour.clientHeight, d = 'M' + (big ? c : c) + ' 0', y = 0, x = c;
+        pts.concat([[c, h + 10]]).forEach(function (q) { var m = (y + q[1]) / 2; d += ' C' + x + ' ' + m + ' ' + q[0] + ' ' + m + ' ' + q[0] + ' ' + q[1]; x = q[0]; y = q[1]; });
+        tar.forEach(function (p, i) { p.setAttribute('d', d); p.setAttribute('stroke-width', [big ? 58 : 26, big ? 58 : 26, big ? 5 : 3][i]); });
+        L = tar[1].getTotalLength(); tar[1].style.strokeDasharray = L + ' ' + (L + 80); ride();
       }
-
-      document.querySelectorAll('.hero [data-count]').forEach(function (el) { countUp(el, 900); });
-
-      var ledger = document.getElementById('ledger');
-      var ledgerTotal = ledger && ledger.querySelector('[data-count]');
-      var types = document.querySelectorAll('#types > div');
-
-      if (reduce || !('IntersectionObserver' in window)) {
-        // Everything shows in its finished state.
-        document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
-        document.querySelectorAll('[data-play]').forEach(function (el) { el.classList.add('play'); });
-        if (ledger) { ledger.classList.add('play');
-        ledgerTotal.textContent = fmt(+ledgerTotal.getAttribute('data-count')); }
-        if (types[0]) types[0].classList.add('on');
-        return;
-      }
-
-      // Sections rise in gently, once.
-      var seen = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (!e.isIntersecting) return;
-          e.target.classList.add('in');
-          seen.unobserve(e.target);
-        });
-      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
-      document.querySelectorAll('.reveal').forEach(function (el) { seen.observe(el); });
-
-      // Feature drawings fill once they come into view.
-      var play = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (!e.isIntersecting) return;
-          e.target.classList.add('play');
-          play.unobserve(e.target);
-        });
-      }, { threshold: 0.35 });
-      document.querySelectorAll('[data-play]').forEach(function (el) { play.observe(el); });
-
-      // The sales book writes itself once, then the total counts up.
-      var book = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (!e.isIntersecting) return;
-          ledger.classList.add('play');
-          countUp(ledgerTotal, 3300);
-          book.disconnect();
-        });
-      }, { threshold: 0.4 });
-      if (ledger) book.observe(ledger);
-
-      // Retailer, wholesaler, distributor: one lights up at a time while the card is in view.
-      var k = 0, timer = null;
-      function step() { if (!types.length) return; types.forEach(function (t, i) { t.classList.toggle('on', i === k); }); k = (k + 1) % types.length; }
-      new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (e.isIntersecting && !timer) { step(); timer = setInterval(step, 2400); }
-          else if (!e.isIntersecting && timer) { clearInterval(timer); timer = null; }
-        });
-      }, { threshold: 0.3 }).observe(document.getElementById('types') || document.body);
+      function ride() { var r = tour.getBoundingClientRect(), k = F.reduce ? 1 : clamp((innerHeight * .55 - r.top) / r.height, 0.001, 1), q = tar[1].getPointAtLength(L * k); tar[1].style.strokeDashoffset = L * (1 - k); puck.style.transform = 'translate3d(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px,0)'; }
+      var vis = false, ask = 0; new IntersectionObserver(function (e) { vis = e[0].isIntersecting; if (vis) lay(); }, { rootMargin: '30% 0px' }).observe(tour);
+      addEventListener('scroll', function () { if (vis && !ask) ask = requestAnimationFrame(function () { ask = 0; ride(); }); }, { passive: true });
+      addEventListener('resize', lay); lay();
+      $$('.sw').forEach(function (b) { b.addEventListener('click', function () { b.setAttribute('aria-checked', b.getAttribute('aria-checked') !== 'true'); }); });
+      var who = $$('.who button'); who.forEach(function (b) { b.addEventListener('click', function () { who.forEach(function (o) { o.setAttribute('aria-pressed', o === b); }); }); });
     })();
   </script>
   <!-- Beta sign-in and download. The key in beta.js is Supabase's public (publishable) key; row security
-       on the server decides what each person may see. -->
+       and the beta-download function decide who gets what. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" defer></script>
   <script defer src="/beta.js"></script>
 </body>
