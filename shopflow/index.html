@@ -13,13 +13,13 @@
   <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/site.css">
   <link rel="preload" href="/shopflow/map.json" as="fetch" crossorigin>
-  <link rel="stylesheet" href="/previews/previews.css">
+  <link rel="preload" href="/previews/previews.css" as="style">
   <style>
     :root { --brand: #FF5E14; --brand-ink: #B33A00; --btn: #D24700; --brand-soft: #FFE9DD; --foot: #1C0D05; --logo-dark: #FF7A3C; --green: #D24700; }
     /* The map */
     .walk { height: 820vh; background: #F3F0E9; }
-    .map { position: absolute; left: 50%; top: 0; will-change: transform; transform-style: flat; }
-    .haze { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#BFDDE8 0, rgba(191, 221, 232, 0) 34%); opacity: var(--haze, 0); }
+    .map { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; will-change: transform; } .map canvas { position: absolute; will-change: transform; }
+    .haze { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#BFDDE8 0, rgba(191, 221, 232, 0) 34%); opacity: 0; will-change: opacity; }
     .wash { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(246, 245, 242, .96) 0, rgba(246, 245, 242, .86) 34%, rgba(246, 245, 242, 0) 62%); }
     .pins { position: absolute; inset: 0; z-index: 0; isolation: isolate; overflow: hidden; pointer-events: none; }
     .wash, .walk .snow { z-index: 1; } .walk .phone { z-index: 2; }
@@ -113,7 +113,7 @@
     <!-- One order, on a street map. Scrolling moves the camera; the pins, the rider and the app's real screens follow. -->
     <section class="stage walk" id="walk" aria-label="An order on Shopflow, from search to front door">
       <div class="pin">
-        <canvas class="map" id="map" aria-hidden="true"></canvas>
+        <div class="map" id="map" aria-hidden="true"><canvas></canvas><canvas></canvas></div>
         <div class="haze"></div>
         <div class="pins" aria-hidden="true"><div class="pinn" data-pin="home"><div class="me" style="transform:none;animation:none"></div></div><div class="pinn" data-pin="ada" style="--i:0"><div><span>Mama Ada Stores</span><i></i><b>MA</b></div></div><div class="pinn" data-pin="bello" style="--i:1"><div><span>Bello Mart</span><i></i><b>BM</b></div></div><div class="pinn" data-pin="chi" style="--i:2"><div><span>Chi’s Kitchenware</span><i></i><b>CK</b></div></div><div class="pinn" data-pin="mega" style="--i:3"><div><span>Mega Foods</span><i></i><b>MF</b></div></div><div class="pinn" data-pin="ola" style="--i:4"><div><span>Ola Stores</span><i></i><b>OS</b></div></div><div class="pinn" data-pin="ride" style="opacity:0"><div class="ride" style="transform:none;animation:none;bottom:auto;left:-33px"><svg viewBox="4 8 92 88" aria-hidden="true"><defs><clipPath id="rd"><rect x="8" y="12" width="48" height="42" rx="9"/></clipPath><mask id="rdm"><path d="M0 0H100V100H0z" fill="#fff"/><path d="M6 39C16 47 25 43 32 34S49 21 58 29" stroke="#000" stroke-width="5.5" stroke-linecap="square" fill="none"/></mask></defs><g clip-path="url(#rd)"><g mask="url(#rdm)"><path d="M0 8h62v50H0z" fill="#7B3FF2"/><path d="M2 8H62V29H58C49 21 39 25 32 34C25 43 16 47 6 39H2Z" fill="currentColor"/></g></g><g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 64H46L58 80H70.5M69 28L78.1 71.7M61 26H71"/><circle cx="24" cy="81" r="9.5" stroke-width="7"/><circle cx="80" cy="81" r="9.5" stroke-width="7"/></g></svg></div></div></div>
         <div class="wash"></div>
@@ -330,13 +330,13 @@
   <script>
     (function () {
       var F = Flow, $ = F.$, $$ = F.$$, mix = F.mix, clamp = F.clamp;
-      var phone = F.Phone($('#phone')), cv = $('#map'), cx = cv.getContext('2d'), M = null, pins = {};
+      var phone = F.Phone($('#phone')), ground = $('#map'), land = $$('canvas', ground)[0], trail = $$('canvas', ground)[1], M = null, pins = {};
       $$('.pinn').forEach(function (p) { pins[p.getAttribute('data-pin')] = p; });
-      var haze = $('.haze'), wash = $('.wash'), SCREENS = [['home', '17:41'], ['market', '17:02'], ['search', '17:03'], ['shop', '17:05'], ['wallet', '17:08'], ['track', '17:35'], ['home', '17:41']];
+      var pin = $('#walk .pin'), haze = $('.haze'), wash = $('.wash'), SCREENS = [['home', '17:41'], ['market', '17:02'], ['search', '17:03'], ['shop', '17:05'], ['wallet', '17:08'], ['track', '17:35'], ['home', '17:41']];
       var DAY = { land: '#F3F0E9', park: '#CFE6C6', bld: '#E9E4DA', water: '#BFDDE8', edge: '#DDD6C8', road: '#FFFFFF', artEdge: '#F0C98B', art: '#FFE3B8', tree: '#4E9A63' };
       var NIGHT = { land: '#1B1017', park: '#1F2A20', bld: '#2A1A20', water: '#131C2C', edge: '#1B1017', road: '#3B2830', artEdge: '#1B1017', art: '#6B3A22', tree: '#2F5A3C' };
 
-      function paint(c, m, k) {
+      function paint(c, m, k, lit) {
         c.fillStyle = k.park; c.fill(m.parks); c.fillStyle = k.bld; c.fill(m.bld);
         c.lineCap = c.lineJoin = 'round';
         [['c', 12, 9], ['b', 18, 15], ['a', 28, 24]].forEach(function (r) { c.lineWidth = r[1]; c.strokeStyle = r[0] === 'a' ? k.artEdge : k.edge; c.stroke(m[r[0]]); });
@@ -345,64 +345,105 @@
         // Trees in the parks; lit in December.
         m.trees.forEach(function (t, i) {
           var s = t[2]; c.fillStyle = k.tree; c.beginPath(); c.moveTo(t[0], t[1] - 46 * s); c.quadraticCurveTo(t[0] + 4, t[1] - 22 * s, t[0] + 20 * s, t[1]); c.quadraticCurveTo(t[0], t[1] + 8 * s, t[0] - 20 * s, t[1]); c.quadraticCurveTo(t[0] - 4, t[1] - 22 * s, t[0], t[1] - 46 * s); c.fill();
-          if (F.Season.on) { ['#FF4B45', '#FFC53A', '#fff', '#4FB2FF'].forEach(function (col, j) { c.fillStyle = col; c.beginPath(); c.arc(t[0] + [-7, 6, 0, 10][j] * s, t[1] - [8, 12, 26, 2][j] * s, 2.8 * s, 0, 7); c.fill(); }); c.fillStyle = '#FFD65A'; c.beginPath(); c.arc(t[0], t[1] - 47 * s, 4.4 * s, 0, 7); c.fill(); }
+          if (lit) { ['#FF4B45', '#FFC53A', '#fff', '#4FB2FF'].forEach(function (col, j) { c.fillStyle = col; c.beginPath(); c.arc(t[0] + [-7, 6, 0, 10][j] * s, t[1] - [8, 12, 26, 2][j] * s, 2.8 * s, 0, 7); c.fill(); }); c.fillStyle = '#FFD65A'; c.beginPath(); c.arc(t[0], t[1] - 47 * s, 4.4 * s, 0, 7); c.fill(); }
         });
       }
 
+      var lines = null;
+      // The map's outlines, as paths ready to paint.
+      function ready(j, trees) { var m = { trees: trees }; ['parks', 'bld', 'a', 'b', 'c', 'water'].forEach(function (k) { m[k] = new Path2D(j[k]); }); return m; }
+      function sheet(c, d, ready, paint) { c.fillStyle = d.k.land; c.fillRect(0, 0, c.canvas.width, c.canvas.height); c.setTransform(d.s, 0, 0, d.s, -d.x * d.s, -d.y * d.s); paint(c, ready(d.j, d.trees), d.k, d.lit); }
+      // Painted in a worker where the browser can, so the page opens without waiting for it.
+      var hand = window.OffscreenCanvas && window.Worker && land.getContext('bitmaprenderer'), painter = null, turn = 0;
+      if (hand) try {
+        painter = new Worker(URL.createObjectURL(new Blob(['onmessage=function(e){var d=e.data,o=new OffscreenCanvas(d.w,d.h);(' + sheet + ')(o.getContext("2d",{alpha:false}),d,' + ready + ',' + paint + ');var b=o.transferToImageBitmap();postMessage({n:d.n,b:b},[b])}'], { type: 'text/javascript' })));
+      } catch (e) { painter = null; }
+      function paintLand(x, y, w, h) {
+        var d = { n: ++turn, x: x, y: y, s: S0, w: Math.round(w * S0), h: Math.round(h * S0), j: lines, trees: M.trees, k: DAY, lit: F.Season.on };
+        var css = 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px';
+        var here = function () {
+          var o = hand ? new OffscreenCanvas(d.w, d.h) : land; if (!hand) { land.width = d.w; land.height = d.h; }
+          sheet(o.getContext('2d', { alpha: false }), d, ready, paint); if (hand) hand.transferFromImageBitmap(o.transferToImageBitmap()); land.style.cssText = css;
+        };
+        if (!painter) return here();
+        painter.onmessage = function (e) { if (e.data.n === turn) { hand.transferFromImageBitmap(e.data.b); land.style.cssText = css; } };
+        painter.onerror = function () { painter = null; here(); };
+        painter.postMessage(d);
+      }
+
       fetch('/shopflow/map.json').then(function (r) { return r.json(); }).then(function (j) {
-        M = { places: j.places, route: j.route, trees: [] };
-        ['parks', 'bld', 'a', 'b', 'c', 'water'].forEach(function (k) { M[k] = new Path2D(j[k]); });
+        M = { places: j.places, route: j.route, trees: [] }; lines = j;
         j.park.forEach(function (p, i) { for (var n = 0; n < 7; n++) { var a = n * 2.4 + i, r = 22 + n * 9; M.trees.push([p[0] + Math.cos(a) * r * 1.25, p[1] + Math.sin(a) * r * .8, .8 + (n % 3) * .16]); } });
         M.trees.sort(function (a, b) { return a[1] - b[1]; });
         M.len = [0]; for (var i = 1; i < M.route.length; i++) M.len.push(M.len[i - 1] + Math.hypot(M.route[i][0] - M.route[i - 1][0], M.route[i][1] - M.route[i - 1][1]));
-        last = ''; draw(now);
+        survey(); draw(now);
         new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { o.disconnect(); night(); addEventListener('resize', night); } }, { rootMargin: '600px' }).observe($('#town'));
       });
       function night() {
         var t = $('#town'), w = t.clientWidth, h = t.clientHeight, d = Math.min(devicePixelRatio || 1, 1.5), c = t.getContext('2d'), z = Math.max(w / 2300, .52);
-        t.width = w * d; t.height = h * d; c.scale(d, d); c.fillStyle = NIGHT.land; c.fillRect(0, 0, w, h); c.translate(w / 2, h / 2); c.scale(z, z); c.translate(-1180, -1360); paint(c, M, NIGHT);
+        t.width = w * d; t.height = h * d; c.scale(d, d); c.fillStyle = NIGHT.land; c.fillRect(0, 0, w, h); c.translate(w / 2, h / 2); c.scale(z, z); c.translate(-1180, -1360); paint(c, ready(lines, M.trees), NIGHT, F.Season.on);
         for (var k in M.places) { var p = M.places[k], g = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], 170); g.addColorStop(0, 'rgba(255,190,110,.95)'); g.addColorStop(.16, 'rgba(255,120,40,.5)'); g.addColorStop(1, 'rgba(255,94,20,0)'); c.fillStyle = g; c.fillRect(p[0] - 170, p[1] - 170, 340, 340); }
       }
       function at(d) { var i = 1; while (i < M.len.length - 1 && M.len[i] < d) i++; var t = (d - M.len[i - 1]) / (M.len[i] - M.len[i - 1] || 1); return [mix(M.route[i - 1][0], M.route[i][0], t), mix(M.route[i - 1][1], M.route[i][1], t), i]; }
 
-      var cam, rows, dpr, cw, ch, now = 0, last = '', VW = 0, VH = 0, big = true, heroB = 0;
+      var cam, rows, dpr, now = 0, VW = 0, VH = 0, big = true, heroB = 0, surveyed = '', S0 = 1, walked = '', TX, TY, TW, TH;
+      // Where a point of the screen falls on the map, for camera q. The inverse of put() below.
+      function under(q, sx, sy) {
+        var t = q[4] * Math.PI / 180, o = q[5] * Math.PI / 180, dy = sy - VH * q[7], Y = dy * 1500 / Math.max(120, 1500 * Math.cos(t) + dy * Math.sin(t)), X = (sx - VW * q[6]) * (1500 - Y * Math.sin(t)) / 1500;
+        return [(X * Math.cos(o) + Y * Math.sin(o)) / q[3] + q[1], (Y * Math.cos(o) - X * Math.sin(o)) / q[3] + q[2]];
+      }
+      // The map is painted once, just the part the camera will pass over. Scrolling then only moves the finished picture.
+      function survey() {
+        if (!M || !cam) return;
+        var key = [VW, VH, dpr].join(); if (key === surveyed) return; surveyed = key;
+        var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, zm = 0, H = pin.clientHeight;
+        for (var p = 0; p <= 6; p += .05) { var q = F.pose(cam, p); zm = Math.max(zm, q[3]); [[0, 0], [VW, 0], [0, H], [VW, H]].forEach(function (c) { var m = under(q, c[0], c[1]); x0 = Math.min(x0, m[0]); x1 = Math.max(x1, m[0]); y0 = Math.min(y0, m[1]); y1 = Math.max(y1, m[1]); }); }
+        x0 = Math.floor(Math.max(-1200, x0)) - 8; y0 = Math.floor(Math.max(-900, y0)) - 8; x1 = Math.ceil(Math.min(4600, x1)) + 8; y1 = Math.ceil(Math.min(2560, y1)) + 8;
+        var w = x1 - x0, h = y1 - y0;
+        S0 = Math.min(zm * dpr, 4096 / w, 4096 / h, Math.sqrt((big ? 14e6 : 9e6) / (w * h)));
+        var fit = function (c, x, y, w, h) { c.width = Math.round(w * S0); c.height = Math.round(h * S0); c.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px'; };
+        paintLand(x0, y0, w, h);
+        // The route has its own small sheet on top, because it grows as you scroll.
+        var xs = M.route.map(function (r) { return r[0]; }), ys = M.route.map(function (r) { return r[1]; });
+        TX = Math.min.apply(0, xs) - 20; TY = Math.min.apply(0, ys) - 20; TW = Math.max.apply(0, xs) + 20 - TX; TH = Math.max.apply(0, ys) + 20 - TY;
+        fit(trail, TX, TY, TW, TH); walked = '';
+      }
+      function route(p, go, total) {
+        var seen = clamp((p - 3.6) / .5, 0, 1), key = seen.toFixed(3) + '/' + go.toFixed(3); if (key === walked) return; walked = key;
+        trail.style.visibility = seen > 0 ? 'visible' : 'hidden'; if (!seen) return;
+        var c = trail.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, trail.width, trail.height); c.setTransform(S0, 0, 0, S0, -TX * S0, -TY * S0); c.lineCap = c.lineJoin = 'round';
+        var line = function (b, col, w) { c.beginPath(); c.moveTo(M.route[0][0], M.route[0][1]); for (var i = 1; i < b[2]; i++) c.lineTo(M.route[i][0], M.route[i][1]); c.lineTo(b[0], b[1]); c.strokeStyle = col; c.lineWidth = w; c.stroke(); };
+        var e = at(total * seen); line(e, '#fff', 34); line(e, '#FFB38F', 22);
+        if (go > 0) line(at(total * go), '#FF5E14', 22);
+      }
+      // Writes a style only when it has changed.
+      function set(el, k, v) { var m = el._s || (el._s = {}); if (m[k] !== v) { m[k] = v; el.style[k] = v; } }
       function draw(p) {
         now = p; if (!M || !cam) return;
         var q = F.pose(cam, p), z = q[3], tilt = q[4] * Math.PI / 180, rot = q[5] * Math.PI / 180, ox = VW * q[6], oy = VH * q[7];
         var go = clamp((p - 4.15) / 1.35, 0, 1), total = M.len[M.len.length - 1];
-        var key = [q[1].toFixed(1), q[2].toFixed(1), z.toFixed(4), rot.toFixed(4), go.toFixed(3), cw].join();
-        if (key !== last) {
-          last = key;
-          cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = DAY.land; cx.fillRect(0, 0, cv.width, cv.height);
-          cx.setTransform(dpr, 0, 0, dpr, cv.width / 2, cv.height * .58); cx.scale(z, z); cx.rotate(rot); cx.translate(-q[1], -q[2]);
-          paint(cx, M, DAY);
-          if (p > 3.6) {
-            var e = at(total * clamp((p - 3.6) / .5, 0, 1)), line = function (a, b, col, w) { cx.beginPath(); for (var i = a[2] - 1, s = 1; i < b[2]; i++) { var r = s ? a : M.route[i]; s ? cx.moveTo(r[0], r[1]) : cx.lineTo(r[0], r[1]); s = 0; } cx.lineTo(b[0], b[1]); cx.strokeStyle = col; cx.lineWidth = w; cx.stroke(); };
-            line(at(0), e, '#fff', 34); line(at(0), e, '#FFB38F', 22);
-            if (go > 0) line(at(0), at(total * go), '#FF5E14', 22);
-          }
-        }
-        cv.style.transform = 'translate3d(' + (ox - cw / 2 - VW / 2).toFixed(1) + 'px,' + (oy - ch * .58).toFixed(1) + 'px,0) perspective(1500px) rotateX(' + q[4].toFixed(2) + 'deg)';
-        haze.style.setProperty('--haze', clamp(q[4] / 42, 0, 1).toFixed(3));
-        wash.style.opacity = clamp(1 - p * 1.6, 0, 1);
+        route(p, go, total);
+        ground.style.transform = 'translate3d(' + ox.toFixed(1) + 'px,' + oy.toFixed(1) + 'px,0) perspective(1500px) rotateX(' + q[4].toFixed(2) + 'deg) rotate(' + q[5].toFixed(2) + 'deg) scale(' + z.toFixed(4) + ') translate(' + (-q[1]).toFixed(1) + 'px,' + (-q[2]).toFixed(1) + 'px)';
+        set(haze, 'opacity', clamp(q[4] / 42, 0, 1).toFixed(3));
+        set(wash, 'opacity', clamp(1 - p * 1.6, 0, 1).toFixed(3));
         // Pins stand up on the tilted map.
         var C = Math.cos(tilt), S = Math.sin(tilt), cr = Math.cos(rot), sr = Math.sin(rot);
-        var under = big ? 0 : (heroB + 178) * clamp(1 - p * 1.5, 0, 1) - 200 * clamp(p * 1.5, 0, 1); // On a phone, pins stay clear of the headline and buttons.
-        var put = function (el, x, y) { x = (x - q[1]) * z; y = (y - q[2]) * z; var X = x * cr - y * sr, Y = x * sr + y * cr, k = 1500 / (1500 - Y * S); el.style.transform = 'translate3d(' + (ox + X * k).toFixed(1) + 'px,' + (oy + Y * C * k).toFixed(1) + 'px,0) scale(' + clamp(k, .6, 1.25).toFixed(3) + ')'; el.style.zIndex = Math.round(Y) + 5000; if (!big) el.style.opacity = clamp((oy + Y * C * k - under) / 24, 0, 1); };
+        var floor = big ? 0 : (heroB + 178) * clamp(1 - p * 1.5, 0, 1) - 200 * clamp(p * 1.5, 0, 1); // On a phone, pins stay clear of the headline and buttons.
+        var put = function (el, x, y) { x = (x - q[1]) * z; y = (y - q[2]) * z; var X = x * cr - y * sr, Y = x * sr + y * cr, k = 1500 / (1500 - Y * S); el.style.transform = 'translate3d(' + (ox + X * k).toFixed(1) + 'px,' + (oy + Y * C * k).toFixed(1) + 'px,0) scale(' + clamp(k, .6, 1.25).toFixed(3) + ')'; set(el, 'zIndex', Math.round(Y) + 5000); if (el !== pins.ride && !big) set(el, 'opacity', clamp((oy + Y * C * k - floor) / 24, 0, 1).toFixed(2)); };
         for (var k in M.places) put(pins[k], M.places[k][0], M.places[k][1]);
-        var r = at(total * go); put(pins.ride, r[0], r[1]); pins.ride.style.opacity = clamp((p - 3.9) / .25, 0, 1) * (1 - clamp((p - 5.85) / .15, 0, 1) * 0);
+        var r = at(total * go); put(pins.ride, r[0], r[1]); set(pins.ride, 'opacity', clamp((p - 3.9) / .25, 0, 1).toFixed(2));
       }
 
       F.Stage($('#walk'), {
         measure: function (W, H) {
           VW = W; VH = H; big = W > 800; dpr = Math.min(devicePixelRatio || 1, big ? 1.5 : 1.75);
-          cw = Math.round(big ? W * 1.7 : W * 2.3); ch = Math.round(H * 1.75); cv.style.width = cw + 'px'; cv.style.height = ch + 'px'; cv.style.transformOrigin = '50% 58%'; cv.width = cw * dpr; cv.height = ch * dpr; last = '';
           var u = big ? Math.max(W / 1440, .8) : .62;
           //       p  map x  map y  zoom     tilt rot  screen x, y
           cam = big ? [[0, 755, 1566, .6 * u, 44, -50, .575, .74], [1, 1120, 1440, .62 * u, 0, 0, .4, .46], [2, 860, 1560, 1.05 * u, 22, -6, .38, .4], [3, 755, 1566, 1.9 * u, 46, -20, .36, .42], [4, 900, 1440, .9 * u, 10, 0, .38, .4], [4.4, 1000, 1330, .78 * u, 0, 0, .36, .4], [5.4, 1480, 900, 1.05 * u, 38, 22, .34, .42], [6, 1757, 781, 1.8 * u, 48, 12, .36, .44]]
                     : [[0, 1180, 1520, .5 * u, 46, 8, .5, .82], [1, 1120, 1480, .42 * u, 0, 0, .5, .55], [2, 755, 1500, .62 * u, 20, -6, .14, .5], [3, 755, 1566, 1.5 * u, 46, -20, .14, .5], [4, 1100, 1300, .5 * u, 0, 0, .5, .6], [4.4, 1200, 1200, .42 * u, 0, 0, .5, .55], [5.4, 1480, 900, .9 * u, 38, 22, .15, .5], [6, 1757, 781, 1.5 * u, 48, 12, .14, .5]];
           if (big) { var low = H < 520, tall = H > W, s = low ? (H - 84) / 874 : Math.min(H * .84 / 874, W * (tall ? .4 : .31) / 415), y = low ? .57 : .535; rows = [[0, tall ? .77 : .79, low ? .58 : .6, s, 6, -20, 3], [1, .78, y, s, 0, -6, 0], [2, .78, y, s, 0, 6, 0], [3, .78, y, s, 0, -7, 0], [4, .78, y, s * 1.02, 0, 6, 0], [5, .78, y, s, 0, -6, 0], [6, .78, y, s, 0, 4, 0]]; }
           else { var m = Math.min((H - 262) / 874, W * .74 / 415), y2 = 1 - (437 * m + 18) / H, b = heroB = $('.b0').offsetHeight, hs = Math.min(W * .84 / 415, .82); rows = [[0, .5, (b + 126 + 437 * hs) / H, hs, 8, 0, 0], [.9, .5, y2, m, 0, 0, 0], [2, .6, y2, m, 0, -8, 0], [3, .6, y2, m, 0, -8, 0], [4, .5, y2, m, 0, 5, 0], [5, .6, y2, m, 0, -7, 0], [6, .6, y2, m, 0, -5, 0]]; }
+          survey();
         },
         beat: function (i) { phone.show(SCREENS[i][0], SCREENS[i][1]); price(i === 0 ? term : i === 2 ? 0 : -1, i); },
         draw: function (p, n, W, H) { F.place(phone.el, W, H, F.pose(rows, p)); draw(p); }
@@ -437,7 +478,5 @@
   </script>
   <!-- Beta sign-in and download. The key in beta.js is Supabase's public (publishable) key; row security
        and the beta-download function decide who gets what. -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" defer></script>
-  <script defer src="/beta.js"></script>
 </body>
 </html>

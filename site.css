@@ -79,6 +79,7 @@ footer, .nav.dark { --logo: var(--logo-dark, var(--brand)); }
 .phone-b::after { content: ""; position: absolute; right: -3px; top: 190px; width: 4px; height: 74px; border-radius: 3px; background: #3a3b41; }
 .phone-s { position: absolute; left: 11px; top: 11px; width: 393px; height: 852px; border-radius: 51px; overflow: hidden; background: #F6F5F2; transform: translateZ(0); }
 .phone-s .view { position: absolute; inset: 0; }
+.view > .ps { contain: strict; }
 .ps { opacity: 0; visibility: hidden; transition: opacity .42s ease, visibility 0s .42s; }
 .ps.on { opacity: 1; visibility: visible; transition: opacity .42s ease; }
 .sbar { position: absolute; z-index: 9; inset: 0 0 auto; height: 44px; padding: 0 30px 0 34px; display: flex; align-items: center; justify-content: space-between; font: 600 15.5px/1 AppSans, Roboto, system-ui, sans-serif; color: #1A1A1F; transition: color .4s; pointer-events: none; }
@@ -86,7 +87,7 @@ footer, .nav.dark { --logo: var(--logo-dark, var(--brand)); }
 .sbar::after { content: ""; position: absolute; left: 50%; top: 13px; width: 19px; height: 19px; margin-left: -9.5px; border-radius: 50%; background: #050506; box-shadow: inset 0 0 0 4px #15161a, inset 2px 2px 3px 5px #26304a; }
 .sbar.light { color: #fff; }
 .hbar { position: absolute; z-index: 9; left: 50%; bottom: 7px; width: 124px; height: 4.5px; margin-left: -62px; border-radius: 3px; background: #1A1A1F; opacity: .8; }
-.glint { position: absolute; z-index: 10; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .2) 46%, rgba(255, 255, 255, .04) 54%, transparent 62%); transform: translateX(var(--gx, -60%)); mix-blend-mode: screen; }
+.glint { position: absolute; z-index: 10; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .2) 46%, rgba(255, 255, 255, .04) 54%, transparent 62%); transform: translate3d(20%, 0, 0); will-change: transform; }
 
 /* One order, three apps */
 .family { background: var(--fam-bg, var(--card)); }

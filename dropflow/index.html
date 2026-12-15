@@ -12,7 +12,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='8' y='12' width='48' height='42' rx='9' fill='%237B3FF2'/%3E%3Cpath d='M10 64H46L58 80H70.5M69 28L78.1 71.7M61 26H71' fill='none' stroke='%231A1A1F' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='81' r='9.5' fill='none' stroke='%231A1A1F' stroke-width='7'/%3E%3Ccircle cx='80' cy='81' r='9.5' fill='none' stroke='%231A1A1F' stroke-width='7'/%3E%3C/svg%3E">
   <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/site.css">
-  <link rel="stylesheet" href="/previews/previews.css">
+  <link rel="preload" href="/previews/previews.css" as="style">
   <style>
     :root { --brand: #7B3FF2; --brand-ink: #5B22CC; --brand-soft: #EBE2FF; --logo-dark: #B696FF; --foot: #0E0720; --drop: #7B3FF2; }
     .sg { font-family: var(--display); font-weight: 800; }
@@ -377,7 +377,5 @@
   </script>
   <!-- Beta sign-in and download. The key in beta.js is Supabase's public (publishable) key; row security
        and the beta-download function decide who gets what. -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" defer></script>
-  <script defer src="/beta.js"></script>
 </body>
 </html>

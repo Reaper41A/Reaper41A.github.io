@@ -27,21 +27,39 @@
     return { phase: phase, on: phase !== 'off', greeting: greet };
   })();
 
+  var idle = window.requestIdleCallback ? function (f) { requestIdleCallback(f, { timeout: 1500 }); } : function (f) { setTimeout(f, 60); };
+  /* Calls fn once, when the element is about to come into view. */
+  function near(el, fn, margin) {
+    new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { o.disconnect(); fn(); } }, { rootMargin: margin || '900px 0px' }).observe(el);
+  }
+  /* The previews' stylesheet is large and only the previews need it, so the page doesn't wait for it. */
+  function previewStyles() {
+    return new Promise(function (ok, no) {
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/previews/previews.css'; l.onload = ok; l.onerror = no;
+      $('link[href="/site.css"]').after(l);
+    });
+  }
+
   /* ---- App previews: the apps' real screens, copied from the running apps into /previews. ---- */
   function Phone(el) {
     var view = $('.view', el), bar = $('.sbar', el), clock = $('.sbar span', el);
-    var want = null, screens = {};
+    var want = null, screens = {}, waiting = [];
+    function add(s) { waiting.splice(waiting.indexOf(s), 1); screens[s.getAttribute('data-screen')] = s; view.appendChild(s); }
     var file = el.getAttribute('data-preview');
     if (file === 'stock' && Season.on) file = 'stock-xmas';
-    fetch('/previews/' + file + '.html').then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (t) {
-      view.innerHTML = t;
-      $$('.ps', view).forEach(function (s) { screens[s.getAttribute('data-screen')] = s; });
+    var html = fetch('/previews/' + file + '.html').then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); });
+    Promise.all([html, previewStyles()]).then(function (got) {
+      var t = document.createElement('template'); t.innerHTML = got[0];
+      var list = $$('[data-screen]', t.content);
       // The countdown on StockFlow's Home follows today's date.
       if (Season.on) {
-        var w = document.createTreeWalker(view, 4), n;
+        var w = document.createTreeWalker(t.content, 4), n;
         while ((n = w.nextNode())) if (n.nodeValue === '10 days to Christmas') n.nodeValue = Season.greeting;
       }
+      // The screen on show goes in first. The rest follow one at a time, while the page is idle.
+      waiting = list;
       if (want) api.show(want.name, want.time, want.light);
+      (function next() { if (waiting.length) idle(function () { if (waiting.length) add(waiting[0]); next(); }); })();
     }).catch(function () { /* The frame stays; the words beside it still tell the story. */ });
     var api = {
       el: el,
@@ -50,6 +68,8 @@
         want = { name: name, time: time, light: light };
         if (time) clock.textContent = time;
         bar.classList.toggle('light', !!light);
+        // Scrolled here before its turn came: add it now.
+        waiting.slice().forEach(function (s) { if (s.getAttribute('data-screen') === name) add(s); });
         for (var k in screens) screens[k].classList.toggle('on', k === name);
       }
     };
@@ -109,17 +129,18 @@
     // x, y: where the middle of the phone sits, as a share of the scene.
     var s = q[3], x = W * q[1] - 207.5 * s, y = H * q[2] - 437 * s;
     el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) scale(' + s.toFixed(4) + ') translate(207.5px,437px) perspective(1700px) rotateX(' + q[4].toFixed(2) + 'deg) rotateY(' + q[5].toFixed(2) + 'deg) rotateZ(' + q[6].toFixed(2) + 'deg) translate(-207.5px,-437px)';
-    el.style.setProperty('--gx', (q[5] * 5 + 20).toFixed(1) + '%');
+    // Straight to the shine's own layer. As a variable on the phone, it restyled every element in the preview on every frame.
+    var g = el._glint || (el._glint = $('.glint', el)), gx = (q[5] * 5 + 20).toFixed(1);
+    if (gx !== el._gx) { el._gx = gx; g.style.transform = 'translate3d(' + gx + '%,0,0)'; }
   }
 
-  /* ---- Snow (gold at New Year). One small canvas per scene, at 1x, only while in view. ---- */
-  function snow(c) {
-    if (!Season.on || reduce) { c.remove(); return; }
-    var x = c.getContext('2d'), gold = Season.phase === 'newyear', f = [], W, H, on = false, last = 0;
-    function size() { W = c.width = c.clientWidth; H = c.height = c.clientHeight; var n = Math.min(90, Math.round(W * H / 11000)); f = []; for (var i = 0; i < n; i++) f.push({ x: Math.random() * W, y: Math.random() * H, z: .35 + Math.random() * .65, w: Math.random() * 6.3 }); }
+  /* ---- Snow (gold at New Year). One small canvas per scene, at 1x, only while in view.
+     It is drawn in a worker where the browser can, so falling snow never competes with scrolling. ---- */
+  function flakes(x, gold) {
+    var f = [], W = 0, H = 0, on = false, last = 0, raf = 0;
     function go(t) {
-      if (!on) return;
-      requestAnimationFrame(go);
+      raf = 0; if (!on) return;
+      raf = requestAnimationFrame(go);
       if (t - last < 30) return;
       var dt = Math.min(60, t - last) / 1000; last = t;
       x.clearRect(0, 0, W, H); x.fillStyle = gold ? '#FFD873' : '#fff';
@@ -129,8 +150,36 @@
         x.globalAlpha = gold ? (.35 + .5 * Math.abs(Math.sin(s.w * 1.4))) * s.z : .85 * s.z; x.beginPath(); x.arc(s.x, s.y, (gold ? 1.5 : 2.6) * s.z, 0, 6.29); x.fill();
       }
     }
-    size(); addEventListener('resize', size);
-    new IntersectionObserver(function (e) { var v = e[0].isIntersecting; if (v && !on) { on = true; last = 0; requestAnimationFrame(go); } else if (!v) on = false; }).observe(c);
+    return {
+      size: function (w, h) { W = x.canvas.width = w; H = x.canvas.height = h; f = []; for (var i = Math.min(90, Math.round(W * H / 11000)); i--;) f.push({ x: Math.random() * W, y: Math.random() * H, z: .35 + Math.random() * .65, w: Math.random() * 6.3 }); },
+      run: function (v) { on = v; if (on && !raf) { last = 0; raf = requestAnimationFrame(go); } }
+    };
+  }
+  function snow(c) {
+    if (!Season.on || reduce) { c.remove(); return; }
+    var gold = Season.phase === 'newyear', api = null, w = 0, h = 0;
+    function start() {
+      if (c.transferControlToOffscreen && window.Worker) {
+        try {
+          var src = 'var s;onmessage=function(e){var d=e.data;if(d.c)s=(' + flakes + ')(d.c.getContext("2d"),d.gold);if(d.w)s.size(d.w,d.h);if("on" in d)s.run(d.on)}';
+          var wk = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' }))), off = c.transferControlToOffscreen();
+          wk.postMessage({ c: off, gold: gold }, [off]);
+          return { size: function (a, b) { wk.postMessage({ w: a, h: b }); }, run: function (v) { wk.postMessage({ on: v }); } };
+        } catch (e) { /* Blocked: draw it here, unless the canvas has already been handed over. */ if (off) return { size: function () {}, run: function () {} }; }
+      }
+      return flakes(c.getContext('2d'), gold);
+    }
+    new ResizeObserver(function (e) {
+      var r = e[0].contentRect, a = Math.round(r.width), b = Math.round(r.height);
+      // A phone's address bar changes the height a little as you scroll; only a real change starts the snow again.
+      if (!a || !b || a === w && Math.abs(b - h) < 120) return;
+      w = a; h = b; if (api) api.size(w, h);
+    }).observe(c);
+    new IntersectionObserver(function (e) {
+      var v = e[e.length - 1].isIntersecting;
+      if (v && !api) { api = start(); if (w) api.size(w, h); }
+      if (api) api.run(v);
+    }).observe(c);
   }
 
   /* ---- Small things ---- */
@@ -145,6 +194,7 @@
       html.style.setProperty('--garland', bulbs(0)); html.style.setProperty('--garland-b', bulbs(1));
     }
     $$('canvas.snow').forEach(snow);
+    beta();
     $$('[data-year]').forEach(function (y) { y.textContent = new Date().getFullYear(); });
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -10% 0px', threshold: .12 });
     $$('.rise, [data-in]').forEach(function (e) { io.observe(e); });
@@ -161,6 +211,21 @@
       e.preventDefault(); t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); history.replaceState(null, '', a.getAttribute('href'));
     });
   }
+  /* Beta sign-in and What's new sit far down the page, so their scripts load on the way there.
+     They load at once for someone coming back from signing in, or heading straight to the section. */
+  function beta() {
+    var box = $('#beta'), begun = false; if (!box) return;
+    function load() {
+      if (begun) return; begun = true;
+      var next = function () { var b = document.createElement('script'); b.src = '/beta.js'; document.body.appendChild(b); };
+      var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js'; s.onload = s.onerror = next; document.body.appendChild(s);
+    }
+    var back = /[?&#](code|error|error_description|access_token)=/.test(location.search + location.hash) || /^#(beta|whats-new)/.test(location.hash);
+    try { for (var i = 0; i < sessionStorage.length; i++) if (/\.beta\.return$/.test(sessionStorage.key(i))) back = true; } catch (e) { /* storage blocked */ }
+    if (back) return load();
+    document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a[href="#beta"], a[href="#whats-new"]')) load(); });
+    near(box, load, '2400px 0px');
+  }
   /* Calls fn(0..1) as an element travels from `from` to `to` of the window's height. */
   function follow(el, fn, from, to) {
     var on = false, q = 0;
@@ -170,6 +235,6 @@
     new IntersectionObserver(function (e) { on = e[0].isIntersecting; ask(); }, { rootMargin: '20% 0px' }).observe(el);
     run();
   }
-  window.Flow = { Season: Season, Phone: Phone, Stage: Stage, pose: pose, place: place, follow: follow, clamp: clamp, mix: mix, ease: ease, reduce: reduce, $: $, $$: $$ };
+  window.Flow = { Season: Season, Phone: Phone, Stage: Stage, pose: pose, place: place, follow: follow, near: near, idle: idle, clamp: clamp, mix: mix, ease: ease, reduce: reduce, $: $, $$: $$ };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
 })();
