@@ -6,1050 +6,445 @@
   <title>StockFlow · Your whole shop, in your pocket</title>
   <meta name="description" content="StockFlow keeps your stock, sales and books right, even with no data. Built for retail shops, wholesalers and distributors in Nigeria, with Flo, an assistant that knows your shop. Join the Android beta.">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#E9F5EE">
+  <meta name="theme-color" content="#9CC9E2">
   <meta property="og:title" content="StockFlow · Your whole shop, in your pocket">
   <meta property="og:description" content="Stock, sales and books that keep themselves right, even offline. Join the StockFlow beta on Android.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='24 12 52 76'%3E%3Cg fill='none' stroke-width='11'%3E%3Cpath d='M64 38V34Q64 22 52 22H48Q36 22 36 34V38Q36 50 48 50' stroke='%230B1F14'/%3E%3Cpath d='M52 50Q64 50 64 62V66Q64 78 52 78H48Q36 78 36 66V62' stroke='%230B9D4F'/%3E%3C/g%3E%3C/svg%3E">
-  <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/previews/previews.css">
   <style>
-    /* Fonts are served from /fonts so the page makes no third-party font request. */
-    @font-face { font-family: "Bricolage Grotesque"; src: url("fonts/bricolage-grotesque.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
-    @font-face { font-family: "Bricolage Grotesque"; src: url("fonts/bricolage-grotesque-naira.woff2") format("woff2"); font-weight: 200 800; font-display: swap; unicode-range: U+20A6; }
-    @font-face { font-family: "Caveat"; src: url("fonts/caveat.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
-    @font-face { font-family: "Caveat"; src: url("fonts/caveat-naira.woff2") format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+20A6; }
-
-    /*
-      One brand colour (StockFlow green) with ink and glass. Water is the motif: slow waves,
-      light that drifts, ripples where you tap. Every loop is slow and even; nothing bounces.
-    */
-    :root {
-      color-scheme: light;
-      --bg: #E9F5EE; --ink: #0B1F15; --sub: #3D5146; --faint: #5E7166;
-      --green: #0B9D4F; --green-ink: #087A3D; --green-deep: #05502A; --forest: #06331D;
-      --green-soft: rgba(11, 157, 79, .12); --foam: #F4FBF7;
-      /* What's new groups in beta.js read these three. Kept to one family on purpose. */
-      --drop: #2E8F63; --shop: #5B6F64;
-      --danger: #C22F35; --wait: #8A5A00;
-      --glass: linear-gradient(140deg, rgba(255,255,255,.78), rgba(255,255,255,.46));
-      --glass-solid: rgba(255,255,255,.86);
-      --glass-edge: rgba(255,255,255,.82);
-      --hair: rgba(11, 31, 21, .09);
-      --lift: 0 1px 0 rgba(255,255,255,.9) inset, 0 24px 60px -30px rgba(6, 60, 33, .38), 0 2px 6px -2px rgba(6, 60, 33, .08);
-      --r-xl: 36px; --r-lg: 28px; --r-md: 20px;
-      --ease: cubic-bezier(.22, .61, .36, 1);
-      --display: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      --hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: hidden; overflow-x: clip; scroll-padding-top: 100px; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.6 var(--display); overflow-x: hidden; overflow-x: clip; -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; }
-    a { color: inherit; }
-    img, svg { display: block; }
-    p { margin: 0; }
-    h1, h2, h3 { margin: 0; font-weight: 800; letter-spacing: -0.035em; line-height: 1.02; text-wrap: balance; }
-    h2 { font-size: clamp(34px, 5vw, 60px); }
-    h3 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
-    .wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 20px; }
-    .narrow { max-width: 820px; margin: 0 auto; }
-    .lead { color: var(--sub); font-size: clamp(17px, 1.5vw, 20px); line-height: 1.55; max-width: 58ch; }
-    .section { padding: clamp(72px, 10vw, 130px) 0; position: relative; }
-    .section.flush { padding-top: 0; }
-    .head { margin-bottom: clamp(32px, 4.5vw, 56px); }
-    .head.center { text-align: center; }
-    .head.center .lead { margin-left: auto; margin-right: auto; }
-    .head h2 { max-width: 17ch; }
-    .head.center h2 { margin: 0 auto; }
-    .head .lead { margin-top: 18px; }
-    .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; letter-spacing: .02em; color: var(--green-ink); margin-bottom: 14px; }
-    .eyebrow::before { content: ""; width: 18px; height: 2px; border-radius: 2px; background: currentColor; }
-
-    /* ---------- The water behind everything ---------- */
-    .pool { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: radial-gradient(120% 80% at 50% -10%, #F6FCF8 0%, var(--bg) 55%, #DDF0E5 100%); }
-    .pool i { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .55; will-change: transform; animation: drift 38s var(--ease) infinite alternate; }
-    .pool i:nth-child(1) { width: 52vmax; height: 52vmax; left: -14vmax; top: -18vmax; background: radial-gradient(circle, #9FE6BE, transparent 65%); }
-    .pool i:nth-child(2) { width: 46vmax; height: 46vmax; right: -16vmax; top: 18vh; background: radial-gradient(circle, #C9F2DC, transparent 65%); animation-duration: 46s; animation-delay: -12s; }
-    .pool i:nth-child(3) { width: 40vmax; height: 40vmax; left: 20vw; bottom: -20vmax; background: radial-gradient(circle, #8EDCB2, transparent 65%); animation-duration: 54s; animation-delay: -24s; opacity: .4; }
-    @keyframes drift { 0% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(4vmax, 3vmax, 0); } 100% { transform: translate3d(-3vmax, 5vmax, 0); } }
-
-    /* ---------- Glass ---------- */
-    .glass { background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7); border: 1px solid var(--glass-edge); box-shadow: var(--lift); }
-    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background: var(--glass-solid); } }
-
-    /* ---------- Buttons: pills, a light sheen, and a ripple where you press ---------- */
-    .btn { position: relative; overflow: hidden; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 28px; border-radius: 999px; font: inherit; font-weight: 700; font-size: 16.5px; text-decoration: none; border: 0; cursor: pointer; white-space: nowrap; transition: transform .35s var(--ease), box-shadow .35s var(--ease), background-color .25s; }
-    .btn svg { width: 18px; height: 18px; transition: transform .35s var(--ease); }
-    .btn:hover svg { transform: translateX(3px); }
-    .btn:active { transform: scale(.97); }
-    .btn[disabled] { opacity: .55; cursor: default; }
-    .btn::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.45) 50%, transparent 70%); transform: translateX(-110%); transition: transform .9s var(--ease); }
-    .btn:hover::after { transform: translateX(110%); }
-    .btn-primary { color: #fff; background: linear-gradient(180deg, #17B862 0%, var(--green) 55%, #098A45 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(0,0,0,.08), 0 12px 26px -12px rgba(11,157,79,.75); }
-    .btn-primary:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(0,0,0,.08), 0 16px 32px -12px rgba(11,157,79,.8); }
-    .btn-ghost { color: var(--ink); background: rgba(255,255,255,.55); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); box-shadow: inset 0 0 0 1px rgba(255,255,255,.9), 0 8px 22px -14px rgba(6,60,33,.4); }
-    .btn-ghost:hover { background: rgba(255,255,255,.75); }
-    .btn-light { color: var(--forest); background: #fff; box-shadow: 0 12px 30px -14px rgba(0,0,0,.45); }
-    .ripple { position: absolute; z-index: -1; border-radius: 50%; pointer-events: none; background: rgba(255,255,255,.45); transform: scale(0); animation: ripple .7s var(--ease) forwards; }
-    .btn-ghost .ripple, .btn-light .ripple { background: rgba(11,157,79,.18); }
-    @keyframes ripple { to { transform: scale(1); opacity: 0; } }
-    .btn:focus-visible, a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
-
-    .skip { position: absolute; left: -999px; top: 8px; z-index: 100; background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 999px; }
-    .skip:focus { left: 12px; }
-
-    /* ---------- Nav: a floating glass bar ---------- */
-    .nav { position: sticky; top: 12px; z-index: 50; padding: 0 12px; }
-    .nav .bar { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; padding: 0 8px 0 22px; border-radius: 999px; }
-    .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; font-size: 22px; letter-spacing: -0.035em; }
-    .logo .flow { color: var(--green); }
-    .mark { width: 20px; height: 29px; color: var(--ink); }
-    .nav-links { display: flex; gap: 4px; font-size: 15.5px; font-weight: 600; color: var(--sub); }
-    .nav-links a { text-decoration: none; padding: 9px 14px; border-radius: 999px; transition: background .25s, color .25s; }
-    .nav-links a:hover { color: var(--ink); background: rgba(255,255,255,.6); }
-    .nav .btn { min-height: 48px; padding: 0 22px; font-size: 15.5px; }
-    @media (max-width: 920px) { .nav-links { display: none; } }
-
-    /* ---------- Hero ---------- */
-    .hero { position: relative; padding: clamp(40px, 7vw, 96px) 0 clamp(150px, 16vw, 210px); }
-    .hero .wrap { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(28px, 5vw, 72px); align-items: center; }
-    .chip-beta { display: inline-flex; align-items: center; gap: 10px; padding: 7px 16px 7px 8px; border-radius: 999px; font-size: 14.5px; font-weight: 600; color: var(--sub); }
-    .chip-beta b { padding: 3px 11px; border-radius: 999px; background: var(--green); color: #fff; font-size: 12.5px; font-weight: 700; letter-spacing: .02em; }
-    h1 { font-size: clamp(46px, 7.4vw, 92px); letter-spacing: -0.045em; line-height: .98; margin: 22px 0 22px; }
-    h1 .tint { background: linear-gradient(100deg, var(--green-deep), var(--green) 45%, #2BC77A 70%, var(--green) 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: tide 9s ease-in-out infinite alternate; }
-    @keyframes tide { to { background-position: 100% 0; } }
-    .hero .lead { font-size: clamp(18px, 1.7vw, 21px); }
-    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
-    .proof { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
-    .proof span { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; font-size: 14.5px; font-weight: 600; color: var(--sub); background: rgba(255,255,255,.5); box-shadow: inset 0 0 0 1px rgba(255,255,255,.85); }
-    .proof svg { width: 17px; height: 17px; color: var(--green); }
-
-    /* The phone */
-    .stage { position: relative; display: grid; place-items: center; min-height: 600px; }
-    .phone { width: 300px; height: 610px; border-radius: 52px; padding: 11px; background: linear-gradient(160deg, rgba(255,255,255,.9), rgba(255,255,255,.35)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.9), 0 50px 90px -40px rgba(6,60,33,.55), 0 0 0 10px rgba(255,255,255,.18); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); animation: land 1.1s var(--ease) both; }
-    @keyframes land { from { opacity: 0; transform: translateY(26px); } }
-    .screen { position: relative; height: 100%; border-radius: 42px; overflow: hidden; background: linear-gradient(180deg, #F7FBF9, #EEF6F1); box-shadow: inset 0 0 0 1px var(--hair); }
-    .island { position: absolute; top: 10px; left: 50%; width: 92px; height: 26px; margin-left: -46px; border-radius: 99px; background: #0B1F15; }
-    .sbar { display: flex; justify-content: space-between; padding: 14px 26px 0; font-size: 12.5px; font-weight: 700; }
-    .app { padding: 22px 16px 0; }
-    .app-top { display: flex; justify-content: space-between; align-items: center; }
-    .app-top small { display: block; font-size: 12px; color: var(--faint); font-weight: 600; }
-    .app-top strong { font-size: 17px; letter-spacing: -.02em; }
-    .avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 14px; color: var(--green-ink); background: var(--green-soft); }
-    .search { margin-top: 14px; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px var(--hair); font-size: 13px; color: var(--faint); }
-    .search svg { width: 15px; height: 15px; }
-    .sales-card { position: relative; overflow: hidden; margin-top: 12px; padding: 16px 16px 18px; border-radius: 24px; color: #fff; background: linear-gradient(160deg, #0FA957, var(--green-deep)); box-shadow: 0 18px 30px -18px rgba(5,80,42,.8); }
-    .sales-card small { font-size: 12.5px; opacity: .85; font-weight: 600; position: relative; }
-    .sales-card .big { position: relative; font-size: 31px; font-weight: 800; letter-spacing: -.035em; line-height: 1.1; margin-top: 2px; }
-    .sales-card .up { position: relative; display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: rgba(255,255,255,.18); }
-    .sales-card .water { position: absolute; left: 0; right: 0; bottom: 0; height: 58%; overflow: hidden; transform: translateY(100%); animation: fill 2.4s var(--ease) .9s forwards; }
-    @keyframes fill { to { transform: translateY(0); } }
-    .wave { position: absolute; left: 0; bottom: 0; width: 200%; height: 100%; animation: flow 14s linear infinite; }
-    .wave.w2 { animation-duration: 21s; animation-direction: reverse; opacity: .7; }
-    @keyframes flow { to { transform: translateX(-50%); } }
-    .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-    .tile { padding: 12px 13px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1px var(--hair); font-size: 12px; color: var(--faint); font-weight: 600; }
-    .tile b { display: block; margin-top: 2px; font-size: 16px; color: var(--ink); letter-spacing: -.02em; }
-    .tile .held { color: var(--green-ink); font-size: 11.5px; font-weight: 700; margin-top: 2px; display: block; }
-    .feed-title { margin: 14px 2px 6px; font-size: 13px; font-weight: 700; }
-    .feed { height: 118px; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); }
-    .feed-inner { animation: scrollfeed 12s var(--ease) infinite; }
-    @keyframes scrollfeed { 0%, 30% { transform: translateY(0); } 50%, 80% { transform: translateY(-50px); } 100% { transform: translateY(0); } }
-    .sale { display: flex; align-items: center; gap: 10px; padding: 8px 4px; font-size: 13px; }
-    .sale .ic { width: 32px; height: 32px; border-radius: 11px; display: grid; place-items: center; background: var(--green-soft); color: var(--green-ink); flex: none; }
-    .sale .ic svg { width: 16px; height: 16px; }
-    .sale div { flex: 1; min-width: 0; }
-    .sale b { display: block; font-size: 13px; }
-    .sale small { color: var(--faint); font-size: 11.5px; }
-    .sale em { font-style: normal; font-weight: 700; }
-    .tabbar { position: absolute; left: 14px; right: 14px; bottom: 14px; height: 54px; border-radius: 99px; display: flex; justify-content: space-around; align-items: center; background: rgba(255,255,255,.75); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.9), 0 10px 24px -14px rgba(6,60,33,.4); }
-    .tabbar span { width: 22px; height: 6px; border-radius: 9px; background: rgba(11,31,21,.16); }
-    .tabbar span.on { width: 34px; background: var(--green); }
-
-    .float { position: absolute; display: flex; align-items: center; gap: 11px; padding: 11px 16px 11px 11px; border-radius: 22px; font-size: 14px; font-weight: 700; line-height: 1.3; animation: land .9s var(--ease) both, hover 8s ease-in-out infinite alternate; }
-    .float small { display: block; font-weight: 500; color: var(--faint); font-size: 12.5px; }
-    .float .dot { width: 36px; height: 36px; border-radius: 13px; display: grid; place-items: center; background: var(--green-soft); color: var(--green-ink); flex: none; }
-    .float .dot svg { width: 18px; height: 18px; }
-    .float.f1 { top: 9%; left: -6%; animation-delay: 1.5s, 0s; }
-    .float.f2 { top: 46%; right: -8%; animation-delay: 1.9s, -3s; }
-    .float.f3 { bottom: 10%; left: -2%; animation-delay: 2.3s, -5s; }
-    @keyframes hover { from { translate: 0 0; } to { translate: 0 -6px; } }
-
-    /* The waves that close the hero */
-    .waves { position: absolute; left: 0; right: 0; bottom: -1px; height: clamp(110px, 13vw, 170px); overflow: hidden; pointer-events: none; }
-    .waves svg { position: absolute; left: 0; bottom: 0; width: 200%; height: 100%; animation: flow 26s linear infinite; }
-    .waves svg.b { animation-duration: 38s; animation-direction: reverse; height: 85%; }
-    .waves svg.c { animation-duration: 52s; height: 70%; }
-
-    @media (max-width: 960px) {
-      .hero .wrap { grid-template-columns: 1fr; }
-      .stage { min-height: 560px; }
-      .float.f1 { left: 2%; } .float.f2 { right: 0; } .float.f3 { left: 4%; }
-    }
-    @media (max-width: 520px) {
-      .stage { transform: scale(.9); margin: -30px 0; }
-      .float { display: none; }
-      .cta-row .btn { flex: 1 1 100%; }
+    :root { --foot: #04140C; --logo-dark: #3BD487; }
+    .sg { font-family: var(--display); font-weight: 800; letter-spacing: -.01em; }
+    /* A day at the shop */
+    .day { height: 720vh; background: #2b3331; }
+    .sky, .stars { position: absolute; inset: 0; }
+    .sky { opacity: 0; will-change: opacity; }
+    .k0 { background: linear-gradient(#9CC9E2 0%, #F3DCC4 52%, #FFC79A 78%); opacity: 1; }
+    .k1 { background: linear-gradient(#8FD0EE 0%, #D9F0F2 58%, #FBF3DD 84%); }
+    .k2 { background: linear-gradient(#6FC0EA 0%, #C6E9F3 60%, #F1F6E7 86%); }
+    .k3 { background: linear-gradient(#8FC4DC 0%, #FBE5B4 58%, #FFCB7D 84%); }
+    .k4 { background: linear-gradient(#1B1D4A 0%, #5B2F68 38%, #C9566A 60%, #F39A5F 78%); }
+    .k5 { background: linear-gradient(#050B24 0%, #0F1F4D 52%, #2E4A86 88%); }
+    .stars { opacity: 0; background-image: radial-gradient(1.5px 1.5px at 20px 30px, #fff, transparent), radial-gradient(1.2px 1.2px at 130px 80px, #cfe0ff, transparent), radial-gradient(1.8px 1.8px at 210px 24px, #fff, transparent), radial-gradient(1px 1px at 70px 130px, #fff, transparent), radial-gradient(1.4px 1.4px at 260px 150px, #ffe9b8, transparent); background-size: 290px 180px; -webkit-mask: linear-gradient(#000 20%, transparent 70%); mask: linear-gradient(#000 20%, transparent 70%); }
+    .sun { position: absolute; left: 0; top: 0; width: 190px; height: 190px; margin: -95px; border-radius: 50%; background: radial-gradient(circle, #FFFDF0 0 34%, rgba(255, 236, 170, .55) 36%, rgba(255, 226, 140, 0) 70%); will-change: transform; }
+    .moon { position: absolute; left: 0; top: 0; width: 84px; height: 84px; margin: -42px; border-radius: 50%; background: radial-gradient(circle at 36% 34%, #FFFDF2, #E9E6D2 70%); box-shadow: 0 0 70px 22px rgba(220, 230, 255, .28); opacity: 0; will-change: transform, opacity; }
+    .road { position: absolute; left: 0; bottom: 0; width: max(900px, 66vw, min(98vw, 140vh)); will-change: transform; }
+    .road svg { width: 100%; height: auto; overflow: visible; }
+    .road .lit, .road .fairy { position: absolute; inset: 0; opacity: 0; will-change: opacity; }
+    .road .fairy { opacity: .9; }
+    #shutter { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(1); }
+    .js #shutter { transform: scaleY(.06); transition: transform 1.5s .35s cubic-bezier(.5, 0, .1, 1); }
+    .js.shut #shutter { transform: scaleY(1); }
+    #road { will-change: transform, filter; }
+    .danfo { position: absolute; bottom: .4vw; left: 0; width: clamp(150px, 15vw, 230px) !important; will-change: transform; }
+    .bulb { animation: bulb 4s ease-in-out calc(var(--b) * -1s) infinite alternate; } @keyframes bulb { from { opacity: .45; } to { opacity: 1; } }
+    .sleigh { position: absolute; left: 0; top: 0; width: clamp(120px, 14vw, 210px); opacity: 0; will-change: transform, opacity; }
+    .shadow { position: absolute; left: 0; bottom: 0; width: 420px; height: 34px; margin-left: -210px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .5), transparent); will-change: transform; }
+    .beat { left: var(--gut); top: 0; width: min(46vw, 620px); transition: color .5s; color: #14201A; }
+    .late .beat { color: #fff; }
+    .b0 { top: clamp(96px, 12.5vh, 150px); width: min(54vw, 980px); }
+    .b0 h1 { font-size: clamp(44px, min(6.3vw, 10.6vh), 108px); }
+    .b0 .lead { margin: 20px 0 24px; color: inherit; font-weight: 500; max-width: 56ch; font-size: clamp(18px, min(1.5vw, 2.5vh), 22px); }
+    .b0 .tags { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 18px; }
+    .test { font-size: 15.5px; font-weight: 700; padding: 8px 16px; border-radius: 99px; background: rgba(255, 255, 255, .6); }
+    .beat:not(.b0) { top: 16vh; }
+    .beat time { display: block; font-size: clamp(72px, 12vw, 190px); line-height: .82; font-weight: 800; letter-spacing: -.065em; font-variant-numeric: tabular-nums; margin-left: -.04em; }
+    .beat h2 { font-size: clamp(30px, 3.6vw, 54px); margin-top: 26px; }
+    .beat p { margin-top: 14px; font-size: clamp(18px, 1.5vw, 22px); line-height: 1.45; font-weight: 500; max-width: 34ch; }
+    @media (max-width: 800px) {
+      .day { height: 640vh; }
+      .road { width: 1000px; } .b0 { top: 100px; width: auto; right: var(--gut); } .b0 h1 { font-size: clamp(42px, 12.4vw, 60px); } .b0 .lead { margin: 14px 0 18px; font-size: 17.5px; line-height: 1.42; }
+      .b0 .btn { min-height: 50px; padding: 0 22px; } .b0 .tags { margin-bottom: 14px; }
+      .beat:not(.b0) { top: 98px; right: var(--gut); width: auto; display: grid; grid-template-columns: auto 1fr; column-gap: 16px; align-items: end; }
+      .beat time { font-size: 62px; } .beat h2 { font-size: 25px; line-height: 1.04; margin: 0 0 2px; } .beat p { grid-column: 1 / -1; margin-top: 10px; font-size: 17px; max-width: none; }
     }
 
-    /* ---------- Strip ---------- */
-    .strip { position: relative; background: #fff; padding: 6px 0 0; }
-    .strip-band { margin: 0 auto; max-width: 1180px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
-    .strip-track { display: flex; width: max-content; gap: 12px; padding: 12px 0; animation: marquee 60s linear infinite; }
-    .strip-track span { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 999px; background: var(--foam); box-shadow: inset 0 0 0 1px var(--hair); font-size: 15.5px; font-weight: 600; white-space: nowrap; color: var(--sub); }
-    .strip-track span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
-    @keyframes marquee { to { transform: translateX(calc(-50% - 6px)); } }
+    @media (max-width: 800px) and (max-height: 700px), (max-width: 380px) { .b0 { top: 98px; } .b0 h1 { font-size: clamp(34px, 10.6vw, 42px); } .b0 .lead { font-size: 16.5px; line-height: 1.38; margin: 10px 0 14px; } .b0 .btn { min-height: 48px; padding: 0 17px; font-size: 16px; } .day .road { width: 780px; } .beat:not(.b0) time { font-size: 54px; } .beat:not(.b0) h2 { font-size: 23px; } .beat:not(.b0) p { font-size: 16px; line-height: 1.34; margin-top: 8px; } }
+    @media (max-height: 520px) and (orientation: landscape) { .day .road { width: max(470px, 54vw); } .b0 .tags { display: none; } .b0 { top: 76px; width: 56vw; } .b0 h1 { font-size: 36px; } .b0 .lead { font-size: 16px; line-height: 1.36; margin: 8px 0 12px; } .b0 .btn { min-height: 48px; padding: 0 17px; font-size: 16px; } .beat:not(.b0) { top: 84px; left: var(--gut); right: auto; width: 46vw; display: block; } .beat time { font-size: 60px; } .beat h2 { font-size: 25px; margin-top: 10px; } .beat p { font-size: 16px; margin-top: 6px; } }
+    #dusk { position: absolute; left: 0; right: 0; bottom: 0; height: calc(30% + 50vh); pointer-events: none; }
+    /* The sales book */
+    .book-sec { background: #F4EBD3; overflow: hidden; }
+    .book-in { display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr); gap: clamp(36px, 6vw, 100px); align-items: center; }
+    .book { position: relative; padding: 34px clamp(18px, 3vw, 44px) 30px clamp(44px, 5vw, 84px); border-radius: 18px 40px 40px 18px; background: repeating-linear-gradient(#FFFDF5 0 59px, #C9D9EA 59px 60px); background-position: 0 81px; background-color: #FFFDF5; box-shadow: 0 50px 80px -50px rgba(80, 50, 10, .55), -14px 10px 0 -2px #EADDBB, -22px 18px 0 -4px #DCCB9F; transform: rotate(-1.6deg); margin-left: 14px; }
+    .book::before { content: ""; position: absolute; left: clamp(28px, 3.4vw, 60px); top: 0; bottom: 0; width: 2px; background: #F0A9A4; }
+    .book-h { display: flex; justify-content: space-between; align-items: flex-start; height: 46px; font-weight: 800; font-size: 21px; letter-spacing: -.02em; color: #5B4A22; }
+    .row { display: grid; grid-template-columns: 1fr 70px 124px; align-items: end; height: 60px; padding-bottom: 9px; font: 600 clamp(25px, 2.5vw, 34px)/1 var(--hand); color: #23439C; }
+    .row span:nth-child(n+2) { text-align: right; }
+    .js .row .w { display: inline-block; clip-path: inset(-10% 100% -20% 0); } .js .in .row .w { clip-path: inset(-10% -6% -20% 0); transition: clip-path .55s linear var(--d); }
+    .sum { display: flex; justify-content: space-between; align-items: center; gap: 12px; height: 92px; padding-top: 10px; background: #FFFDF5; position: relative; top: 4px; font-weight: 800; font-size: 21px; }
+    .sum strong { font-size: clamp(32px, 3.4vw, 46px); letter-spacing: -.04em; }
+    .stamp { color: var(--brand-ink); border: 3px solid currentColor; border-radius: 14px; padding: 5px 14px; font-size: 18px; transform: rotate(-8deg); }
+    .js .stamp { opacity: 0; transform: rotate(-8deg) scale(1.5); } .js .in .stamp { opacity: 1; transform: rotate(-8deg); transition: opacity .18s 3.7s, transform .32s var(--out) 3.7s; }
+    .facts { margin-top: 34px; display: grid; gap: 22px; } .facts li { color: var(--sub); } .facts b { display: block; color: var(--ink); font-size: 21px; letter-spacing: -.02em; }
+    @media (max-width: 900px) { .book-in { grid-template-columns: minmax(0, 1fr); } .row { grid-template-columns: minmax(0, 1fr) 44px 94px; font-size: 26px; } .book { padding-right: 16px; padding-left: 42px; margin-left: 12px; } .book::before { left: 28px; } .sum { font-size: 18px; } .sum strong { font-size: 30px; } .stamp { font-size: 15px; padding: 4px 9px; } .book-in > :first-child { order: 2; } }
+    @media (max-width: 380px) { .sum { gap: 8px; } .sum strong { font-size: 25px; } .stamp { font-size: 13.5px; padding: 3px 7px; } }
 
-    /* White water between the pool sections */
-    .on-white { background: #fff; }
-    .tide-out { position: relative; height: 90px; overflow: hidden; margin-top: -1px; }
-    .tide-out svg { position: absolute; left: 0; top: 0; width: 200%; height: 100%; animation: flow 44s linear infinite reverse; }
+    /* The shelf: a row you push along */
+    .shelf-h { display: flex; justify-content: space-between; align-items: end; gap: 24px; }
+    .shelf-h .lead { margin-top: 22px; }
+    .push { display: flex; gap: 8px; flex: none; } .push button { width: 56px; height: 56px; border: 0; border-radius: 22px; background: #E6E3DB; display: grid; place-items: center; cursor: pointer; transition: opacity .2s, transform .16s; } .push button:active { transform: scale(.94); } .push button:disabled { opacity: .4; cursor: default; } .push svg { width: 24px; height: 24px; }
+    .shelf { margin-top: clamp(36px, 4.5vw, 64px); display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: max(var(--gut), calc((100vw - 1280px) / 2 + var(--gut))); padding: 6px max(var(--gut), calc((100vw - 1280px) / 2 + var(--gut))) 40px; scrollbar-width: none; }
+    .shelf::-webkit-scrollbar { display: none; }
+    .item { flex: none; width: min(84vw, 430px); min-height: 560px; scroll-snap-align: start; border-radius: var(--r-l); padding: 34px 32px 32px; background: var(--card); display: flex; flex-direction: column; }
+    .item.wide { width: min(88vw, 640px); }
+    .item p { margin-top: 12px; color: var(--sub); } .item .art { margin-top: auto; padding-top: 30px; }
+    .item.g { background: #0A5A31; color: #fff; } .item.g p { color: rgba(255, 255, 255, .82); }
+    .item.y { background: #FFE08A; } .item.y p { color: #5A4A12; } .item.m { background: #CFF0DC; } .item.m p { color: #2E5540; }
+    .tins { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; align-items: end; } .tin { text-align: center; font-weight: 700; font-size: 16px; }
+    .tin i { display: block; position: relative; height: 190px; border-radius: 22px; background: #EFEDE6; overflow: hidden; margin-bottom: 10px; } .tin i::after { content: ""; position: absolute; inset: auto 0 0; height: var(--h); border-radius: 0 0 22px 22px; background: var(--brand); }
+    .js .tin i::after { transform: translateY(102%); transition: transform 1.2s var(--out) var(--d, 0s); } .js .in .tin i::after { transform: none; }
+    .tin.low i::after { background: #F59E0B; } .tin small { display: block; font-size: 15px; font-weight: 600; color: var(--sub); } .tin.low small { color: #A94D07; }
+    .extra { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; } .extra span { font-size: 15.5px; font-weight: 600; padding: 7px 14px; border-radius: 99px; background: rgba(0, 0, 0, .06); }
+    .q { display: grid; gap: 10px; } .q div { display: flex; align-items: center; gap: 12px; padding: 15px 18px; border-radius: 20px; background: rgba(255, 255, 255, .13); font-weight: 600; } .q b { margin-left: auto; white-space: nowrap; font-size: 15px; display: flex; align-items: center; gap: 6px; font-weight: 700; } .q svg { width: 18px; height: 18px; }
+    .q .c { display: grid; } .q .c > * { grid-area: 1/1; justify-self: end; display: inline-flex; align-items: center; gap: 6px; transition: opacity .4s var(--d); } .js .q .up { opacity: 0; } .js .in .q .up { opacity: 1; } .js .in .q .wait { opacity: 0; } .q .wait { opacity: 0; color: #FFE08A; } .js .q .wait { opacity: 1; }
+    .bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; height: 210px; align-items: end; } .bars i { height: calc(var(--h) * 100%); border-radius: 15px; background: rgba(0, 0, 0, .16); transform-origin: 50% 100%; } .bars i:last-child { background: #1A1A1F; }
+    .js .bars i { transform: scaleY(0); transition: transform .9s var(--out) var(--d); } .js .in .bars i { transform: none; }
+    .ends { display: flex; justify-content: space-between; font-size: 16px; font-weight: 700; margin-top: 12px; }
+    .list { display: grid; gap: 10px; } .list > div { display: flex; align-items: center; gap: 12px; padding: 15px 16px 15px 20px; border-radius: 22px; background: var(--paper); font-weight: 600; } .list b { margin-left: auto; font-weight: 800; } .pill { font-style: normal; font-size: 15px; font-weight: 700; border-radius: 99px; padding: 7px 14px; background: var(--brand); color: #fff; } .pill.ok { background: var(--brand-soft); color: var(--brand-ink); }
+    .sw { margin-left: auto; width: 56px; height: 34px; padding: 0; border: 0; border-radius: 17px; background: #B9C9BF; position: relative; cursor: pointer; transition: background-color .25s; } .sw::after { content: ""; position: absolute; left: 3px; top: 3px; width: 28px; height: 28px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0, 0, 0, .25); transition: transform .28s var(--out); } .sw[aria-checked="true"] { background: var(--brand); } .sw[aria-checked="true"]::after { transform: translateX(22px); }
+    .m .list > div { background: rgba(255, 255, 255, .62); }
+    .who { display: grid; gap: 10px; } .who button { display: grid; gap: 2px; text-align: left; border: 0; border-radius: 24px; padding: 17px 22px; background: var(--paper); cursor: pointer; transition: background-color .25s, color .25s; } .who b { font-size: 20px; letter-spacing: -.02em; } .who span { color: var(--sub); transition: color .25s; } .who [aria-pressed="true"] { background: #0A5A31; color: #fff; } .who [aria-pressed="true"] span { color: rgba(255, 255, 255, .84); }
+    .goods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; } .goods div { border-radius: 24px; background: rgba(255, 255, 255, .12); padding: 16px 14px; font-weight: 700; line-height: 1.25; } .goods svg { width: min(100%, 92px); margin: 0 auto 14px; } .goods small { display: block; font-size: 16px; opacity: .84; }
+    @media (max-width: 800px) { .push { display: none; } }
+    @media (max-width: 600px) { .item { min-height: 520px; padding: 28px 24px 24px; } .tins { gap: 8px; } .tin { font-size: 15px; } .tin i { height: 190px; border-radius: 17px; } .tin i::after { border-radius: 0 0 17px 17px; } .goods { gap: 8px; } .goods div { padding: 12px 10px; font-size: 16px; border-radius: 20px; } }
 
-    /* ---------- Story: the sales book ---------- */
-    .story { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 88px); align-items: center; }
-    .story ul { list-style: none; padding: 0; margin: 30px 0 0; display: grid; gap: 18px; }
-    .story li { display: flex; gap: 14px; color: var(--sub); }
-    .story li b { color: var(--ink); }
-    .tick { width: 28px; height: 28px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--green-soft); color: var(--green-ink); }
-    .tick svg { width: 15px; height: 15px; }
-    .ledger { position: relative; padding: 26px 26px 22px; border-radius: var(--r-xl); background: linear-gradient(160deg, #FFFEF8, #FBF7EA); box-shadow: 0 30px 60px -34px rgba(6,60,33,.45), inset 0 0 0 1px rgba(11,31,21,.06); transform: rotate(-1.2deg); }
-    .ledger-head { display: flex; justify-content: space-between; font-weight: 700; color: var(--faint); font-size: 14px; padding: 0 4px 10px; border-bottom: 2px solid #E9B8B9; }
-    .lrow { display: grid; grid-template-columns: 26px 1fr 52px 96px; align-items: end; height: 46px; border-bottom: 1px solid #D6E1EC; font: 600 25px/1 var(--hand); color: #24459E; padding: 0 4px 6px; }
-    .lrow .n { font: 600 13px/1 var(--display); color: var(--faint); padding-bottom: 4px; }
-    .lrow .q, .lrow .a { text-align: right; }
-    .w { display: inline-block; clip-path: inset(0 100% 0 0); }
-    .ledger.play .w { animation: write .5s steps(12) forwards; }
-    @keyframes write { to { clip-path: inset(0 0 0 0); } }
-    .ledger-total { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding: 0 4px; font-weight: 800; }
-    .ledger-total strong { font-size: 30px; letter-spacing: -.03em; }
-    .stamp { font: 700 15px/1 var(--display); color: var(--green-ink); border: 2px solid currentColor; border-radius: 999px; padding: 7px 14px; opacity: 0; transform: rotate(-9deg) scale(1.15); transition: opacity .5s var(--ease) 3.6s, transform .6s var(--ease) 3.6s; }
-    .ledger.play .stamp { opacity: 1; transform: rotate(-9deg) scale(1); }
-    .pen { position: absolute; right: -14px; bottom: 54px; width: 46px; height: 46px; color: #24459E; transform: rotate(-8deg); }
-    @media (max-width: 900px) { .story { grid-template-columns: 1fr; } }
+    /* Flo */
+    .flo { background: #06110B; color: #fff; position: relative; overflow: hidden; isolation: isolate; }
+    .flo::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 34%; width: 1100px; height: 1100px; margin: -550px; border-radius: 50%; background: radial-gradient(closest-side, rgba(46, 194, 115, .3), transparent); }
+    .flo .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(30px, 5vw, 80px); align-items: center; }
+    .flo .lead { color: rgba(255, 255, 255, .8); margin-top: 22px; }
+    .face { position: relative; width: min(500px, 100%); aspect-ratio: 1; margin: 0 auto; }
+    .flo-face { position: absolute; inset: 0; cursor: pointer; } .flo-face canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; } .flo-face.gl canvas { opacity: 1; }
+    .flo-face .plain { position: absolute; left: 18%; top: 18%; width: 64%; height: 64%; border-radius: 50%; overflow: hidden; background: #1A1C22; transition: opacity .6s; } .flo-face .plain::after { content: ""; position: absolute; inset: 50% 0 0; background: #B9BDC4; } .flo-face.gl .plain { opacity: 0; }
+    .flo-eyes { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 14%; padding-bottom: 6%; pointer-events: none; } .flo-eyes i { width: 10%; height: 16%; border-radius: 99px; background: #fff; box-shadow: 0 0 4px rgba(255, 255, 255, .9); transform: scaleY(calc(var(--bl, 1) * var(--sq, 1))); transition: transform .08s ease-in; } .flo-eyes.shut i { --bl: .1; }
+    .hat { position: absolute; pointer-events: none; }
+    .chat { display: grid; gap: 12px; margin-top: 34px; min-height: 190px; align-content: start; }
+    .chat p { max-width: 92%; padding: 14px 20px; border-radius: 26px; line-height: 1.4; } .chat .me { justify-self: end; background: var(--brand); border-bottom-right-radius: 9px; } .chat .it { justify-self: start; background: rgba(255, 255, 255, .12); border-bottom-left-radius: 9px; }
+    .asks { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; } .asks button { min-height: 48px; border: 0; border-radius: 99px; padding: 10px 20px; background: rgba(255, 255, 255, .1); color: #fff; font-weight: 600; font-size: 17px; cursor: pointer; text-align: left; transition: background-color .2s, transform .16s; } .asks button:active { transform: scale(.97); } .asks [aria-pressed="true"] { background: #fff; color: #06110B; }
+    .can { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px 36px; padding-top: 44px; border-top: 1px solid rgba(255, 255, 255, .16); } .can b { display: block; font-size: 20px; letter-spacing: -.02em; margin-bottom: 4px; } .can li { color: rgba(255, 255, 255, .74); font-size: 17px; } .can + p { grid-column: 1 / -1; color: rgba(255, 255, 255, .66); font-size: 16px; }
+    @media (max-width: 900px) { .flo .wrap { grid-template-columns: minmax(0, 1fr); } .face { width: min(330px, 84vw); } .can { grid-template-columns: 1fr 1fr; } } @media (max-width: 520px) { .can { grid-template-columns: 1fr; gap: 20px; } }
 
-    /* ---------- Features ---------- */
-    .bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; }
-    .cell { position: relative; overflow: hidden; display: flex; flex-direction: column; padding: 28px; border-radius: var(--r-xl); min-height: 340px; }
-    .cell p { color: var(--sub); margin-top: 10px; max-width: 46ch; }
-    .cell .art { margin-top: auto; padding-top: 24px; }
-    .c-stock { grid-column: span 4; }
-    .c-sync { grid-column: span 2; }
-    .c-insight, .c-money, .c-team { grid-column: span 2; }
-    .c-type, .c-market { grid-column: span 3; }
-    @media (max-width: 980px) { .bento { grid-template-columns: 1fr 1fr; } .bento .cell { grid-column: span 1; } .bento .c-stock, .bento .c-type, .bento .c-market { grid-column: span 2; } }
-    @media (max-width: 640px) { .bento { grid-template-columns: 1fr; } .bento .cell, .bento .c-stock, .bento .c-type, .bento .c-market { grid-column: span 1; min-height: 0; } }
-
-    /* Stock levels as glass tubes of water */
-    .tubes { display: flex; align-items: flex-end; gap: 14px; height: 170px; }
-    .tube { position: relative; flex: 1; height: 100%; border-radius: 26px; overflow: hidden; background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.95), inset 0 -10px 20px -14px rgba(6,60,33,.25); }
-    .tube .lvl { position: absolute; left: 0; right: 0; bottom: 0; height: var(--h); transform: translateY(105%); transition: transform 1.6s var(--ease) var(--d, 0s); background: linear-gradient(180deg, #34C77F, var(--green)); }
-    .tube.low .lvl { background: linear-gradient(180deg, #A8DCC0, #7CC49E); }
-    .tube .lvl svg { position: absolute; left: 0; top: -9px; width: 200%; height: 10px; animation: flow 6s linear infinite; }
-    .cell.play .tube .lvl { transform: translateY(0); }
-    .tube label { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 12.5px; font-weight: 700; color: #fff; }
-    .tube.low label { color: var(--green-deep); }
-    .tube em { position: absolute; top: 10px; left: 0; right: 0; text-align: center; font-style: normal; font-size: 12px; font-weight: 700; color: var(--faint); }
-    .stock-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-    .stock-tags span { font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,.6); box-shadow: inset 0 0 0 1px rgba(255,255,255,.9); color: var(--sub); }
-
-    /* Offline: drops rise into the cloud */
-    .sync { position: relative; height: 170px; }
-    .sync .cloud { position: absolute; top: 0; left: 50%; width: 110px; height: 110px; margin-left: -55px; color: var(--green); }
-    .sync .cloud > svg { width: 100%; height: 100%; }
-    .sync .cloud .ok { position: absolute; left: 50%; top: 56%; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--green-ink); opacity: 0; transition: opacity .6s var(--ease) 1.4s; }
-    .sync .cloud .ok svg { width: 15px; height: 15px; }
-    .cell.play .sync .cloud .ok { opacity: 1; }
-    .sync .ph { position: absolute; bottom: 0; left: 50%; width: 64px; height: 50px; margin-left: -32px; border-radius: 14px; background: rgba(255,255,255,.7); box-shadow: inset 0 0 0 1px rgba(255,255,255,.95), 0 10px 20px -12px rgba(6,60,33,.4); }
-    .drop { position: absolute; bottom: 44px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50% 50% 50% 0; rotate: 135deg; background: #3CCB84; opacity: 0; }
-    .cell.play .drop { animation: rise 3.2s var(--ease) infinite; animation-delay: var(--d); }
-    @keyframes rise { 0% { opacity: 0; translate: var(--x) 0; } 15% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; translate: 0 -76px; } }
-
-    /* Profit: bars that fill like water */
-    .chart { display: flex; align-items: flex-end; gap: 9px; height: 140px; }
-    .chart i { flex: 1; height: 100%; border-radius: 12px; position: relative; overflow: hidden; background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.9); }
-    .chart i::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--h) * 100%); background: linear-gradient(180deg, #5AD397, var(--green)); transform: translateY(101%); transition: transform 1.2s var(--ease) var(--d, 0s); border-radius: 10px 10px 0 0; }
-    .chart i.top::after { background: linear-gradient(180deg, #17B862, var(--green-deep)); }
-    .cell.play .chart i::after { transform: translateY(0); }
-    .chart-legend { display: flex; justify-content: space-between; margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--faint); }
-
-    .owed { display: grid; gap: 10px; }
-    .owed div { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 18px; background: rgba(255,255,255,.62); box-shadow: inset 0 0 0 1px rgba(255,255,255,.95); font-size: 14.5px; font-weight: 600; }
-    .owed b { margin-left: auto; }
-    .tag { font-style: normal; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
-    .tag.due { background: var(--green); color: #fff; }
-    .tag.paid { background: var(--green-soft); color: var(--green-ink); }
-
-    .pin { display: flex; gap: 10px; justify-content: center; }
-    .pin i { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(11,157,79,.35); transition: background .3s var(--ease) var(--d), box-shadow .3s var(--ease) var(--d); }
-    .cell.play .pin i { background: var(--green); box-shadow: inset 0 0 0 2px var(--green); }
-    .perm { display: grid; gap: 10px; margin-top: 22px; }
-    .perm div { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; color: var(--sub); padding: 10px 14px; border-radius: 16px; background: rgba(255,255,255,.62); box-shadow: inset 0 0 0 1px rgba(255,255,255,.95); }
-    .switch { width: 38px; height: 23px; border-radius: 99px; background: rgba(11,31,21,.15); position: relative; flex: none; }
-    .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 17px; height: 17px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
-    .switch.on { background: var(--green); }
-    .switch.on::after { transform: translateX(15px); }
-
-    .types { display: grid; gap: 10px; }
-    .types > div { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 20px; background: rgba(255,255,255,.5); box-shadow: inset 0 0 0 1px rgba(255,255,255,.9); transition: background .6s var(--ease), box-shadow .6s var(--ease), transform .6s var(--ease); }
-    .types > div.on { background: rgba(255,255,255,.92); box-shadow: inset 0 0 0 1.5px var(--green), 0 14px 26px -18px rgba(6,60,33,.5); transform: translateX(4px); }
-    .types .ic { width: 38px; height: 38px; border-radius: 13px; display: grid; place-items: center; background: var(--green-soft); color: var(--green-ink); flex: none; }
-    .types .ic svg { width: 19px; height: 19px; }
-    .types b { display: block; font-size: 15.5px; }
-    .types small { color: var(--faint); font-size: 13.5px; }
-
-    .store { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .store div { padding: 10px; border-radius: 20px; background: rgba(255,255,255,.66); box-shadow: inset 0 0 0 1px rgba(255,255,255,.95); font-size: 13px; }
-    .store i { display: block; height: 70px; border-radius: 14px; margin-bottom: 8px; background: linear-gradient(160deg, #CDEFDB, #9AD9B7); }
-    .store div:nth-child(2) i { background: linear-gradient(160deg, #DDF3E6, #B5E6CA); }
-    .store div:nth-child(3) i { background: linear-gradient(160deg, #BFE9D1, #86CFA8); }
-    .store b { display: block; font-size: 13.5px; line-height: 1.3; }
-    .store small { color: var(--green-ink); font-weight: 700; }
-    .paid-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 12px 14px; border-radius: 18px; background: rgba(255,255,255,.62); box-shadow: inset 0 0 0 1px rgba(255,255,255,.95); font-size: 14px; font-weight: 600; color: var(--sub); }
-    .paid-row svg { width: 18px; height: 18px; color: var(--green-ink); flex: none; }
-
-    /* ---------- Flo ---------- */
-    .flo { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(32px, 6vw, 80px); align-items: center; padding: clamp(28px, 5vw, 60px); border-radius: 44px; }
-    .orb-wrap { position: relative; display: grid; place-items: center; min-height: 360px; }
-    /* Flo, as drawn in the app: a glass ball half full of liquid chrome (a port of the app's shader), with two eyes. */
-    .flo-face { position: relative; width: min(400px, 84vw); aspect-ratio: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-    .flo-face canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s ease; }
-    .flo-face.gl canvas { opacity: 1; }
-    .flo-face .plain { position: absolute; left: 18%; top: 18%; width: 64%; height: 64%; border-radius: 50%; overflow: hidden; background: #0B0C0F; box-shadow: 0 30px 50px -30px rgba(6,30,18,.55); transition: opacity .6s ease; }
-    .flo-face .plain::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 50%; background: #B9BDC4; border-top: 1.5px solid #fff; }
-    .flo-face.gl .plain { opacity: 0; }
-    .flo-eyes { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 14%; padding-bottom: 6%; pointer-events: none; }
-    .flo-eyes i { width: 10%; height: 16%; border-radius: 999px; background: #fff; box-shadow: 0 0 4px rgba(255,255,255,.9); transform-origin: 50% 50%; transform: scaleY(calc(var(--bl, 1) * var(--sq, 1))); transition: transform .08s ease-in; }
-    .flo-eyes.shut i { --bl: .1; }
-    .asks { display: grid; gap: 10px; margin-top: 28px; justify-items: start; }
-    .ask { display: inline-flex; align-items: center; gap: 12px; padding: 12px 18px; border-radius: 22px 22px 22px 8px; background: rgba(255,255,255,.78); box-shadow: inset 0 0 0 1px rgba(255,255,255,.95), 0 12px 26px -20px rgba(6,60,33,.5); font-weight: 600; }
-    .ask:nth-child(2) { margin-left: 28px; } .ask:nth-child(3) { margin-left: 8px; }
-    .ask svg { width: 18px; height: 18px; color: var(--green); flex: none; }
-    .flo-points { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; margin-top: 28px; }
-    .flo-points b { display: block; font-size: 16px; }
-    .flo-points span { color: var(--sub); font-size: 15px; }
-    .plan-note { margin-top: 22px; font-size: 14.5px; color: var(--faint); }
-    @media (max-width: 900px) { .flo { grid-template-columns: 1fr; } .orb-wrap { min-height: 300px; } }
-    @media (max-width: 520px) { .flo-points { grid-template-columns: 1fr; } .ask:nth-child(n) { margin-left: 0; } }
-
-    /* ---------- How it works ---------- */
-    .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; position: relative; isolation: isolate; }
-    .steps::before { content: ""; position: absolute; left: 8%; right: 8%; top: 52px; height: 4px; border-radius: 4px; background: linear-gradient(90deg, rgba(11,157,79,0), rgba(11,157,79,.55), rgba(11,157,79,0)) no-repeat; background-size: 40% 100%; animation: stream 4.5s linear infinite; z-index: -1; }
-    @keyframes stream { from { background-position: -60% 0; } to { background-position: 160% 0; } }
-    .step { padding: 28px; border-radius: var(--r-xl); }
-    .num { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 19px; color: #fff; background: linear-gradient(180deg, #17B862, var(--green-deep)); box-shadow: 0 10px 20px -10px rgba(5,80,42,.8); margin-bottom: 22px; }
-    .step p { color: var(--sub); margin-top: 10px; }
-    @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } .steps::before { display: none; } }
-
-    /* ---------- Three apps ---------- */
-    .apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    .appcard { display: flex; flex-direction: column; padding: 28px; border-radius: var(--r-xl); }
-    .appcard .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
-    .appicon { width: 54px; height: 54px; border-radius: 18px; display: grid; place-items: center; color: #fff; background: linear-gradient(160deg, #17B862, var(--green-deep)); box-shadow: 0 12px 22px -12px rgba(5,80,42,.8); }
-    .appicon svg { width: 26px; height: 26px; }
-    .a-shop .appicon, .a-drop .appicon { color: var(--green-ink); background: rgba(255,255,255,.9); box-shadow: inset 0 0 0 1px rgba(11,157,79,.25), 0 12px 22px -16px rgba(6,60,33,.5); }
-    .status { font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 99px; background: var(--green-soft); color: var(--green-ink); }
-    .who { font-size: 14px; font-weight: 700; color: var(--faint); }
-    .appcard h3 { font-size: 26px; margin-top: 4px; }
-    .appcard p { color: var(--sub); margin-top: 10px; }
-    .more-link { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 18px; min-height: 44px; font-weight: 700; color: var(--green-ink); text-decoration: none; }
-    .more-link svg { width: 16px; height: 16px; transition: transform .35s var(--ease); }
-    .more-link:hover svg { transform: translateX(3px); }
-    .here { margin-top: auto; padding-top: 18px; min-height: 44px; display: flex; align-items: center; font-size: 14.5px; font-weight: 600; color: var(--faint); }
-    @media (max-width: 900px) { .apps { grid-template-columns: 1fr; } }
-
-    .journey { margin-top: 18px; padding: 28px; border-radius: var(--r-xl); }
-    .journey h3 { font-size: 19px; }
-    .track { display: grid; grid-template-columns: auto 1fr auto 1fr auto 1fr auto; align-items: center; gap: 12px; margin-top: 22px; }
-    .node { display: flex; align-items: center; gap: 10px; font-size: 14.5px; }
-    .node b { display: block; }
-    .node small { color: var(--faint); font-size: 13px; }
-    .bubble { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none; color: var(--green-ink); background: rgba(255,255,255,.9); box-shadow: inset 0 0 0 1.5px rgba(11,157,79,.3); }
-    .bubble svg { width: 20px; height: 20px; }
-    .pipe { position: relative; height: 10px; min-width: 24px; border-radius: 10px; background: rgba(255,255,255,.7); box-shadow: inset 0 0 0 1px rgba(255,255,255,.95), inset 0 2px 4px rgba(6,60,33,.08); overflow: hidden; }
-    .pipe::after { content: ""; position: absolute; inset: 2px; border-radius: 8px; background: repeating-linear-gradient(90deg, rgba(11,157,79,.7) 0 14px, rgba(11,157,79,.18) 14px 28px); animation: pipe 1.4s linear infinite; }
-    @keyframes pipe { to { background-position: 28px 0; } }
-    @media (max-width: 860px) { .track { grid-template-columns: 1fr; } .pipe { width: 10px; height: 26px; min-width: 0; margin-left: 17px; } .pipe::after { background: repeating-linear-gradient(180deg, rgba(11,157,79,.7) 0 8px, rgba(11,157,79,.18) 8px 16px); animation-name: pipe-v; } }
-    @keyframes pipe-v { to { background-position: 0 16px; } }
-
-    /* ---------- Beta ---------- */
-    #beta { overflow: hidden; isolation: isolate; }
-    .beta-ripples { position: absolute; left: 50%; top: 60%; width: 0; height: 0; pointer-events: none; z-index: -1; }
-    .beta-ripples i { position: absolute; left: -380px; top: -380px; width: 760px; height: 760px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(11,157,79,.22); opacity: 0; animation: ring 9s var(--ease) infinite; }
-    .beta-ripples i:nth-child(2) { animation-delay: 3s; } .beta-ripples i:nth-child(3) { animation-delay: 6s; }
-    .beta-card, .news { border-radius: var(--r-xl); padding: clamp(26px, 4.5vw, 44px); }
-    .beta-card h3, .news h3 { font-size: 25px; font-weight: 800; margin: 0 0 8px; }
-    .beta-card p { color: var(--sub); margin: 0 0 18px; }
-    .beta-card a { color: var(--green-ink); font-weight: 600; }
-    .beta-card .muted { color: var(--faint); font-size: 15px; margin: 0; }
-    .beta-state[hidden] { display: none; }
-    .beta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-    .beta-or { display: flex; align-items: center; gap: 12px; color: var(--faint); font-size: 14.5px; margin: 24px 0; }
-    .beta-or::before, .beta-or::after { content: ""; flex: 1; height: 1px; background: rgba(11,31,21,.12); }
-    .beta-form { display: flex; flex-wrap: wrap; gap: 12px; }
-    .beta-form input { flex: 1 1 240px; min-height: 56px; padding: 0 24px; border-radius: 999px; border: 0; background: rgba(255,255,255,.75); box-shadow: inset 0 0 0 1px rgba(11,31,21,.14); color: var(--ink); font: inherit; font-size: 16.5px; transition: box-shadow .3s var(--ease), background .3s; }
-    .beta-form input::placeholder { color: var(--faint); }
-    .beta-form input:focus { outline: none; background: #fff; box-shadow: inset 0 0 0 2px var(--green), 0 0 0 5px rgba(11,157,79,.14); }
-    .beta-pill { display: inline-flex; align-items: center; gap: 8px; padding: 5px 13px; border-radius: 999px; font-size: 14px; font-weight: 700; background: var(--green-soft); color: var(--green-ink); margin-bottom: 14px; }
-    .beta-pill.wait { background: rgba(245,158,11,.16); color: var(--wait); }
-    .beta-pill.off { background: rgba(194,47,53,.1); color: var(--danger); }
-    .beta-card .beta-msg { margin: 16px 0 0; font-size: 15.5px; color: var(--sub); }
-    .beta-card .beta-msg.err { color: var(--danger); }
-    .beta-msg[hidden] { display: none; }
-    .beta-steps { margin: 22px 0 0; padding-left: 20px; color: var(--sub); }
-    .beta-steps li { margin: 6px 0; }
-    .beta-who { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 24px; padding-top: 16px; border-top: 1px solid rgba(11,31,21,.1); font-size: 14.5px; color: var(--sub); }
-    .beta-who[hidden] { display: none; }
-    .beta-who button { min-height: 44px; background: none; border: 0; padding: 0 4px; font: inherit; font-weight: 700; color: var(--green-ink); cursor: pointer; }
-    @media (max-width: 600px) { .beta-row .btn, .beta-form .btn { width: 100%; } }
-
-    .news { margin-top: 18px; }
-    .news[hidden] { display: none; }
-    .news > p { color: var(--sub); margin: 0 0 14px; }
-    .news details { border-top: 1px solid rgba(11,31,21,.1); }
-    .news details[hidden] { display: none; }
-    .news summary { cursor: pointer; list-style: none; padding: 16px 0; min-height: 44px; }
-    .news summary::-webkit-details-marker { display: none; }
-    .news summary span { display: grid; gap: 2px; }
-    .news summary small { font-size: 14.5px; font-weight: 500; color: var(--faint); }
-    .news-tag { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; background: var(--green-soft); color: var(--green-ink); vertical-align: 2px; }
-    .news-group { padding: 0 0 16px; }
-    .news-group b { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; }
-    .news-group b::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
-    .news-group ul { margin: 6px 0 0; padding-left: 22px; color: var(--sub); }
-    .news-group li { margin: 4px 0; }
-    .news-more { margin-top: 8px; background: none; border: 0; padding: 12px 0; min-height: 44px; font: inherit; font-weight: 700; color: var(--green-ink); cursor: pointer; }
-    .news-more[hidden] { display: none; }
-
-    /* ---------- FAQ ---------- */
-    .faq-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(28px, 5vw, 72px); align-items: start; }
-    .faq { display: grid; gap: 10px; }
-    .faq details { border-radius: 24px; padding: 0 22px; }
-    .faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 64px; font-weight: 700; font-size: 17.5px; }
-    .faq summary::-webkit-details-marker { display: none; }
-    .faq summary::after { content: ""; flex: none; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,.8) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 6v12M6 12h12' stroke='%23087A3D' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/16px no-repeat; box-shadow: inset 0 0 0 1px rgba(11,31,21,.08); transition: transform .45s var(--ease); }
-    .faq details[open] summary::after { transform: rotate(45deg); }
-    .faq details p { color: var(--sub); padding: 0 0 20px; }
-    .faq details p a { color: var(--green-ink); font-weight: 600; }
-    .faq-grid .lead a { color: var(--green-ink); font-weight: 600; }
-    @media (max-width: 900px) { .faq-grid { grid-template-columns: 1fr; } }
-
-    /* ---------- Close and footer ---------- */
-    .close { position: relative; margin-top: clamp(120px, 12vw, 170px); color: #fff; background: linear-gradient(180deg, var(--green-deep), var(--forest)); }
-    .close .crest { position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 90px; overflow: hidden; pointer-events: none; }
-    .close .crest svg { position: absolute; left: 0; bottom: 0; width: 200%; height: 100%; animation: flow 30s linear infinite; }
-    .close .crest svg.b { animation-duration: 44s; animation-direction: reverse; height: 80%; }
-    .final { text-align: center; padding: clamp(40px, 6vw, 80px) 0 clamp(48px, 6vw, 72px); }
-    .final h2 { color: #fff; }
-    .final p { color: rgba(255,255,255,.8); max-width: 46ch; margin: 18px auto 0; font-size: 19px; }
-    .final .cta-row { justify-content: center; }
-    .final .btn-ghost { color: #fff; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
-    .final .btn-ghost:hover { background: rgba(255,255,255,.18); }
-    footer { padding: 40px 0 46px; border-top: 1px solid rgba(255,255,255,.12); color: rgba(255,255,255,.72); font-size: 15px; }
-    footer .wrap { display: grid; grid-template-columns: 1fr auto; gap: 28px; }
-    footer .logo { color: #fff; }
-    footer .mark { color: #fff; }
-    footer nav { display: flex; flex-wrap: wrap; gap: 4px 22px; max-width: 520px; }
-    footer nav a { min-height: 40px; display: inline-flex; align-items: center; text-decoration: none; color: rgba(255,255,255,.85); }
-    footer nav a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
-    .copy { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.12); font-size: 14px; }
-    @media (max-width: 760px) { footer .wrap { grid-template-columns: 1fr; } }
-
-    /* ---------- Rise in on scroll (only once the script says it can run) ---------- */
-    .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .9s var(--ease), transform .9s var(--ease); transition-delay: var(--rd, 0s); }
-    .js .reveal.in { opacity: 1; transform: none; }
-
-    /* ---------- Less motion: everything holds still in its finished state ---------- */
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      *, *::before, *::after { animation: none !important; transition: none !important; }
-      .js .reveal { opacity: 1; transform: none; }
-      .sales-card .water { transform: none; }
-      .tube .lvl, .chart i::after { transform: none; }
-      .w { clip-path: none; }
-      .stamp { opacity: 1; transform: rotate(-9deg); }
-      .pin i { background: var(--green); box-shadow: inset 0 0 0 2px var(--green); }
-      .sync .cloud .ok { opacity: 1; }
-      .beta-ripples, .drop { display: none; }
-    }
+    .final { background: linear-gradient(#040A20 0%, #0D1B45 60%, #27407A 92%); padding-bottom: 0; }
+    .final .road { position: relative; left: 50%; width: max(1180px, 98vw); margin: clamp(30px, 5vw, 70px) 0 0; transform: translateX(-47%); } .final .road .lit { opacity: 1; } .final .road .base { filter: brightness(.5) saturate(.9); }
+    .final .stars { opacity: .9; z-index: -1; } .final #shutter2 { display: none; }
+    @media (prefers-reduced-motion: reduce) { .js .row .w, .js .stamp, .js .tin i::after, .js .bars i { transition: none !important; clip-path: none; opacity: 1; } .js #shutter { transition: none; } }
   </style>
-  <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
-  <a class="skip" href="#beta">Skip to the beta</a>
-  <div class="pool" aria-hidden="true"><i></i><i></i><i></i></div>
-
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <defs>
-      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-      <symbol id="i-box" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7.5L12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5l9 4.5 9-4.5M12 12v9"/></g></symbol>
-      <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.3 4.6 4.6 0 0 0 7 18.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
-      <symbol id="i-store" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9.5V20h16V9.5"/><path d="M3 9.5L5 4h14l2 5.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M10 20v-5h4v5"/></g></symbol>
-      <symbol id="i-bag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></g></symbol>
-      <symbol id="i-scooter" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="17" r="2.5"/><path d="M8.5 17h7l2-7h-3M17.5 10L16 5h-3"/></g></symbol>
-      <symbol id="i-home" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-6.5 8 6.5V20H4z"/><path d="M10 20v-5h4v5"/></g></symbol>
-      <symbol id="i-signal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18"/><path d="M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 4-2.4M15 10.6A10 10 0 0 1 19 13M2 9.5a14.5 14.5 0 0 1 4-2.8M12 20h.01"/></g></symbol>
-      <symbol id="i-naira" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 20V4l10 16V4M4 10h16M4 14h16"/></g></symbol>
-      <symbol id="i-receipt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></g></symbol>
-      <symbol id="i-pen" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></g></symbol>
-      <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></g></symbol>
-      <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z" fill="currentColor"/></symbol>
-      <symbol id="i-person" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></g></symbol>
-      <symbol id="i-network" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v4M12 11.5L6.5 17M12 11.5l5.5 5.5"/></g></symbol>
-      <symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></g></symbol>
-      <symbol id="mark" viewBox="24 12 52 76"><g fill="none" stroke-width="11"><path d="M64 38V34Q64 22 52 22H48Q36 22 36 34V38Q36 50 48 50" stroke="currentColor"/><path d="M52 50Q64 50 64 62V66Q64 78 52 78H48Q36 78 36 66V62" stroke="var(--green)"/></g></symbol>
-      <!-- One wave, two periods wide, so sliding it by half its width loops without a seam. -->
-      <symbol id="wave" viewBox="0 0 2880 400" preserveAspectRatio="none"><path d="M0 60C240 10 480 10 720 60S1200 110 1440 60S1920 10 2160 60S2640 110 2880 60V400H0Z"/></symbol>
-    </defs>
-  </svg>
-
+  <a class="skip" href="#features">Skip to what it does</a>
   <header class="nav" id="nav">
-    <div class="bar glass">
-      <a class="logo" href="#top" aria-label="StockFlow home"><svg class="mark"><use href="#mark"/></svg><span>stock<span class="flow">flow</span></span></a>
-      <nav class="nav-links" aria-label="Sections">
-        <a href="#features">Features</a>
-        <a href="#flo">Flo</a>
-        <a href="#how">How it works</a>
-        <a href="#ecosystem">Shopflow &amp; Dropflow</a>
-        <a href="#faq">FAQ</a>
-      </nav>
+    <div class="nav-in">
+      <a class="logo" href="#top" aria-label="StockFlow, top of the page"><svg viewBox="28 14 44 72" aria-hidden="true"><g fill="none" stroke-width="11"><path d="M64 38V34Q64 22 52 22H48Q36 22 36 34V38Q36 50 48 50" stroke="currentColor"/><path d="M52 50Q64 50 64 62V66Q64 78 52 78H48Q36 78 36 66V62" stroke="var(--logo,var(--brand))"/></g></svg><svg class="word" viewBox="-10 -790 4620 1030" style="height:24px" aria-hidden="true"><path d="M269 12Q179 12 112.5 -30.5Q46 -73 22 -145L132 -197Q153 -153 189 -128Q225 -103 269 -103Q301 -103 318 -116Q335 -129 335 -152Q335 -164 329 -172.5Q323 -181 311 -188Q299 -195 281 -200L188 -226Q121 -245 85 -287.5Q49 -330 49 -388Q49 -439 75 -477Q101 -515 148 -536.5Q195 -558 256 -558Q336 -558 396.5 -520.5Q457 -483 482 -415L371 -363Q359 -397 327.5 -417.5Q296 -438 256 -438Q227 -438 210.5 -426Q194 -414 194 -393Q194 -382 200 -373Q206 -364 219.5 -357Q233 -350 253 -344L340 -318Q408 -298 444 -257.5Q480 -217 480 -158Q480 -107 453.5 -69Q427 -31 380 -9.5Q333 12 269 12ZM788 6Q689 6 634.5 -47.5Q580 -101 580 -197V-416H488V-546H493Q535 -546 557.5 -567Q580 -588 580 -630V-670H730V-546H858V-416H730V-207Q730 -179 740 -160.5Q750 -142 771 -133Q792 -124 823 -124Q830 -124 839 -125Q848 -126 858 -127V0Q843 2 824 4Q805 6 788 6ZM1172 12Q1091 12 1024.5 -25Q958 -62 918.5 -126.5Q879 -191 879 -273Q879 -356 918.5 -420Q958 -484 1024.5 -521Q1091 -558 1172 -558Q1253 -558 1319 -521Q1385 -484 1424.5 -420Q1464 -356 1464 -273Q1464 -191 1424.5 -126.5Q1385 -62 1319 -25Q1253 12 1172 12ZM1172 -123Q1213 -123 1243.5 -142Q1274 -161 1291.5 -195Q1309 -229 1309 -273Q1309 -317 1291.5 -350.5Q1274 -384 1243.5 -403.5Q1213 -423 1172 -423Q1131 -423 1100 -403.5Q1069 -384 1051.5 -350.5Q1034 -317 1034 -273Q1034 -229 1051.5 -195Q1069 -161 1100 -142Q1131 -123 1172 -123ZM1775 12Q1693 12 1627.5 -25.5Q1562 -63 1523.5 -128Q1485 -193 1485 -274Q1485 -355 1523 -419.5Q1561 -484 1627 -521Q1693 -558 1775 -558Q1836 -558 1888 -537Q1940 -516 1977 -478.5Q2014 -441 2030 -390L1900 -334Q1886 -375 1852.5 -399Q1819 -423 1775 -423Q1736 -423 1705.5 -404Q1675 -385 1657.5 -351Q1640 -317 1640 -273Q1640 -229 1657.5 -195Q1675 -161 1705.5 -142Q1736 -123 1775 -123Q1820 -123 1853 -147Q1886 -171 1900 -212L2030 -155Q2015 -107 1978 -69Q1941 -31 1889 -9.5Q1837 12 1775 12ZM2073 0V-757H2223V-272L2167 -290L2408 -546H2593L2395 -326L2592 0H2422L2257 -277L2344 -299L2177 -117L2223 -204V0Z" fill="currentColor"/><path d="M2680 0V-416H2588V-546H2680V-554Q2680 -619 2705.5 -664Q2731 -709 2779 -733Q2827 -757 2895 -757Q2908 -757 2923 -755.5Q2938 -754 2948 -752V-624Q2938 -626 2930.5 -626.5Q2923 -627 2915 -627Q2873 -627 2851.5 -608.5Q2830 -590 2830 -554V-546H2947V-416H2830V0ZM2979 0V-757H3129V0ZM3465 12Q3384 12 3317.5 -25Q3251 -62 3211.5 -126.5Q3172 -191 3172 -273Q3172 -356 3211.5 -420Q3251 -484 3317.5 -521Q3384 -558 3465 -558Q3546 -558 3612 -521Q3678 -484 3717.5 -420Q3757 -356 3757 -273Q3757 -191 3717.5 -126.5Q3678 -62 3612 -25Q3546 12 3465 12ZM3465 -123Q3506 -123 3536.5 -142Q3567 -161 3584.5 -195Q3602 -229 3602 -273Q3602 -317 3584.5 -350.5Q3567 -384 3536.5 -403.5Q3506 -423 3465 -423Q3424 -423 3393 -403.5Q3362 -384 3344.5 -350.5Q3327 -317 3327 -273Q3327 -229 3344.5 -195Q3362 -161 3393 -142Q3424 -123 3465 -123ZM3944 0 3756 -546H3911L4043 -152L3989 -153L4136 -546H4266L4412 -153L4358 -152L4490 -546H4646L4457 0H4327L4175 -422H4227L4074 0Z" fill="var(--logo,var(--brand))"/></svg></a>
+      <nav class="nav-links" aria-label="Sections"><a href="#features">Features</a><a href="#flo">Flo</a><a href="#how">How it works</a><a href="#ecosystem">Shopflow &amp; Dropflow</a><a href="#faq">FAQ</a></nav>
       <a class="btn btn-primary" href="#beta">Join the beta</a>
+      <div class="garland" aria-hidden="true"></div><div class="garland b" aria-hidden="true"></div>
     </div>
   </header>
 
   <main id="top">
-    <!-- Hero: one way to the beta (the green button). The second button explains the app. -->
-    <section class="hero">
-      <div class="wrap">
-        <div>
-          <span class="chip-beta glass"><b>Beta</b>Now testing on Android</span>
-          <h1>Your whole shop, <span class="tint">in your pocket.</span></h1>
-          <p class="lead">StockFlow keeps your stock, sales and books right, even with no data. Made for retail shops, wholesalers and distributors who are done with notebooks.</p>
-          <div class="cta-row">
-            <a class="btn btn-primary" href="#beta">Join the beta <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-            <a class="btn btn-ghost" href="#features">See what it does</a>
-          </div>
-          <div class="proof">
-            <span><svg aria-hidden="true"><use href="#i-signal"/></svg>Works offline</span>
-            <span><svg aria-hidden="true"><use href="#i-naira"/></svg>Naira-first</span>
-            <span><svg aria-hidden="true"><use href="#i-check"/></svg>No account needed to start</span>
-          </div>
-        </div>
-
-        <div class="stage" aria-hidden="true">
-          <div class="phone">
-            <div class="screen">
-              <div class="island"></div>
-              <div class="sbar"><span>9:41</span><span>●●●</span></div>
-              <div class="app">
-                <div class="app-top"><div><small>Good morning</small><strong>Mama Ada Stores</strong></div><div class="avatar">A</div></div>
-                <div class="search"><svg><use href="#i-search"/></svg>Search your shop</div>
-                <div class="sales-card">
-                  <div class="water">
-                    <svg class="wave"><use href="#wave" fill="rgba(255,255,255,.14)"/></svg>
-                    <svg class="wave w2"><use href="#wave" fill="rgba(255,255,255,.12)"/></svg>
-                  </div>
-                  <small>Today’s sales</small>
-                  <div class="big">₦<span data-count="184500">0</span></div>
-                  <span class="up">12 sales so far</span>
-                </div>
-                <div class="tiles">
-                  <div class="tile">Wallet<b>₦ ✱✱✱✱✱</b><span class="held">₦12,000 held for orders</span></div>
-                  <div class="tile">Low stock<b>3 items</b><span class="held">Time to restock</span></div>
-                </div>
-                <div class="feed-title">Recent sales</div>
-                <div class="feed">
-                  <div class="feed-inner">
-                    <div class="sale"><span class="ic"><svg><use href="#i-receipt"/></svg></span><div><b>Peak milk ×12</b><small>Cash · just now</small></div><em>₦9,600</em></div>
-                    <div class="sale"><span class="ic"><svg><use href="#i-receipt"/></svg></span><div><b>Rice 50kg ×1</b><small>Transfer · 2 min ago</small></div><em>₦68,000</em></div>
-                    <div class="sale"><span class="ic"><svg><use href="#i-receipt"/></svg></span><div><b>Noodles ctn ×2</b><small>POS · 6 min ago</small></div><em>₦17,400</em></div>
-                    <div class="sale"><span class="ic"><svg><use href="#i-receipt"/></svg></span><div><b>Soft drinks ×24</b><small>Cash · 11 min ago</small></div><em>₦7,200</em></div>
-                    <div class="sale"><span class="ic"><svg><use href="#i-receipt"/></svg></span><div><b>Sugar 1kg ×5</b><small>Credit · 15 min ago</small></div><em>₦6,500</em></div>
-                  </div>
-                </div>
-              </div>
-              <div class="tabbar"><span class="on"></span><span></span><span></span><span></span><span></span></div>
-            </div>
-          </div>
-          <div class="float glass f1"><span class="dot"><svg><use href="#i-check"/></svg></span><div>Sale recorded<small>₦9,600, receipt sent</small></div></div>
-          <div class="float glass f2"><span class="dot"><svg><use href="#i-box"/></svg></span><div>Peak milk is low<small>6 tins left, time to reorder</small></div></div>
-          <div class="float glass f3"><span class="dot"><svg><use href="#i-cloud"/></svg></span><div>All backed up<small>Synced 2 seconds ago</small></div></div>
-        </div>
+    <!-- One day at the shop. Scrolling moves the clock: the sky, the street and the app's real screens follow. -->
+    <section class="stage day" id="day" aria-label="A day with StockFlow">
+      <div class="pin">
+        <div class="sky k0"></div><div class="sky k1"></div><div class="sky k2"></div><div class="sky k3"></div><div class="sky k4"></div><div class="sky k5"></div>
+        <div class="stars"></div><div class="sun"></div><div class="moon"></div>
+        <svg class="sleigh season" viewBox="0 0 220 60" fill="#FFF3D0" aria-hidden="true"><path d="M8 40q2 12 16 12h40q10 0 12-10l2-8H66l-4-12q-8-4-12 4l-2 8H24l-6-14q-8-4-12 2z"/><circle cx="46" cy="18" r="6"/><path d="M78 36q26-16 46-4M124 32q26-16 46-4" stroke="#FFF3D0" stroke-width="1.6" fill="none"/><g id="deer"><path d="M122 34l8-10 4-10 2 8 5 2-4 5-2 9 10 4 8 10-11-6-12-1-9 9 3-11-8 5z"/></g><use href="#deer" x="46" y="-4"/></svg>
+        <div class="road" id="road"><svg viewBox="0 0 1600 470" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g id="st-far" opacity=".5"><rect x="-620" y="236" width="84" height="170" rx="10" fill="#8FB5B0"/><rect x="-518" y="196" width="130" height="210" rx="10" fill="#8FB5B0"/><rect x="-384" y="306" width="60" height="100" rx="10" fill="#A3C2B6"/><rect x="-306" y="306" width="110" height="100" rx="10" fill="#8FB5B0"/><rect x="-178" y="236" width="110" height="170" rx="10" fill="#8FB5B0"/><rect x="-64" y="266" width="110" height="140" rx="10" fill="#8FB5B0"/><rect x="64" y="236" width="110" height="170" rx="10" fill="#8FB5B0"/><rect x="178" y="236" width="110" height="170" rx="10" fill="#9DB9C4"/><rect x="306" y="306" width="110" height="100" rx="10" fill="#9DB9C4"/><rect x="426" y="278" width="130" height="128" rx="10" fill="#8FB5B0"/><rect x="560" y="196" width="84" height="210" rx="10" fill="#A3C2B6"/><rect x="648" y="306" width="110" height="100" rx="10" fill="#A3C2B6"/><rect x="776" y="278" width="110" height="128" rx="10" fill="#8FB5B0"/><rect x="896" y="278" width="130" height="128" rx="10" fill="#A3C2B6"/><rect x="1036" y="266" width="130" height="140" rx="10" fill="#8FB5B0"/><rect x="1176" y="306" width="110" height="100" rx="10" fill="#8FB5B0"/><rect x="1290" y="236" width="130" height="170" rx="10" fill="#9DB9C4"/><rect x="1438" y="236" width="130" height="170" rx="10" fill="#8FB5B0"/><rect x="1586" y="306" width="84" height="100" rx="10" fill="#A3C2B6"/><rect x="1674" y="236" width="130" height="170" rx="10" fill="#8FB5B0"/><rect x="1814" y="278" width="130" height="128" rx="10" fill="#A3C2B6"/><rect x="1962" y="236" width="84" height="170" rx="10" fill="#8FB5B0"/><rect x="2050" y="236" width="84" height="170" rx="10" fill="#9DB9C4"/><rect x="2152" y="306" width="84" height="100" rx="10" fill="#A3C2B6"/><rect x="2240" y="196" width="110" height="210" rx="10" fill="#8FB5B0"/><rect x="2354" y="306" width="110" height="100" rx="10" fill="#A3C2B6"/><rect x="2482" y="306" width="110" height="100" rx="10" fill="#A3C2B6"/></g><rect x="60" y="150" width="330" height="250" rx="16" fill="#E7B79A"/><rect x="60" y="150" width="330" height="18" rx="9" fill="#D59E7E"/><rect x="93" y="187" width="60" height="54" rx="7" fill="#fff" opacity=".7"/><rect x="96" y="190" width="54" height="48" rx="5" fill="#5B7F8C"/><path d="M123.0 190v48" stroke="#fff" stroke-width="3" opacity=".7"/><rect x="193" y="187" width="60" height="54" rx="7" fill="#fff" opacity=".7"/><rect x="196" y="190" width="54" height="48" rx="5" fill="#5B7F8C"/><path d="M223.0 190v48" stroke="#fff" stroke-width="3" opacity=".7"/><rect x="293" y="187" width="60" height="54" rx="7" fill="#fff" opacity=".7"/><rect x="296" y="190" width="54" height="48" rx="5" fill="#5B7F8C"/><path d="M323.0 190v48" stroke="#fff" stroke-width="3" opacity=".7"/><rect x="84" y="252" width="282" height="9" rx="4.5" fill="#C58F70"/><rect x="92" y="290" width="120" height="110" rx="8" fill="#6B4B5E"/><rect x="236" y="290" width="128" height="70" rx="10" fill="#4F6D7A"/><rect x="84" y="266" width="290" height="26" rx="10" fill="#7A3E65"/><text x="229" y="285" text-anchor="middle" class="sg" font-size="17" fill="#fff">Kemi’s Hair &amp; Beauty</text><circle cx="110" cy="312" r="6" fill="#F2B134"/><circle cx="136" cy="312" r="6" fill="#E4572E"/><circle cx="162" cy="312" r="6" fill="#7BB6D9"/><circle cx="188" cy="312" r="6" fill="#F6F0E2"/><rect x="500" y="112" width="504" height="290" rx="20" fill="#F7E9CC"/><rect x="500" y="112" width="504" height="22" rx="11" fill="#E9D3A6"/><rect x="544" y="196" width="416" height="206" rx="12" fill="#4A3325"/><rect x="548" y="200" width="408" height="198" rx="10" fill="#6B4A33"/><rect x="556" y="240" width="392" height="5" rx="2.5" fill="#9A6B43"/><path d="M565 216h4v5q4 2 4 6v13h-12v-13q0-4 4-6z" fill="#2E86AB"/><path d="M579 216h4v5q4 2 4 6v13h-12v-13q0-4 4-6z" fill="#2E86AB"/><path d="M593 216h4v5q4 2 4 6v13h-12v-13q0-4 4-6z" fill="#2E86AB"/><path d="M607 216h4v5q4 2 4 6v13h-12v-13q0-4 4-6z" fill="#2E86AB"/><path d="M623 222q8-5 16 0v18h-16z" fill="#F2B134"/><path d="M641 222q8-5 16 0v18h-16z" fill="#F2B134"/><path d="M659 222q8-5 16 0v18h-16z" fill="#F2B134"/><rect x="682" y="218" width="13" height="22" rx="2" fill="#E8D9B5"/><rect x="685" y="223" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="697" y="218" width="13" height="22" rx="2" fill="#E8D9B5"/><rect x="700" y="223" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="712" y="218" width="13" height="22" rx="2" fill="#E8D9B5"/><rect x="715" y="223" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="732" y="218" width="13" height="22" rx="2" fill="#F6F0E2"/><rect x="735" y="223" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="747" y="218" width="13" height="22" rx="2" fill="#F6F0E2"/><rect x="750" y="223" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="762" y="218" width="13" height="22" rx="2" fill="#F6F0E2"/><rect x="765" y="223" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="782" y="218" width="13" height="22" rx="2" fill="#C8553D"/><rect x="785" y="223" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="797" y="218" width="13" height="22" rx="2" fill="#C8553D"/><rect x="800" y="223" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="812" y="218" width="13" height="22" rx="2" fill="#C8553D"/><rect x="815" y="223" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="827" y="218" width="13" height="22" rx="2" fill="#C8553D"/><rect x="830" y="223" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="847" y="224" width="11" height="16" rx="2.5" fill="#C8553D"/><rect x="847" y="229" width="11" height="5" rx="0" fill="#fff" opacity=".55"/><rect x="860" y="224" width="11" height="16" rx="2.5" fill="#C8553D"/><rect x="860" y="229" width="11" height="5" rx="0" fill="#fff" opacity=".55"/><path d="M878 222q8-5 16 0v18h-16z" fill="#2E86AB"/><path d="M896 222q8-5 16 0v18h-16z" fill="#2E86AB"/><path d="M914 222q8-5 16 0v18h-16z" fill="#2E86AB"/><rect x="556" y="278" width="392" height="5" rx="2.5" fill="#9A6B43"/><path d="M565 254h4v5q4 2 4 6v13h-12v-13q0-4 4-6z" fill="#F6F0E2"/><path d="M579 254h4v5q4 2 4 6v13h-12v-13q0-4 4-6z" fill="#F6F0E2"/><path d="M593 254h4v5q4 2 4 6v13h-12v-13q0-4 4-6z" fill="#F6F0E2"/><path d="M607 254h4v5q4 2 4 6v13h-12v-13q0-4 4-6z" fill="#F6F0E2"/><rect x="623" y="262" width="11" height="16" rx="2.5" fill="#E8D9B5"/><rect x="623" y="267" width="11" height="5" rx="0" fill="#fff" opacity=".55"/><rect x="636" y="262" width="11" height="16" rx="2.5" fill="#E8D9B5"/><rect x="636" y="267" width="11" height="5" rx="0" fill="#fff" opacity=".55"/><path d="M654 260q8-5 16 0v18h-16z" fill="#0B9D4F"/><path d="M672 260q8-5 16 0v18h-16z" fill="#0B9D4F"/><rect x="695" y="262" width="11" height="16" rx="2.5" fill="#E4572E"/><rect x="695" y="267" width="11" height="5" rx="0" fill="#fff" opacity=".55"/><rect x="708" y="262" width="11" height="16" rx="2.5" fill="#E4572E"/><rect x="708" y="267" width="11" height="5" rx="0" fill="#fff" opacity=".55"/><rect x="726" y="256" width="13" height="22" rx="2" fill="#2E86AB"/><rect x="729" y="261" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="741" y="256" width="13" height="22" rx="2" fill="#2E86AB"/><rect x="744" y="261" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="756" y="256" width="13" height="22" rx="2" fill="#2E86AB"/><rect x="759" y="261" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="771" y="256" width="13" height="22" rx="2" fill="#2E86AB"/><rect x="774" y="261" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="791" y="262" width="11" height="16" rx="2.5" fill="#E8D9B5"/><rect x="791" y="267" width="11" height="5" rx="0" fill="#fff" opacity=".55"/><rect x="804" y="262" width="11" height="16" rx="2.5" fill="#E8D9B5"/><rect x="804" y="267" width="11" height="5" rx="0" fill="#fff" opacity=".55"/><rect x="817" y="262" width="11" height="16" rx="2.5" fill="#E8D9B5"/><rect x="817" y="267" width="11" height="5" rx="0" fill="#fff" opacity=".55"/><rect x="830" y="262" width="11" height="16" rx="2.5" fill="#E8D9B5"/><rect x="830" y="267" width="11" height="5" rx="0" fill="#fff" opacity=".55"/><rect x="848" y="256" width="13" height="22" rx="2" fill="#C8553D"/><rect x="851" y="261" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="863" y="256" width="13" height="22" rx="2" fill="#C8553D"/><rect x="866" y="261" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="883" y="262" width="11" height="16" rx="2.5" fill="#F6F0E2"/><rect x="883" y="267" width="11" height="5" rx="0" fill="#fff" opacity=".55"/><rect x="896" y="262" width="11" height="16" rx="2.5" fill="#F6F0E2"/><rect x="896" y="267" width="11" height="5" rx="0" fill="#fff" opacity=".55"/><rect x="909" y="262" width="11" height="16" rx="2.5" fill="#F6F0E2"/><rect x="909" y="267" width="11" height="5" rx="0" fill="#fff" opacity=".55"/><rect x="927" y="256" width="13" height="22" rx="2" fill="#E8D9B5"/><rect x="930" y="261" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="556" y="316" width="392" height="5" rx="2.5" fill="#9A6B43"/><rect x="562" y="294" width="13" height="22" rx="2" fill="#E8D9B5"/><rect x="565" y="299" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="577" y="294" width="13" height="22" rx="2" fill="#E8D9B5"/><rect x="580" y="299" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="592" y="294" width="13" height="22" rx="2" fill="#E8D9B5"/><rect x="595" y="299" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><path d="M612 298q8-5 16 0v18h-16z" fill="#E4572E"/><path d="M630 298q8-5 16 0v18h-16z" fill="#E4572E"/><path d="M653 298q8-5 16 0v18h-16z" fill="#E8D9B5"/><path d="M671 298q8-5 16 0v18h-16z" fill="#E8D9B5"/><path d="M694 298q8-5 16 0v18h-16z" fill="#0B9D4F"/><path d="M712 298q8-5 16 0v18h-16z" fill="#0B9D4F"/><path d="M730 298q8-5 16 0v18h-16z" fill="#0B9D4F"/><rect x="753" y="294" width="13" height="22" rx="2" fill="#E4572E"/><rect x="756" y="299" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="768" y="294" width="13" height="22" rx="2" fill="#E4572E"/><rect x="771" y="299" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><path d="M791 292h4v5q4 2 4 6v13h-12v-13q0-4 4-6z" fill="#F6F0E2"/><path d="M805 292h4v5q4 2 4 6v13h-12v-13q0-4 4-6z" fill="#F6F0E2"/><rect x="821" y="294" width="13" height="22" rx="2" fill="#0B9D4F"/><rect x="824" y="299" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="836" y="294" width="13" height="22" rx="2" fill="#0B9D4F"/><rect x="839" y="299" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><rect x="851" y="294" width="13" height="22" rx="2" fill="#0B9D4F"/><rect x="854" y="299" width="7" height="6" rx="1.5" fill="#fff" opacity=".5"/><path d="M874 292h4v5q4 2 4 6v13h-12v-13q0-4 4-6z" fill="#2E86AB"/><path d="M888 292h4v5q4 2 4 6v13h-12v-13q0-4 4-6z" fill="#2E86AB"/><path d="M902 292h4v5q4 2 4 6v13h-12v-13q0-4 4-6z" fill="#2E86AB"/><rect x="918" y="300" width="11" height="16" rx="2.5" fill="#C8553D"/><rect x="918" y="305" width="11" height="5" rx="0" fill="#fff" opacity=".55"/><g id="shutter"><rect x="544" y="196" width="416" height="206" rx="12" fill="#AEB9B4"/><path d="M544 208h416" stroke="#8E9A95" stroke-width="3"/><path d="M544 221h416" stroke="#8E9A95" stroke-width="3"/><path d="M544 234h416" stroke="#8E9A95" stroke-width="3"/><path d="M544 247h416" stroke="#8E9A95" stroke-width="3"/><path d="M544 260h416" stroke="#8E9A95" stroke-width="3"/><path d="M544 273h416" stroke="#8E9A95" stroke-width="3"/><path d="M544 286h416" stroke="#8E9A95" stroke-width="3"/><path d="M544 299h416" stroke="#8E9A95" stroke-width="3"/><path d="M544 312h416" stroke="#8E9A95" stroke-width="3"/><path d="M544 325h416" stroke="#8E9A95" stroke-width="3"/><path d="M544 338h416" stroke="#8E9A95" stroke-width="3"/><path d="M544 351h416" stroke="#8E9A95" stroke-width="3"/><path d="M544 364h416" stroke="#8E9A95" stroke-width="3"/><path d="M544 377h416" stroke="#8E9A95" stroke-width="3"/><path d="M544 390h416" stroke="#8E9A95" stroke-width="3"/></g><path d="M524.0 168h38.0l0 30a19.0 15.8 0 0 1 -38.0 0z" fill="#0B9D4F"/><path d="M562.0 168h38.0l0 30a19.0 15.8 0 0 1 -38.0 0z" fill="#FDFBF5"/><path d="M600.0 168h38.0l0 30a19.0 15.8 0 0 1 -38.0 0z" fill="#0B9D4F"/><path d="M638.0 168h38.0l0 30a19.0 15.8 0 0 1 -38.0 0z" fill="#FDFBF5"/><path d="M676.0 168h38.0l0 30a19.0 15.8 0 0 1 -38.0 0z" fill="#0B9D4F"/><path d="M714.0 168h38.0l0 30a19.0 15.8 0 0 1 -38.0 0z" fill="#FDFBF5"/><path d="M752.0 168h38.0l0 30a19.0 15.8 0 0 1 -38.0 0z" fill="#0B9D4F"/><path d="M790.0 168h38.0l0 30a19.0 15.8 0 0 1 -38.0 0z" fill="#FDFBF5"/><path d="M828.0 168h38.0l0 30a19.0 15.8 0 0 1 -38.0 0z" fill="#0B9D4F"/><path d="M866.0 168h38.0l0 30a19.0 15.8 0 0 1 -38.0 0z" fill="#FDFBF5"/><path d="M904.0 168h38.0l0 30a19.0 15.8 0 0 1 -38.0 0z" fill="#0B9D4F"/><path d="M942.0 168h38.0l0 30a19.0 15.8 0 0 1 -38.0 0z" fill="#FDFBF5"/><rect x="520" y="160" width="464" height="14" rx="7" fill="#087A3D"/><rect x="560" y="106" width="384" height="46" rx="16" fill="#0B9D4F"/><text x="752" y="137" text-anchor="middle" class="sg" font-size="29" fill="#fff">Mama Ada Stores</text><rect x="600" y="346" width="304" height="56" rx="10" fill="#C98F55"/><rect x="592" y="338" width="320" height="14" rx="7" fill="#E0AC74"/><rect x="700" y="312" width="46" height="28" rx="6" fill="#2B3A36"/><rect x="704" y="316" width="38" height="18" rx="3" fill="#8FE3B6"/><path d="M508 400q-4-20 2-30q16-8 34 0q6 10 2 30z" fill="#F4EFE2"/><path d="M517 380h20" stroke="#0B9D4F" stroke-width="6" stroke-linecap="round"/><path d="M548 400q-4-20 2-30q16-8 34 0q6 10 2 30z" fill="#EFE7D3"/><path d="M557 380h20" stroke="#0B9D4F" stroke-width="6" stroke-linecap="round"/><path d="M528 370q-4-20 2-30q16-8 34 0q6 10 2 30z" fill="#FBF7EC"/><path d="M537 350h20" stroke="#0B9D4F" stroke-width="6" stroke-linecap="round"/><rect x="930" y="374" width="76" height="24" rx="5" fill="#D43D33"/><circle cx="941" cy="374" r="5.5" fill="#5A2E22"/><circle cx="959" cy="374" r="5.5" fill="#5A2E22"/><circle cx="977" cy="374" r="5.5" fill="#5A2E22"/><circle cx="995" cy="374" r="5.5" fill="#5A2E22"/><rect x="930" y="348" width="76" height="24" rx="5" fill="#F2B134"/><circle cx="941" cy="348" r="5.5" fill="#5A2E22"/><circle cx="959" cy="348" r="5.5" fill="#5A2E22"/><circle cx="977" cy="348" r="5.5" fill="#5A2E22"/><circle cx="995" cy="348" r="5.5" fill="#5A2E22"/><rect x="930" y="322" width="76" height="24" rx="5" fill="#D43D33"/><circle cx="941" cy="322" r="5.5" fill="#5A2E22"/><circle cx="959" cy="322" r="5.5" fill="#5A2E22"/><circle cx="977" cy="322" r="5.5" fill="#5A2E22"/><circle cx="995" cy="322" r="5.5" fill="#5A2E22"/><rect x="1120" y="206" width="236" height="196" rx="14" fill="#5FA7A0"/><rect x="1120" y="206" width="236" height="16" rx="8" fill="#4B8E88"/><rect x="1146" y="262" width="184" height="90" rx="10" fill="#2F4A52"/><rect x="1138" y="348" width="200" height="12" rx="6" fill="#3D7670"/><rect x="1150" y="226" width="176" height="28" rx="10" fill="#F2B134"/><text x="1238" y="246" text-anchor="middle" class="sg" font-size="17" fill="#3A2A05">Phones &amp; Repairs</text><rect x="1158" y="284" width="18" height="34" rx="5" fill="#1A1A1F"/><rect x="1186" y="284" width="18" height="34" rx="5" fill="#EEF2F4"/><rect x="1214" y="284" width="18" height="34" rx="5" fill="#1A1A1F"/><rect x="1242" y="284" width="18" height="34" rx="5" fill="#C9D6DC"/><rect x="1270" y="284" width="18" height="34" rx="5" fill="#1A1A1F"/><rect x="1298" y="284" width="18" height="34" rx="5" fill="#EEF2F4"/><rect x="1398" y="128" width="240" height="274" rx="16" fill="#D9C8E0"/><rect x="1398" y="128" width="240" height="16" rx="8" fill="#C2ADCB"/><rect x="1423" y="165" width="62" height="52" rx="7" fill="#fff" opacity=".7"/><rect x="1426" y="168" width="56" height="46" rx="5" fill="#5B7F8C"/><path d="M1454.0 168v46" stroke="#fff" stroke-width="3" opacity=".7"/><rect x="1515" y="165" width="62" height="52" rx="7" fill="#fff" opacity=".7"/><rect x="1518" y="168" width="56" height="46" rx="5" fill="#5B7F8C"/><path d="M1546.0 168v46" stroke="#fff" stroke-width="3" opacity=".7"/><rect x="1423" y="241" width="62" height="52" rx="7" fill="#fff" opacity=".7"/><rect x="1426" y="244" width="56" height="46" rx="5" fill="#5B7F8C"/><path d="M1454.0 244v46" stroke="#fff" stroke-width="3" opacity=".7"/><rect x="1515" y="241" width="62" height="52" rx="7" fill="#fff" opacity=".7"/><rect x="1518" y="244" width="56" height="46" rx="5" fill="#5B7F8C"/><path d="M1546.0 244v46" stroke="#fff" stroke-width="3" opacity=".7"/><rect x="1450" y="330" width="64" height="72" rx="8" fill="#7B6488"/><rect x="1690" y="170" width="260" height="232" rx="16" fill="#EBC9A0"/><rect x="1690" y="170" width="260" height="16" rx="8" fill="#D8B184"/><rect x="1713" y="203" width="60" height="54" rx="7" fill="#fff" opacity=".7"/><rect x="1716" y="206" width="54" height="48" rx="5" fill="#5B7F8C"/><path d="M1743.0 206v48" stroke="#fff" stroke-width="3" opacity=".7"/><rect x="1797" y="203" width="60" height="54" rx="7" fill="#fff" opacity=".7"/><rect x="1800" y="206" width="54" height="48" rx="5" fill="#5B7F8C"/><path d="M1827.0 206v48" stroke="#fff" stroke-width="3" opacity=".7"/><rect x="1877" y="203" width="54" height="54" rx="7" fill="#fff" opacity=".7"/><rect x="1880" y="206" width="48" height="48" rx="5" fill="#5B7F8C"/><path d="M1904.0 206v48" stroke="#fff" stroke-width="3" opacity=".7"/><rect x="1712" y="296" width="216" height="106" rx="10" fill="#7C5A43"/><path d="M1702.0 284h29.5l0 24a14.8 12.3 0 0 1 -29.5 0z" fill="#D4573C"/><path d="M1731.5 284h29.5l0 24a14.8 12.3 0 0 1 -29.5 0z" fill="#FDFBF5"/><path d="M1761.0 284h29.5l0 24a14.8 12.3 0 0 1 -29.5 0z" fill="#D4573C"/><path d="M1790.5 284h29.5l0 24a14.8 12.3 0 0 1 -29.5 0z" fill="#FDFBF5"/><path d="M1820.0 284h29.5l0 24a14.8 12.3 0 0 1 -29.5 0z" fill="#D4573C"/><path d="M1849.5 284h29.5l0 24a14.8 12.3 0 0 1 -29.5 0z" fill="#FDFBF5"/><path d="M1879.0 284h29.5l0 24a14.8 12.3 0 0 1 -29.5 0z" fill="#D4573C"/><path d="M1908.5 284h29.5l0 24a14.8 12.3 0 0 1 -29.5 0z" fill="#FDFBF5"/><rect x="2000" y="220" width="300" height="182" rx="16" fill="#A9C7B4"/><rect x="2027" y="253" width="62" height="52" rx="7" fill="#fff" opacity=".7"/><rect x="2030" y="256" width="56" height="46" rx="5" fill="#5B7F8C"/><path d="M2058.0 256v46" stroke="#fff" stroke-width="3" opacity=".7"/><rect x="2117" y="253" width="62" height="52" rx="7" fill="#fff" opacity=".7"/><rect x="2120" y="256" width="56" height="46" rx="5" fill="#5B7F8C"/><path d="M2148.0 256v46" stroke="#fff" stroke-width="3" opacity=".7"/><rect x="2207" y="253" width="62" height="52" rx="7" fill="#fff" opacity=".7"/><rect x="2210" y="256" width="56" height="46" rx="5" fill="#5B7F8C"/><path d="M2238.0 256v46" stroke="#fff" stroke-width="3" opacity=".7"/><rect x="-290" y="196" width="300" height="206" rx="16" fill="#BFD0DA"/><rect x="-290" y="196" width="300" height="16" rx="8" fill="#A6BAC6"/><rect x="-263" y="229" width="62" height="52" rx="7" fill="#fff" opacity=".7"/><rect x="-260" y="232" width="56" height="46" rx="5" fill="#5B7F8C"/><path d="M-232.0 232v46" stroke="#fff" stroke-width="3" opacity=".7"/><rect x="-173" y="229" width="62" height="52" rx="7" fill="#fff" opacity=".7"/><rect x="-170" y="232" width="56" height="46" rx="5" fill="#5B7F8C"/><path d="M-142.0 232v46" stroke="#fff" stroke-width="3" opacity=".7"/><rect x="-83" y="229" width="62" height="52" rx="7" fill="#fff" opacity=".7"/><rect x="-80" y="232" width="56" height="46" rx="5" fill="#5B7F8C"/><path d="M-52.0 232v46" stroke="#fff" stroke-width="3" opacity=".7"/><rect x="-180" y="320" width="70" height="82" rx="8" fill="#5C7280"/><path d="M1659 400q10-100 2-200l9 2q8 100-1 198z" fill="#8A6A4A"/><path d="M1668 200Q1631 165 1594 203Q1631 185 1668 206z" fill="#2F7D55"/><path d="M1668 200Q1635 203 1602 233Q1635 223 1668 206z" fill="#2F7D55"/><path d="M1668 200Q1649 141 1630 184Q1649 161 1668 206z" fill="#2F7D55"/><path d="M1668 200Q1705 165 1742 203Q1705 185 1668 206z" fill="#2F7D55"/><path d="M1668 200Q1701 203 1734 233Q1701 223 1668 206z" fill="#2F7D55"/><path d="M1668 200Q1687 141 1706 184Q1687 161 1668 206z" fill="#2F7D55"/><path d="M1668 200Q1668 142 1668 186Q1668 162 1668 206z" fill="#2F7D55"/><path d="M443 400q10-105 2-210l9 2q8 105-1 208z" fill="#8A6A4A"/><path d="M452 190Q415 155 378 193Q415 175 452 196z" fill="#2F7D55"/><path d="M452 190Q419 193 386 223Q419 213 452 196z" fill="#2F7D55"/><path d="M452 190Q433 131 414 174Q433 151 452 196z" fill="#2F7D55"/><path d="M452 190Q489 155 526 193Q489 175 452 196z" fill="#2F7D55"/><path d="M452 190Q485 193 518 223Q485 213 452 196z" fill="#2F7D55"/><path d="M452 190Q471 131 490 174Q471 151 452 196z" fill="#2F7D55"/><path d="M452 190Q452 132 452 176Q452 152 452 196z" fill="#2F7D55"/><path d="M1067 400q10-88 2-176l9 2q8 88-1 174z" fill="#8A6A4A"/><path d="M1076 224Q1039 189 1002 227Q1039 209 1076 230z" fill="#2F7D55"/><path d="M1076 224Q1043 227 1010 257Q1043 247 1076 230z" fill="#2F7D55"/><path d="M1076 224Q1057 165 1038 208Q1057 185 1076 230z" fill="#2F7D55"/><path d="M1076 224Q1113 189 1150 227Q1113 209 1076 230z" fill="#2F7D55"/><path d="M1076 224Q1109 227 1142 257Q1109 247 1076 230z" fill="#2F7D55"/><path d="M1076 224Q1095 165 1114 208Q1095 185 1076 230z" fill="#2F7D55"/><path d="M1076 224Q1076 166 1076 210Q1076 186 1076 230z" fill="#2F7D55"/><path d="M1379 400q10-115 2-230l9 2q8 115-1 228z" fill="#8A6A4A"/><path d="M1388 170Q1351 135 1314 173Q1351 155 1388 176z" fill="#2F7D55"/><path d="M1388 170Q1355 173 1322 203Q1355 193 1388 176z" fill="#2F7D55"/><path d="M1388 170Q1369 111 1350 154Q1369 131 1388 176z" fill="#2F7D55"/><path d="M1388 170Q1425 135 1462 173Q1425 155 1388 176z" fill="#2F7D55"/><path d="M1388 170Q1421 173 1454 203Q1421 193 1388 176z" fill="#2F7D55"/><path d="M1388 170Q1407 111 1426 154Q1407 131 1388 176z" fill="#2F7D55"/><path d="M1388 170Q1388 112 1388 156Q1388 132 1388 176z" fill="#2F7D55"/><path d="M1040 400V190q0-26 26-26h14" fill="none" stroke="#3B4A45" stroke-width="7" stroke-linecap="round"/><rect x="1070" y="158" width="34" height="13" rx="6.5" fill="#3B4A45"/><rect x="-640" y="398" width="3200" height="20" rx="0" fill="#DCD3C2"/><rect x="-640" y="414" width="3200" height="60" rx="0" fill="#6E7674"/><rect x="-630" y="440" width="58" height="6" rx="3" fill="#EFE9DA"/><rect x="-520" y="440" width="58" height="6" rx="3" fill="#EFE9DA"/><rect x="-410" y="440" width="58" height="6" rx="3" fill="#EFE9DA"/><rect x="-300" y="440" width="58" height="6" rx="3" fill="#EFE9DA"/><rect x="-190" y="440" width="58" height="6" rx="3" fill="#EFE9DA"/><rect x="-80" y="440" width="58" height="6" rx="3" fill="#EFE9DA"/><rect x="30" y="440" width="58" height="6" rx="3" fill="#EFE9DA"/><rect x="140" y="440" width="58" height="6" rx="3" fill="#EFE9DA"/><rect x="250" y="440" width="58" height="6" rx="3" fill="#EFE9DA"/><rect x="360" y="440" width="58" height="6" rx="3" fill="#EFE9DA"/><rect x="470" y="440" width="58" height="6" rx="3" fill="#EFE9DA"/><rect x="580" y="440" width="58" height="6" rx="3" fill="#EFE9DA"/><rect x="690" y="440" width="58" height="6" rx="3" fill="#EFE9DA"/><rect x="800" y="440" width="58" height="6" rx="3" fill="#EFE9DA"/><rect x="910" y="440" width="58" height="6" rx="3" fill="#EFE9DA"/><rect x="1020" y="440" width="58" height="6" rx="3" fill="#EFE9DA"/><rect x="1130" y="440" width="58" height="6" rx="3" fill="#EFE9DA"/><rect x="1240" y="440" width="58" height="6" rx="3" fill="#EFE9DA"/><rect x="1350" y="440" width="58" height="6" rx="3" fill="#EFE9DA"/><rect x="1460" y="440" width="58" height="6" rx="3" fill="#EFE9DA"/><rect x="1570" y="440" width="58" height="6" rx="3" fill="#EFE9DA"/><rect x="1680" y="440" width="58" height="6" rx="3" fill="#EFE9DA"/><rect x="1790" y="440" width="58" height="6" rx="3" fill="#EFE9DA"/><rect x="1900" y="440" width="58" height="6" rx="3" fill="#EFE9DA"/><rect x="2010" y="440" width="58" height="6" rx="3" fill="#EFE9DA"/><rect x="2120" y="440" width="58" height="6" rx="3" fill="#EFE9DA"/><rect x="2230" y="440" width="58" height="6" rx="3" fill="#EFE9DA"/><rect x="2340" y="440" width="58" height="6" rx="3" fill="#EFE9DA"/><rect x="2450" y="440" width="58" height="6" rx="3" fill="#EFE9DA"/><rect x="-640" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="-592" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="-544" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="-496" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="-448" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="-400" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="-352" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="-304" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="-256" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="-208" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="-160" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="-112" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="-64" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="-16" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="32" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="80" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="128" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="176" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="224" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="272" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="320" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="368" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="416" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="464" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="512" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="560" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="608" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="656" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="704" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="752" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="800" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="848" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="896" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="944" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="992" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="1040" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="1088" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="1136" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="1184" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="1232" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="1280" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="1328" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="1376" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="1424" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="1472" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="1520" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="1568" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="1616" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="1664" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="1712" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="1760" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="1808" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="1856" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="1904" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="1952" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="2000" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="2048" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="2096" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="2144" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="2192" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="2240" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="2288" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="2336" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="2384" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="2432" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="2480" y="412" width="24" height="6" rx="0" fill="#F2B134"/><rect x="2528" y="412" width="24" height="6" rx="0" fill="#F2B134"/></svg><svg aria-hidden="true" viewBox="0 0 230 112" class="danfo"><path d="M10 88V34q0-16 16-18l136-6q18 0 28 16l20 30q10 4 10 14v18z" fill="#F7BE1B"/><path d="M8 58h204l6 9H8z" fill="#1A1A1F"/><path d="M26 28q0-6 6-6h24v26H26zM64 21h34v27H64zM106 20h34v28h-34zM148 20h14q10 0 16 9l12 19h-42z" fill="#BFE3EE"/><circle cx="56" cy="92" r="17" fill="#23262B"/><circle cx="56" cy="92" r="7" fill="#AEB9B4"/><circle cx="176" cy="92" r="17" fill="#23262B"/><circle cx="176" cy="92" r="7" fill="#AEB9B4"/><circle cx="216" cy="74" r="5" fill="#FFF3C4"/></svg></div>
+        <div class="road" id="lights"><svg class="base" viewBox="0 0 1600 470" preserveAspectRatio="xMidYMax meet" aria-hidden="true" style="visibility:hidden"></svg><svg class="lit" viewBox="0 0 1600 470" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><radialGradient id="lg"><stop offset="0" stop-color="#FFD98A" stop-opacity=".95"/><stop offset="1" stop-color="#FFC25C" stop-opacity="0"/></radialGradient><linearGradient id="lc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE2A0" stop-opacity=".6"/><stop offset="1" stop-color="#FFE2A0" stop-opacity="0"/></linearGradient></defs><ellipse cx="752" cy="300" rx="360" ry="190" fill="url(#lg)" opacity=".5"/><rect x="548" y="200" width="408" height="138" rx="10" fill="#FFC860" opacity=".2"/><rect x="560" y="106" width="384" height="46" rx="16" fill="#0FB35C"/><text x="752" y="137" text-anchor="middle" class="sg" font-size="29" fill="#FFFBE8">Mama Ada Stores</text><rect x="96" y="190" width="54" height="48" rx="5" fill="#FFD27A"/><rect x="296" y="190" width="54" height="48" rx="5" fill="#FFD27A"/><rect x="236" y="290" width="128" height="70" rx="10" fill="#FFB8D9" opacity=".75"/><rect x="1146" y="262" width="184" height="90" rx="10" fill="#9BF0E4" opacity=".4"/><rect x="1426" y="168" width="56" height="46" rx="5" fill="#FFD27A"/><rect x="1518" y="244" width="56" height="46" rx="5" fill="#FFD27A"/><path d="M1072 170h30l70 230h-170z" fill="url(#lc)"/><circle cx="1087" cy="170" r="30" fill="url(#lg)"/><ellipse cx="752" cy="412" rx="300" ry="22" fill="url(#lg)" opacity=".8"/></svg><svg class="fairy season" viewBox="0 0 1600 470" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M222 150Q372.0 208 522 164" fill="none" stroke="#24453A" stroke-width="2" opacity=".7"/><circle cx="247" cy="166" r="11" fill="#FFC83D" opacity=".22"/><ellipse cx="247" cy="166" rx="4" ry="5.5" fill="#FFC83D" class="bulb" style="--b:1"/><circle cx="272" cy="174" r="11" fill="#39D98A" opacity=".22"/><ellipse cx="272" cy="174" rx="4" ry="5.5" fill="#39D98A" class="bulb" style="--b:2"/><circle cx="297" cy="180" r="11" fill="#5AB8FF" opacity=".22"/><ellipse cx="297" cy="180" rx="4" ry="5.5" fill="#5AB8FF" class="bulb" style="--b:3"/><circle cx="322" cy="184" r="11" fill="#FF5A4F" opacity=".22"/><ellipse cx="322" cy="184" rx="4" ry="5.5" fill="#FF5A4F" class="bulb" style="--b:0"/><circle cx="347" cy="188" r="11" fill="#FFC83D" opacity=".22"/><ellipse cx="347" cy="188" rx="4" ry="5.5" fill="#FFC83D" class="bulb" style="--b:1"/><circle cx="372" cy="190" r="11" fill="#39D98A" opacity=".22"/><ellipse cx="372" cy="190" rx="4" ry="5.5" fill="#39D98A" class="bulb" style="--b:2"/><circle cx="397" cy="190" r="11" fill="#5AB8FF" opacity=".22"/><ellipse cx="397" cy="190" rx="4" ry="5.5" fill="#5AB8FF" class="bulb" style="--b:3"/><circle cx="422" cy="189" r="11" fill="#FF5A4F" opacity=".22"/><ellipse cx="422" cy="189" rx="4" ry="5.5" fill="#FF5A4F" class="bulb" style="--b:0"/><circle cx="447" cy="187" r="11" fill="#FFC83D" opacity=".22"/><ellipse cx="447" cy="187" rx="4" ry="5.5" fill="#FFC83D" class="bulb" style="--b:1"/><circle cx="472" cy="183" r="11" fill="#39D98A" opacity=".22"/><ellipse cx="472" cy="183" rx="4" ry="5.5" fill="#39D98A" class="bulb" style="--b:2"/><circle cx="497" cy="178" r="11" fill="#5AB8FF" opacity=".22"/><ellipse cx="497" cy="178" rx="4" ry="5.5" fill="#5AB8FF" class="bulb" style="--b:3"/><path d="M522 166Q637.0 196 752 166" fill="none" stroke="#24453A" stroke-width="2" opacity=".7"/><circle cx="545" cy="178" r="11" fill="#39D98A" opacity=".22"/><ellipse cx="545" cy="178" rx="4" ry="5.5" fill="#39D98A" class="bulb" style="--b:2"/><circle cx="568" cy="183" r="11" fill="#5AB8FF" opacity=".22"/><ellipse cx="568" cy="183" rx="4" ry="5.5" fill="#5AB8FF" class="bulb" style="--b:3"/><circle cx="591" cy="186" r="11" fill="#FF5A4F" opacity=".22"/><ellipse cx="591" cy="186" rx="4" ry="5.5" fill="#FF5A4F" class="bulb" style="--b:0"/><circle cx="614" cy="187" r="11" fill="#FFC83D" opacity=".22"/><ellipse cx="614" cy="187" rx="4" ry="5.5" fill="#FFC83D" class="bulb" style="--b:1"/><circle cx="637" cy="188" r="11" fill="#39D98A" opacity=".22"/><ellipse cx="637" cy="188" rx="4" ry="5.5" fill="#39D98A" class="bulb" style="--b:2"/><circle cx="660" cy="187" r="11" fill="#5AB8FF" opacity=".22"/><ellipse cx="660" cy="187" rx="4" ry="5.5" fill="#5AB8FF" class="bulb" style="--b:3"/><circle cx="683" cy="186" r="11" fill="#FF5A4F" opacity=".22"/><ellipse cx="683" cy="186" rx="4" ry="5.5" fill="#FF5A4F" class="bulb" style="--b:0"/><circle cx="706" cy="183" r="11" fill="#FFC83D" opacity=".22"/><ellipse cx="706" cy="183" rx="4" ry="5.5" fill="#FFC83D" class="bulb" style="--b:1"/><circle cx="729" cy="178" r="11" fill="#39D98A" opacity=".22"/><ellipse cx="729" cy="178" rx="4" ry="5.5" fill="#39D98A" class="bulb" style="--b:2"/><path d="M752 166Q867.0 196 982 166" fill="none" stroke="#24453A" stroke-width="2" opacity=".7"/><circle cx="775" cy="178" r="11" fill="#5AB8FF" opacity=".22"/><ellipse cx="775" cy="178" rx="4" ry="5.5" fill="#5AB8FF" class="bulb" style="--b:3"/><circle cx="798" cy="183" r="11" fill="#FF5A4F" opacity=".22"/><ellipse cx="798" cy="183" rx="4" ry="5.5" fill="#FF5A4F" class="bulb" style="--b:0"/><circle cx="821" cy="186" r="11" fill="#FFC83D" opacity=".22"/><ellipse cx="821" cy="186" rx="4" ry="5.5" fill="#FFC83D" class="bulb" style="--b:1"/><circle cx="844" cy="187" r="11" fill="#39D98A" opacity=".22"/><ellipse cx="844" cy="187" rx="4" ry="5.5" fill="#39D98A" class="bulb" style="--b:2"/><circle cx="867" cy="188" r="11" fill="#5AB8FF" opacity=".22"/><ellipse cx="867" cy="188" rx="4" ry="5.5" fill="#5AB8FF" class="bulb" style="--b:3"/><circle cx="890" cy="187" r="11" fill="#FF5A4F" opacity=".22"/><ellipse cx="890" cy="187" rx="4" ry="5.5" fill="#FF5A4F" class="bulb" style="--b:0"/><circle cx="913" cy="186" r="11" fill="#FFC83D" opacity=".22"/><ellipse cx="913" cy="186" rx="4" ry="5.5" fill="#FFC83D" class="bulb" style="--b:1"/><circle cx="936" cy="183" r="11" fill="#39D98A" opacity=".22"/><ellipse cx="936" cy="183" rx="4" ry="5.5" fill="#39D98A" class="bulb" style="--b:2"/><circle cx="959" cy="178" r="11" fill="#5AB8FF" opacity=".22"/><ellipse cx="959" cy="178" rx="4" ry="5.5" fill="#5AB8FF" class="bulb" style="--b:3"/><path d="M982 164Q1110.0 246 1238 206" fill="none" stroke="#24453A" stroke-width="2" opacity=".7"/><circle cx="1005" cy="185" r="11" fill="#FF5A4F" opacity=".22"/><ellipse cx="1005" cy="185" rx="4" ry="5.5" fill="#FF5A4F" class="bulb" style="--b:0"/><circle cx="1029" cy="197" r="11" fill="#FFC83D" opacity=".22"/><ellipse cx="1029" cy="197" rx="4" ry="5.5" fill="#FFC83D" class="bulb" style="--b:1"/><circle cx="1052" cy="207" r="11" fill="#39D98A" opacity=".22"/><ellipse cx="1052" cy="207" rx="4" ry="5.5" fill="#39D98A" class="bulb" style="--b:2"/><circle cx="1075" cy="215" r="11" fill="#5AB8FF" opacity=".22"/><ellipse cx="1075" cy="215" rx="4" ry="5.5" fill="#5AB8FF" class="bulb" style="--b:3"/><circle cx="1098" cy="220" r="11" fill="#FF5A4F" opacity=".22"/><ellipse cx="1098" cy="220" rx="4" ry="5.5" fill="#FF5A4F" class="bulb" style="--b:0"/><circle cx="1122" cy="224" r="11" fill="#FFC83D" opacity=".22"/><ellipse cx="1122" cy="224" rx="4" ry="5.5" fill="#FFC83D" class="bulb" style="--b:1"/><circle cx="1145" cy="226" r="11" fill="#39D98A" opacity=".22"/><ellipse cx="1145" cy="226" rx="4" ry="5.5" fill="#39D98A" class="bulb" style="--b:2"/><circle cx="1168" cy="226" r="11" fill="#5AB8FF" opacity=".22"/><ellipse cx="1168" cy="226" rx="4" ry="5.5" fill="#5AB8FF" class="bulb" style="--b:3"/><circle cx="1191" cy="224" r="11" fill="#FF5A4F" opacity=".22"/><ellipse cx="1191" cy="224" rx="4" ry="5.5" fill="#FF5A4F" class="bulb" style="--b:0"/><circle cx="1215" cy="219" r="11" fill="#FFC83D" opacity=".22"/><ellipse cx="1215" cy="219" rx="4" ry="5.5" fill="#FFC83D" class="bulb" style="--b:1"/><path d="M1238 206Q1379.0 256 1520 130" fill="none" stroke="#24453A" stroke-width="2" opacity=".7"/><circle cx="1264" cy="221" r="11" fill="#39D98A" opacity=".22"/><ellipse cx="1264" cy="221" rx="4" ry="5.5" fill="#39D98A" class="bulb" style="--b:2"/><circle cx="1289" cy="225" r="11" fill="#5AB8FF" opacity=".22"/><ellipse cx="1289" cy="225" rx="4" ry="5.5" fill="#5AB8FF" class="bulb" style="--b:3"/><circle cx="1315" cy="227" r="11" fill="#FF5A4F" opacity=".22"/><ellipse cx="1315" cy="227" rx="4" ry="5.5" fill="#FF5A4F" class="bulb" style="--b:0"/><circle cx="1341" cy="226" r="11" fill="#FFC83D" opacity=".22"/><ellipse cx="1341" cy="226" rx="4" ry="5.5" fill="#FFC83D" class="bulb" style="--b:1"/><circle cx="1366" cy="222" r="11" fill="#39D98A" opacity=".22"/><ellipse cx="1366" cy="222" rx="4" ry="5.5" fill="#39D98A" class="bulb" style="--b:2"/><circle cx="1392" cy="215" r="11" fill="#5AB8FF" opacity=".22"/><ellipse cx="1392" cy="215" rx="4" ry="5.5" fill="#5AB8FF" class="bulb" style="--b:3"/><circle cx="1417" cy="205" r="11" fill="#FF5A4F" opacity=".22"/><ellipse cx="1417" cy="205" rx="4" ry="5.5" fill="#FF5A4F" class="bulb" style="--b:0"/><circle cx="1443" cy="193" r="11" fill="#FFC83D" opacity=".22"/><ellipse cx="1443" cy="193" rx="4" ry="5.5" fill="#FFC83D" class="bulb" style="--b:1"/><circle cx="1469" cy="177" r="11" fill="#39D98A" opacity=".22"/><ellipse cx="1469" cy="177" rx="4" ry="5.5" fill="#39D98A" class="bulb" style="--b:2"/><circle cx="1494" cy="158" r="11" fill="#5AB8FF" opacity=".22"/><ellipse cx="1494" cy="158" rx="4" ry="5.5" fill="#5AB8FF" class="bulb" style="--b:3"/><circle cx="536" cy="132" r="15" fill="none" stroke="#1E7A4A" stroke-width="9"/><path d="M530 146l6-7 6 7-2 10h-8z" fill="#D43D33"/><circle cx="550" cy="138" r="2.6" fill="#FF5A4F"/><circle cx="534" cy="147" r="2.6" fill="#FF5A4F"/><circle cx="521" cy="136" r="2.6" fill="#FF5A4F"/><circle cx="529" cy="119" r="2.6" fill="#FF5A4F"/><circle cx="544" cy="120" r="2.6" fill="#FF5A4F"/><path d="M566 110q10-12 26-8q16-10 36-2q22-10 44-1q24-9 46 1q26-10 50 0q22-9 44 0q22-8 42 1q16-6 28 1q18-4 46 2q10 2 12 8q-8 5-22 2q-20 7-40 0q-24 8-48 0q-26 8-50 0q-24 8-48 0q-26 8-50 0q-26 7-50 0q-24 7-44 0q-14 4-22-4z" fill="#fff"/></svg></div>
+        <canvas class="snow" aria-hidden="true"></canvas>
+        <div class="shadow"></div>
+        <div class="phone" id="phone" data-preview="stock" aria-hidden="true"><div class="phone-b"></div><div class="phone-s"><div class="view" inert></div><div class="sbar"><span></span><svg viewBox="0 0 50 13" fill="currentColor" aria-hidden="true"><path d="M1 12.5a1 1 0 0 1-.7-1.7L10 1.2q1-1 1 .5v9.8a1 1 0 0 1-1 1z"/><path d="M23 12.3q-.7 0-1.2-.6L15.4 4q-.6-.8.2-1.4A12 12 0 0 1 23 .2a12 12 0 0 1 7.4 2.4q.8.6.2 1.4l-6.4 7.7q-.5.6-1.2.6z"/><rect x="35" y="2" width="13" height="9" rx="2.6"/><rect x="48.6" y="4.6" width="1.4" height="3.8" rx=".7"/></svg></div><div class="hbar"></div><div class="glint"></div></div></div>
+        <ol class="pin-ui">
+          <li class="beat b0">
+            <div class="tags"><span class="test">Android beta</span><span class="greet"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="12" r="6.4" fill="#fff"/><path d="M4.2 10.2q5.8 3 11.6 0" stroke="#C8242F" stroke-width="2" fill="none"/><rect x="8" y="3.2" width="4" height="3" rx="1.2" fill="#FFD873"/></svg><span></span></span></div>
+            <h1>Your whole shop, in your pocket</h1>
+            <p class="lead">StockFlow keeps your stock, sales and books right, even with no data. For retail shops, wholesalers and distributors who are done with notebooks.</p>
+            <div class="acts"><a class="btn btn-primary" href="#beta">Join the beta</a><a class="btn btn-ghost" href="#features">See what it does</a></div>
+          </li>
+          <li class="beat"><time>10:15</time><h2>Sell in seconds</h2><p>Scan, tap, charge. It works with no data, and the receipt goes out on WhatsApp.</p></li>
+          <li class="beat"><time>14:30</time><h2>Know every shelf</h2><p>Stock goes down as you sell. Three things are running low, and you know before your customers do.</p></li>
+          <li class="beat"><time>16:20</time><h2>Collect what you’re owed</h2><p>Mr. Bello is two days late. One tap sends him a polite reminder on WhatsApp.</p></li>
+          <li class="beat"><time>17:41</time><h2>Watch the day add up</h2><p>Twelve sales, ₦184,500, up 16% on yesterday. No calculator came out.</p></li>
+          <li class="beat"><time>20:05</time><h2>Close up and go home</h2><p>The day is already added up: your takings, your profit and a score against your best days.</p></li>
+        </ol>
       </div>
+      <div id="dusk" data-nav="dark" aria-hidden="true"></div>
+    </section>
 
-      <div class="waves" aria-hidden="true">
-        <svg class="c"><use href="#wave" fill="rgba(255,255,255,.35)"/></svg>
-        <svg class="b"><use href="#wave" fill="rgba(255,255,255,.55)"/></svg>
-        <svg><use href="#wave" fill="#fff"/></svg>
+    <section class="sec book-sec">
+      <div class="wrap book-in">
+        <div data-in>
+          <div class="book" role="img" aria-label="A sales book filling in line by line and totalling 108,700 naira">
+            <div class="book-h"><span>Sales book</span><span>Today</span></div>
+            <div class="row"><span><span class="w" style="--d:0.20s">Rice 50kg</span></span><span><span class="w" style="--d:0.54s">×1</span></span><span><span class="w" style="--d:0.64s">₦68,000</span></span></div>
+            <div class="row"><span><span class="w" style="--d:0.86s">Milk tins</span></span><span><span class="w" style="--d:1.20s">×12</span></span><span><span class="w" style="--d:1.30s">₦9,600</span></span></div>
+            <div class="row"><span><span class="w" style="--d:1.52s">Noodles ctn</span></span><span><span class="w" style="--d:1.86s">×2</span></span><span><span class="w" style="--d:1.96s">₦17,400</span></span></div>
+            <div class="row"><span><span class="w" style="--d:2.18s">Soft drinks</span></span><span><span class="w" style="--d:2.52s">×24</span></span><span><span class="w" style="--d:2.62s">₦7,200</span></span></div>
+            <div class="row"><span><span class="w" style="--d:2.84s">Sugar 1kg</span></span><span><span class="w" style="--d:3.18s">×5</span></span><span><span class="w" style="--d:3.28s">₦6,500</span></span></div>
+            <div class="sum"><span>Total</span><span class="stamp">Balanced</span><strong>₦108,700</strong></div>
+          </div>
+        </div>
+        <div class="rise">
+          <h2>Close the day in seconds, not hours</h2>
+          <ul class="facts">
+            <li><b>No more adding up at night</b> Totals, profit and cash-in-hand are ready when you are.</li>
+            <li><b>Nothing goes missing</b> Every sale, refund and expense is kept, with who made it and when.</li>
+            <li><b>Receipts in one tap</b> Print them, or send them to your customer on WhatsApp.</li>
+          </ul>
+        </div>
       </div>
     </section>
 
-    <!-- Strip -->
-    <div class="strip" aria-label="Highlights">
-      <div class="strip-band">
-        <div class="strip-track">
-          <span>Works with no data</span><span>Cartons, packs &amp; pieces</span><span>Sizes, colours &amp; scents</span><span>Barcode scanning</span><span>Receipts on WhatsApp</span><span>Debts &amp; credit</span><span>Staff with PINs</span><span>Daily briefing</span><span>Expiry alerts</span><span>Wallet</span><span>Your own online shop</span><span>Flo, your shop assistant</span>
-          <span aria-hidden="true">Works with no data</span><span aria-hidden="true">Cartons, packs &amp; pieces</span><span aria-hidden="true">Sizes, colours &amp; scents</span><span aria-hidden="true">Barcode scanning</span><span aria-hidden="true">Receipts on WhatsApp</span><span aria-hidden="true">Debts &amp; credit</span><span aria-hidden="true">Staff with PINs</span><span aria-hidden="true">Daily briefing</span><span aria-hidden="true">Expiry alerts</span><span aria-hidden="true">Wallet</span><span aria-hidden="true">Your own online shop</span><span aria-hidden="true">Flo, your shop assistant</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Story: the sales book -->
-    <div class="on-white">
-      <section class="section">
-        <div class="wrap story">
-          <div class="reveal">
-            <span class="eyebrow">The sales book</span>
-            <h2>Close the day in seconds, not hours.</h2>
-            <p class="lead" style="margin-top:18px">Every sale you ring up is written into your book with the price, the quantity and the total. At closing time it has already added itself up, and it always balances.</p>
-            <ul>
-              <li><span class="tick"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span><b>No more adding up at night.</b> Totals, profit and cash-in-hand are ready when you are.</span></li>
-              <li><span class="tick"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span><b>Nothing goes missing.</b> Every sale, refund and expense is kept, with who made it and when.</span></li>
-              <li><span class="tick"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span><b>Receipts in one tap.</b> Print them, or send them to your customer on WhatsApp.</span></li>
-            </ul>
-          </div>
-          <div class="reveal" style="--rd:.15s">
-            <div class="ledger" id="ledger" role="img" aria-label="A sales book filling in line by line and totalling 108,700 naira">
-              <div class="ledger-head"><span>Sales book</span><span>Today</span></div>
-              <div class="lrow"><span class="n">1</span><span><span class="w" style="animation-delay:.2s">Rice 50kg</span></span><span class="q"><span class="w" style="animation-delay:.55s">×1</span></span><span class="a"><span class="w" style="animation-delay:.65s">₦68,000</span></span></div>
-              <div class="lrow"><span class="n">2</span><span><span class="w" style="animation-delay:.85s">Milk tins</span></span><span class="q"><span class="w" style="animation-delay:1.2s">×12</span></span><span class="a"><span class="w" style="animation-delay:1.3s">₦9,600</span></span></div>
-              <div class="lrow"><span class="n">3</span><span><span class="w" style="animation-delay:1.5s">Noodles ctn</span></span><span class="q"><span class="w" style="animation-delay:1.85s">×2</span></span><span class="a"><span class="w" style="animation-delay:1.95s">₦17,400</span></span></div>
-              <div class="lrow"><span class="n">4</span><span><span class="w" style="animation-delay:2.15s">Soft drinks</span></span><span class="q"><span class="w" style="animation-delay:2.5s">×24</span></span><span class="a"><span class="w" style="animation-delay:2.6s">₦7,200</span></span></div>
-              <div class="lrow"><span class="n">5</span><span><span class="w" style="animation-delay:2.8s">Sugar 1kg</span></span><span class="q"><span class="w" style="animation-delay:3.15s">×5</span></span><span class="a"><span class="w" style="animation-delay:3.25s">₦6,500</span></span></div>
-              <div class="ledger-total"><span>Total</span><span class="stamp">Balanced</span><strong>₦<span data-count="108700">0</span></strong></div>
-              <svg class="pen"><use href="#i-pen"/></svg>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
-    <div class="tide-out" aria-hidden="true">
-      <svg style="transform:scaleY(-1)"><use href="#wave" fill="#fff"/></svg>
-    </div>
-
-    <!-- Features -->
-    <section class="section flush" id="features" style="padding-top:clamp(40px,6vw,80px)">
-      <div class="wrap">
-        <div class="head reveal">
-          <span class="eyebrow">Features</span>
-          <h2>Built for how you really sell.</h2>
+    <section class="sec" id="features">
+      <div class="wrap shelf-h">
+        <div class="rise">
+          <h2>Built for how you really sell</h2>
           <p class="lead">From the carton in the store room to the naira in your hand, StockFlow follows every item through your business.</p>
         </div>
-
-        <div class="bento">
-          <article class="cell glass c-stock reveal" data-play>
-            <h3>Know what’s on every shelf</h3>
-            <p>Count by carton, pack or piece, with sizes, colours and scents as variants. Stock goes down as you sell, and you’re warned before anything runs low or expires.</p>
-            <div class="art" aria-hidden="true">
-              <div class="tubes">
-                <div class="tube" style="--h:78%;--d:0s"><em>Rice</em><div class="lvl"><svg><use href="#wave" fill="#34C77F"/></svg></div><label>78</label></div>
-                <div class="tube" style="--h:55%;--d:.15s"><em>Milk</em><div class="lvl"><svg><use href="#wave" fill="#34C77F"/></svg></div><label>55</label></div>
-                <div class="tube low" style="--h:16%;--d:.3s"><em>Sugar</em><div class="lvl"><svg><use href="#wave" fill="#A8DCC0"/></svg></div><label>Low</label></div>
-                <div class="tube" style="--h:66%;--d:.45s"><em>Oil</em><div class="lvl"><svg><use href="#wave" fill="#34C77F"/></svg></div><label>66</label></div>
-                <div class="tube" style="--h:80%;--d:.6s"><em>Soap</em><div class="lvl"><svg><use href="#wave" fill="#34C77F"/></svg></div><label>80</label></div>
-              </div>
-              <div class="stock-tags"><span>Barcode scanning</span><span>Expiry dates</span><span>IMEI for phones</span><span>Stock counts</span></div>
-            </div>
-          </article>
-
-          <article class="cell glass c-sync reveal" data-play style="--rd:.08s">
-            <h3>Sell with no data</h3>
-            <p>Everything works offline. Your records back up the moment you’re connected.</p>
-            <div class="art" aria-hidden="true">
-              <div class="sync">
-                <div class="cloud"><svg viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.3 4.6 4.6 0 0 0 7 18.5z" fill="currentColor" opacity=".9"/></svg><span class="ok"><svg><use href="#i-check"/></svg></span></div>
-                <span class="drop" style="--d:0s;--x:-10px"></span><span class="drop" style="--d:1.05s;--x:8px"></span><span class="drop" style="--d:2.1s;--x:-2px"></span>
-                <div class="ph"></div>
-              </div>
-            </div>
-          </article>
-
-          <article class="cell glass c-insight reveal" data-play>
-            <h3>See your real profit</h3>
-            <p>Best sellers, slow movers, your busiest days and a briefing every morning.</p>
-            <div class="art" aria-hidden="true">
-              <div class="chart"><i style="--h:.4;--d:0s"></i><i style="--h:.62;--d:.08s"></i><i style="--h:.5;--d:.16s"></i><i style="--h:.78;--d:.24s"></i><i style="--h:.58;--d:.32s"></i><i style="--h:.9;--d:.4s"></i><i class="top" style="--h:1;--d:.48s"></i></div>
-              <div class="chart-legend"><span>Mon</span><span>Today</span></div>
-            </div>
-          </article>
-
-          <article class="cell glass c-money reveal" style="--rd:.08s">
-            <h3>Debts &amp; credit, sorted</h3>
-            <p>Know who owes you, and send a polite WhatsApp reminder in one tap.</p>
-            <div class="art owed" aria-hidden="true">
-              <div><span>Mr. Bello</span><b>₦24,000</b><em class="tag due">Remind</em></div>
-              <div><span>Chioma’s Kitchen</span><b>₦8,500</b><em class="tag paid">Paid</em></div>
-            </div>
-          </article>
-
-          <article class="cell glass c-team reveal" data-play style="--rd:.16s">
-            <h3>Your staff, your rules</h3>
-            <p>Each person unlocks with their own PIN, and you switch on only what they need.</p>
-            <div class="art" aria-hidden="true">
-              <div class="pin"><i style="--d:0s"></i><i style="--d:.15s"></i><i style="--d:.3s"></i><i style="--d:.45s"></i><i style="--d:.6s"></i><i style="--d:.75s"></i></div>
-              <div class="perm"><div>Make sales<span class="switch on"></span></div><div>See profit<span class="switch"></span></div></div>
-            </div>
-          </article>
-
-          <article class="cell glass c-type reveal">
-            <h3>Retail, wholesale or distribution</h3>
-            <p>Tell StockFlow who you sell to and it sets your prices and screens to match. Sell anything from groceries to phones and fashion.</p>
-            <div class="art types" id="types">
-              <div><span class="ic"><svg aria-hidden="true"><use href="#i-person"/></svg></span><span><b>Retailer</b><small>People buy for themselves. Shoppers find you on Shopflow.</small></span></div>
-              <div><span class="ic"><svg aria-hidden="true"><use href="#i-store"/></svg></span><span><b>Wholesaler</b><small>Sell by carton to other shops, with a retail price too.</small></span></div>
-              <div><span class="ic"><svg aria-hidden="true"><use href="#i-network"/></svg></span><span><b>Distributor</b><small>Your own network of wholesalers, with trade prices.</small></span></div>
-            </div>
-          </article>
-
-          <article class="cell glass c-market reveal" style="--rd:.08s">
-            <h3>Your own online shop</h3>
-            <p>Publish your products and take orders online. Buyers pay by card through Paystack or from their StockFlow wallet.</p>
-            <div class="art" aria-hidden="true">
-              <div class="store">
-                <div><i></i><b>Rice 50kg</b><small>₦68,000</small></div>
-                <div><i></i><b>Palm oil 25L</b><small>₦42,500</small></div>
-                <div><i></i><b>Detergent ctn</b><small>₦15,800</small></div>
-              </div>
-              <div class="paid-row"><svg><use href="#i-lock"/></svg>Wallet payments are held until the order arrives.</div>
-            </div>
-          </article>
-        </div>
+        <div class="push" aria-hidden="true"><button type="button" tabindex="-1" data-push="-1" disabled><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" tabindex="-1" data-push="1"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      </div>
+      <div class="shelf" id="shelf" tabindex="0" role="region" aria-label="Features. Scroll sideways for more">
+        <article class="item wide" data-in><h3>Know what’s on every shelf</h3><p>Count by carton, pack or piece, with sizes, colours and scents as variants. You’re warned before anything runs low or expires.</p>
+          <div class="art" aria-hidden="true"><div class="tins"><div class="tin" style="--h:78%;--d:0.00s"><i></i>Rice<small>78 left</small></div><div class="tin" style="--h:55%;--d:0.09s"><i></i>Milk<small>55 left</small></div><div class="tin low" style="--h:14%;--d:0.18s"><i></i>Sugar<small>Low</small></div><div class="tin" style="--h:66%;--d:0.27s"><i></i>Oil<small>66 left</small></div><div class="tin" style="--h:84%;--d:0.36s"><i></i>Soap<small>80 left</small></div></div><div class="extra"><span>Barcode scanning</span><span>Expiry dates</span><span>IMEI for phones</span><span>Stock counts</span></div></div></article>
+        <article class="item g" data-in><h3>Sell with no data</h3><p>Everything works offline. Your records back up the moment you’re connected.</p>
+          <div class="art q" aria-hidden="true"><div>Rice 50kg<b class="c"><span class="wait">On this phone</span><span class="up" style="--d:0.9s">Backed up <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></b></div><div>Peak milk ×12<b class="c"><span class="wait">On this phone</span><span class="up" style="--d:1.2s">Backed up <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></b></div><div>Sugar 1kg ×5<b class="c"><span class="wait">On this phone</span><span class="up" style="--d:1.5s">Backed up <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></b></div><div>Noodles ctn ×2<b class="c"><span class="wait">On this phone</span><span class="up" style="--d:1.8s">Backed up <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></b></div><div>Palm oil 5L<b class="c"><span class="wait">On this phone</span><span class="up" style="--d:2.1s">Backed up <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></b></div></div></article>
+        <article class="item y" data-in><h3>See your real profit</h3><p>Best sellers, slow movers, your busiest days and a briefing every morning.</p>
+          <div class="art" aria-hidden="true"><div class="bars"><i style="--h:0.4;--d:0.00s"></i><i style="--h:0.62;--d:0.06s"></i><i style="--h:0.5;--d:0.12s"></i><i style="--h:0.78;--d:0.18s"></i><i style="--h:0.58;--d:0.24s"></i><i style="--h:0.9;--d:0.30s"></i><i style="--h:1;--d:0.36s"></i></div><div class="ends"><span>Wed</span><span>Today</span></div></div></article>
+        <article class="item"><h3>Debts and credit, sorted</h3><p>Know who owes you, and send a polite WhatsApp reminder in one tap.</p>
+          <div class="art list" aria-hidden="true"><div>Mr. Bello<b>₦24,000</b><em class="pill">Remind</em></div><div>Chioma’s Kitchen<b>₦8,500</b><em class="pill ok">In 5 days</em></div><div>Kemi’s Hair<b>₦6,200</b><em class="pill ok">Paid</em></div></div></article>
+        <article class="item m"><h3>Your staff, your rules</h3><p>Each person unlocks with their own PIN, and you switch on only what they need.</p>
+          <div class="art list"><div>Make sales<button class="sw" type="button" role="switch" aria-checked="true" aria-label="Make sales"></button></div><div>Give discounts<button class="sw" type="button" role="switch" aria-checked="true" aria-label="Give discounts"></button></div><div>See profit<button class="sw" type="button" role="switch" aria-checked="false" aria-label="See profit"></button></div></div></article>
+        <article class="item wide"><h3>Retail, wholesale or distribution</h3><p>Tell StockFlow who you sell to and it sets your prices and screens to match. Sell anything from groceries to phones and fashion.</p>
+          <div class="art who"><button type="button" aria-pressed="true"><b>Retailer</b><span>People buy for themselves. Shoppers find you on Shopflow.</span></button><button type="button" aria-pressed="false"><b>Wholesaler</b><span>Sell by carton to other shops, with a retail price too.</span></button><button type="button" aria-pressed="false"><b>Distributor</b><span>Your own network of wholesalers, with trade prices.</span></button></div></article>
+        <article class="item g wide"><h3>Your own online shop</h3><p>Publish your products and take orders online. Buyers pay by card through Paystack or from their StockFlow wallet, and wallet payments are held until the order arrives.</p>
+          <div class="art goods" aria-hidden="true"><div><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M20 72q-8-24 2-46q-4-8 2-14q16 6 32 0q6 6 2 14q10 22 2 46q-20 5-40 0z" fill="#F3EBD6"/><path d="M22 26q18 6 36 0" stroke="#CDBE98" stroke-width="3" fill="none"/><rect x="26" y="38" width="28" height="20" rx="7" fill="#0B9D4F"/><path d="M33 48q7-8 14 0q-7 8-14 0z" fill="#fff"/></svg>Rice 50kg<small>₦68,000</small></div><div><svg viewBox="0 0 80 80" aria-hidden="true"><rect x="32" y="6" width="16" height="9" rx="3.5" fill="#B3261E"/><path d="M30 15h20q10 8 10 20v31a8 8 0 0 1-8 8H28a8 8 0 0 1-8-8V35q0-12 10-20z" fill="#E7772B"/><rect x="26" y="40" width="28" height="22" rx="7" fill="#FFF3DC"/><path d="M40 43q8 10 0 16q-8-6 0-16z" fill="#E7772B"/></svg>Palm oil 25L<small>₦42,500</small></div><div><svg viewBox="0 0 80 80" aria-hidden="true"><rect x="16" y="10" width="48" height="62" rx="9" fill="#2E6FD0"/><path d="M16 26h48v18q-24 12-48 0z" fill="#fff"/><circle cx="30" cy="58" r="5" fill="#9CC4FF"/><circle cx="44" cy="62" r="3.4" fill="#9CC4FF"/><circle cx="50" cy="54" r="4.2" fill="#9CC4FF"/></svg>Detergent ctn<small>₦15,800</small></div></div></article>
       </div>
     </section>
 
-    <!-- Flo -->
-    <section class="section" id="flo">
+    <section class="sec flo" id="flo" data-nav="dark">
       <div class="wrap">
-        <div class="flo glass reveal">
-          <div class="orb-wrap" aria-hidden="true">
-            <div class="flo-face" id="flo-face">
-              <div class="plain"></div>
-              <canvas></canvas>
-              <div class="flo-eyes"><i></i><i></i></div>
-            </div>
-          </div>
-          <div>
-            <span class="eyebrow">Meet Flo</span>
-            <h2>An assistant that knows your shop.</h2>
-            <p class="lead" style="margin-top:18px">Ask Flo in plain words, typed or out loud. It answers from your own records and does the busy work for you.</p>
-            <div class="asks" aria-label="Things you can ask Flo">
-              <div class="ask"><svg aria-hidden="true"><use href="#i-spark"/></svg>How did I do this week?</div>
-              <div class="ask"><svg aria-hidden="true"><use href="#i-spark"/></svg>Add 2 cartons of Coke that just arrived</div>
-              <div class="ask"><svg aria-hidden="true"><use href="#i-spark"/></svg>Who owes me money?</div>
-            </div>
-            <div class="flo-points">
-              <div><b>Does the work</b><span>Records stock, sales and expenses. You can undo any of it.</span></div>
-              <div><b>Talk to it</b><span>Hold the orb, or say “Flo” with the app open.</span></div>
-              <div><b>Plans your day</b><span>What to restock, and the three things that matter most today.</span></div>
-              <div><b>You stay in charge</b><span>Your wallet and payments are always yours to approve.</span></div>
-            </div>
-            <p class="plan-note">Flo comes with Pro Plus and up.</p>
-          </div>
+        <div class="face" aria-hidden="true">
+          <div class="flo-face" id="flo-face"><div class="plain"></div><canvas></canvas><div class="flo-eyes"><i></i><i></i></div></div>
+          <img class="hat season" src="/previews/flo-hat.webp" alt="" width="415" height="212" loading="lazy" style="left:14.2%;top:2.2%;width:75.3%;height:auto">
         </div>
+        <div>
+          <div class="rise"><h2>Flo knows your shop</h2>
+          <p class="lead">Ask in plain words, typed or out loud. Flo answers from your own records and does the busy work for you.</p></div>
+          <div class="chat" id="chat" aria-live="polite"><p class="me">Who owes me money?</p><p class="it">Two people. Mr. Bello owes ₦24,000 and is 2 days late. Chioma’s Kitchen owes ₦8,500, due in 5 days.</p></div>
+          <div class="asks" id="asks" role="group" aria-label="Try asking Flo"><button type="button" aria-pressed="true">Who owes me money?</button><button type="button" aria-pressed="false">How did I do today?</button><button type="button" aria-pressed="false">Add 2 cartons of Coke that just arrived</button></div>
+        </div>
+        <ul class="can">
+          <li><b>Does the work</b>Records stock, sales and expenses. You can undo any of it.</li>
+          <li><b>Talk to it</b>Hold the orb, or say “Flo” with the app open.</li>
+          <li><b>Plans your day</b>What to restock, and the three things that matter most today.</li>
+          <li><b>You stay in charge</b>Your wallet and payments are always yours to approve.</li>
+        </ul>
+        <p>Flo comes with Pro Plus and up.</p>
       </div>
     </section>
 
-    <!-- How it works -->
-    <section class="section flush" id="how">
+    <section class="sec" id="how">
       <div class="wrap">
-        <div class="head center reveal">
-          <span class="eyebrow">How it works</span>
-          <h2>Selling in under five minutes.</h2>
-          <p class="lead">No account needed, no training. If you can send a WhatsApp message, you can run StockFlow.</p>
+        <div class="rise">
+          <h2>Selling in under five minutes</h2>
+          <p class="lead" style="margin-top:22px">No account needed, no training. If you can send a WhatsApp message, you can run StockFlow.</p>
         </div>
         <ol class="steps">
-          <li class="step glass reveal"><span class="num" aria-hidden="true">1</span><h3>Tell us about your shop</h3><p>Say who you sell to and what you stock, and give your shop a name. Skip anything you’re not ready for.</p></li>
-          <li class="step glass reveal" style="--rd:.1s"><span class="num" aria-hidden="true">2</span><h3>Add your items</h3><p>Scan a barcode or type a name and price. Add how many cartons you have.</p></li>
-          <li class="step glass reveal" style="--rd:.2s"><span class="num" aria-hidden="true">3</span><h3>Start selling</h3><p>Ring up sales, send receipts and watch your stock and profit update as you go.</p></li>
+          <li><h3>Tell us about your shop</h3><p>Say who you sell to and what you stock, and give your shop a name. Skip anything you’re not ready for.</p></li>
+          <li><h3>Add your items</h3><p>Scan a barcode or type a name and price. Add how many cartons you have.</p></li>
+          <li><h3>Start selling</h3><p>Ring up sales, send receipts and watch your stock and profit update as you go.</p></li>
         </ol>
       </div>
     </section>
 
-    <!-- Ecosystem -->
-    <section class="section" id="ecosystem">
+    <section class="sec family" id="ecosystem">
       <div class="wrap">
-        <div class="head reveal">
-          <span class="eyebrow">One network</span>
+        <div class="rise">
           <h2>One flow. Three apps.</h2>
-          <p class="lead">StockFlow runs the shop. Shopflow brings shoppers to it, and Dropflow brings their orders to the door.</p>
+          <p class="lead" style="margin-top:22px">StockFlow runs the shop. Shopflow brings shoppers to it, and Dropflow brings their orders to the door.</p>
         </div>
-
+        <ol class="order" aria-label="How an order flows">
+          <li class="parcel-line" aria-hidden="true"></li><li class="pc" aria-hidden="true"><svg class="parcel" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="6" width="34" height="31" rx="8" fill="#D9A05B"/><path d="M3 14a8 8 0 0 1 8-8h18a8 8 0 0 1 8 8v1H3z" fill="#C48843"/><path d="M16 6h8v31h-8z" fill="var(--brand)"/></svg></li>
+          <li class="stop"><i><svg viewBox="10 14 80 76" aria-hidden="true"><defs><clipPath id="oss"><path d="M22 44H78Q84 44 83 50L78 80Q77 88 69 88H31Q23 88 22 80L17 50Q16 44 22 44Z"/></clipPath><mask id="ossm"><path d="M0 0H100V100H0z" fill="#fff"/><path d="M16 70C30 82 42 76 50 66S70 50 84 60" stroke="#000" stroke-width="6" stroke-linecap="square" fill="none"/></mask></defs><path d="M30 42a20 20 0 0 1 40 0" fill="none" stroke="currentColor" stroke-width="8"/><rect x="12" y="38" width="76" height="11" rx="5.5" fill="currentColor"/><g clip-path="url(#oss)"><g mask="url(#ossm)"><path d="M10 40h80v50H10z" fill="#FF5E14"/><path d="M10 40H90V60H84C70 50 58 56 50 66C42 76 30 82 16 70H10Z" fill="currentColor"/></g></g></svg></i><b>Shopper orders</b><small>in Shopflow</small></li>
+          <li class="stop"><i><svg viewBox="28 14 44 72" aria-hidden="true"><g fill="none" stroke-width="11"><path d="M64 38V34Q64 22 52 22H48Q36 22 36 34V38Q36 50 48 50" stroke="currentColor"/><path d="M52 50Q64 50 64 62V66Q64 78 52 78H48Q36 78 36 66V62" stroke="#0B9D4F"/></g></svg></i><b>Shop packs it</b><small>stock updates in StockFlow</small></li>
+          <li class="stop"><i><svg viewBox="4 8 92 88" aria-hidden="true"><defs><clipPath id="odd"><rect x="8" y="12" width="48" height="42" rx="9"/></clipPath><mask id="oddm"><path d="M0 0H100V100H0z" fill="#fff"/><path d="M6 39C16 47 25 43 32 34S49 21 58 29" stroke="#000" stroke-width="5.5" stroke-linecap="square" fill="none"/></mask></defs><g clip-path="url(#odd)"><g mask="url(#oddm)"><path d="M0 8h62v50H0z" fill="#7B3FF2"/><path d="M2 8H62V29H58C49 21 39 25 32 34C25 43 16 47 6 39H2Z" fill="currentColor"/></g></g><g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 64H46L58 80H70.5M69 28L78.1 71.7M61 26H71"/><circle cx="24" cy="81" r="9.5" stroke-width="7"/><circle cx="80" cy="81" r="9.5" stroke-width="7"/></g></svg></i><b>Rider picks up</b><small>in Dropflow</small></li>
+          <li class="stop"><i><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M6 17.5L18 7l12 10.5V28a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" fill="currentColor"/><path d="M14.5 31v-7a3.5 3.5 0 0 1 7 0v7z" fill="var(--paper)"/></svg></i><b>Delivered</b><small>and the shop is paid</small></li>
+        </ol>
         <div class="apps">
-          <article class="appcard glass a-stock reveal">
-            <div class="top">
-              <span class="appicon"><svg viewBox="24 12 52 76" aria-hidden="true"><g fill="none" stroke-width="11"><path d="M64 38V34Q64 22 52 22H48Q36 22 36 34V38Q36 50 48 50" stroke="#fff"/><path d="M52 50Q64 50 64 62V66Q64 78 52 78H48Q36 78 36 66V62" stroke="rgba(255,255,255,.65)"/></g></svg></span>
-              <span class="status">In beta</span>
-            </div>
-            <span class="who">For businesses</span>
-            <h3>StockFlow</h3>
-            <p>The app that runs your shop: stock, sales, books, staff and your online storefront.</p>
-            <span class="here">You’re on its page</span>
-          </article>
-          <article class="appcard glass a-shop reveal" style="--rd:.1s">
-            <div class="top">
-              <span class="appicon"><svg aria-hidden="true"><use href="#i-bag"/></svg></span>
-              <span class="status">In beta</span>
-            </div>
-            <span class="who">For shoppers</span>
-            <h3>Shopflow</h3>
-            <p>Find retail shops near you, see what they have in stock, and order from your phone.</p>
-            <a class="more-link" href="/shopflow/">About Shopflow <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          </article>
-          <article class="appcard glass a-drop reveal" style="--rd:.2s">
-            <div class="top">
-              <span class="appicon"><svg aria-hidden="true"><use href="#i-scooter"/></svg></span>
-              <span class="status">In beta</span>
-            </div>
-            <span class="who">For riders</span>
-            <h3>Dropflow</h3>
-            <p>Pick up orders from shops nearby and deliver them. Earn on your own schedule.</p>
-            <a class="more-link" href="/dropflow/">About Dropflow <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          </article>
-        </div>
-
-        <div class="journey glass reveal">
-          <h3>How an order flows</h3>
-          <div class="track">
-            <div class="node"><span class="bubble"><svg aria-hidden="true"><use href="#i-bag"/></svg></span><div><b>Shopper orders</b><small>in Shopflow</small></div></div>
-            <div class="pipe" aria-hidden="true"></div>
-            <div class="node"><span class="bubble"><svg aria-hidden="true"><use href="#i-store"/></svg></span><div><b>Shop packs it</b><small>stock updates in StockFlow</small></div></div>
-            <div class="pipe" aria-hidden="true"></div>
-            <div class="node"><span class="bubble"><svg aria-hidden="true"><use href="#i-scooter"/></svg></span><div><b>Rider picks up</b><small>in Dropflow</small></div></div>
-            <div class="pipe" aria-hidden="true"></div>
-            <div class="node"><span class="bubble"><svg aria-hidden="true"><use href="#i-home"/></svg></span><div><b>Delivered</b><small>and the shop is paid</small></div></div>
-          </div>
+          <div class="app" aria-current="page"><span class="app-ic" style="color:#1A1A1F"><svg viewBox="28 14 44 72" aria-hidden="true"><g fill="none" stroke-width="11"><path d="M64 38V34Q64 22 52 22H48Q36 22 36 34V38Q36 50 48 50" stroke="currentColor"/><path d="M52 50Q64 50 64 62V66Q64 78 52 78H48Q36 78 36 66V62" stroke="#0B9D4F"/></g></svg></span><span><strong style="color:var(--ink)">StockFlow</strong>For businesses</span><span>The app that runs your shop: stock, sales, books, staff and your online storefront.</span><em>You’re on its page</em></div>
+          <a class="app" href="/shopflow/"><span class="app-ic" style="color:#1A1A1F"><svg viewBox="10 14 80 76" aria-hidden="true"><defs><clipPath id="ashops"><path d="M22 44H78Q84 44 83 50L78 80Q77 88 69 88H31Q23 88 22 80L17 50Q16 44 22 44Z"/></clipPath><mask id="ashopsm"><path d="M0 0H100V100H0z" fill="#fff"/><path d="M16 70C30 82 42 76 50 66S70 50 84 60" stroke="#000" stroke-width="6" stroke-linecap="square" fill="none"/></mask></defs><path d="M30 42a20 20 0 0 1 40 0" fill="none" stroke="currentColor" stroke-width="8"/><rect x="12" y="38" width="76" height="11" rx="5.5" fill="currentColor"/><g clip-path="url(#ashops)"><g mask="url(#ashopsm)"><path d="M10 40h80v50H10z" fill="#FF5E14"/><path d="M10 40H90V60H84C70 50 58 56 50 66C42 76 30 82 16 70H10Z" fill="currentColor"/></g></g></svg></span><span><strong style="color:var(--ink)">Shopflow</strong>For shoppers</span><span>Find shops near you, see what they have in stock, and order from your phone.</span><em>See Shopflow</em></a>
+          <a class="app" href="/dropflow/"><span class="app-ic" style="color:#1A1A1F"><svg viewBox="4 8 92 88" aria-hidden="true"><defs><clipPath id="adropd"><rect x="8" y="12" width="48" height="42" rx="9"/></clipPath><mask id="adropdm"><path d="M0 0H100V100H0z" fill="#fff"/><path d="M6 39C16 47 25 43 32 34S49 21 58 29" stroke="#000" stroke-width="5.5" stroke-linecap="square" fill="none"/></mask></defs><g clip-path="url(#adropd)"><g mask="url(#adropdm)"><path d="M0 8h62v50H0z" fill="#7B3FF2"/><path d="M2 8H62V29H58C49 21 39 25 32 34C25 43 16 47 6 39H2Z" fill="currentColor"/></g></g><g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 64H46L58 80H70.5M69 28L78.1 71.7M61 26H71"/><circle cx="24" cy="81" r="9.5" stroke-width="7"/><circle cx="80" cy="81" r="9.5" stroke-width="7"/></g></svg></span><span><strong style="color:var(--ink)">Dropflow</strong>For riders</span><span>Pick up orders from shops nearby and deliver them. Earn on your own schedule.</span><em>See Dropflow</em></a>
         </div>
       </div>
     </section>
 
-    <!-- Beta: approved testers download the preview app. beta.js runs this card. -->
-    <section class="section flush" id="beta">
-      <div class="beta-ripples" aria-hidden="true"><i></i><i></i><i></i></div>
-      <div class="wrap">
-        <div class="narrow">
-          <div class="head center reveal">
-            <span class="eyebrow">Beta</span>
-            <h2>Try StockFlow first.</h2>
-            <p class="lead">Testers get new features first. Ask to join, and once you’re approved you can download the test app here. After that it updates itself.</p>
-          </div>
-          <div class="beta-card glass" aria-live="polite">
-            <div class="beta-state" data-state="loading"><p class="muted">Checking your access…</p></div>
-
-            <div class="beta-state" data-state="signed-out" hidden>
-              <h3>Sign in to join the beta</h3>
-              <p>We use your sign-in only to know who asked. You can use the same account as in the app.</p>
-              <div class="beta-row">
-                <button class="btn btn-primary" type="button" data-beta="google">Continue with Google</button>
-              </div>
-              <div class="beta-or">or get a sign-in link by email</div>
-              <form class="beta-form" data-beta="email-form">
-                <input type="email" name="email" autocomplete="email" placeholder="you@example.com" required aria-label="Email address">
-                <button class="btn btn-ghost" type="submit">Email me a link</button>
-              </form>
-              <p class="beta-msg" data-beta="msg" hidden></p>
-            </div>
-
-            <div class="beta-state" data-state="none" hidden>
-              <h3>Ask to join</h3>
-              <p>We’ll use the email you signed in with. You’ll find the download here once you’re approved.</p>
-              <form class="beta-row" data-beta="request-form">
-                <button class="btn btn-primary" type="submit">Ask for access</button>
-              </form>
-            </div>
-
-            <div class="beta-state" data-state="pending" hidden>
-              <span class="beta-pill wait">Waiting for approval</span>
-              <h3>Thanks, you’re on the list.</h3>
-              <p>We’ll look at your request soon. Come back to this page once you’re approved; the download will be right here.</p>
-            </div>
-
-            <div class="beta-state" data-state="revoked" hidden>
-              <span class="beta-pill off">Not active</span>
-              <h3>Your beta access is switched off.</h3>
-              <p>If you think this is a mistake, email <a href="mailto:stockflowapp.help@gmail.com">stockflowapp.help@gmail.com</a>.</p>
-            </div>
-
-            <div class="beta-state" data-state="approved" hidden>
-              <span class="beta-pill">You’re a tester</span>
-              <h3>Download the test app</h3>
-              <p data-beta="build-line">Android only for now.</p>
-              <div class="beta-row">
-                <button class="btn btn-primary" type="button" data-beta="download">Download for Android</button>
-              </div>
-              <ol class="beta-steps">
-                <li>Open the downloaded file. If Android asks, allow installs from your browser.</li>
-                <li>Open StockFlow and sign in with this same account, so the app knows you’re a tester.</li>
-                <li>From then on, new versions arrive inside the app. You only come back here when the app asks for a fresh install.</li>
-              </ol>
-            </div>
-
-            <p class="beta-msg" data-beta="status-msg" hidden></p>
-            <div class="beta-who" data-beta="who" hidden><span data-beta="who-email"></span><button type="button" data-beta="signout">Sign out</button></div>
-          </div>
-
-          <!-- What's new: filled by beta.js from the releases the team publishes -->
-          <div class="news glass" id="whats-new" aria-labelledby="whats-new-title" hidden>
-            <h3 id="whats-new-title">What’s new</h3>
-            <p>What each test version added and fixed.</p>
-            <div data-news="list"></div>
-            <button class="news-more" type="button" data-news="more" hidden>Show older updates</button>
-          </div>
+    <section class="sec beta-sec" id="beta">
+      <div class="wrap beta-in">
+        <div class="rise">
+          <h2>Try StockFlow first</h2>
+          <p class="lead">Testers get new features first. Ask to join, and once you’re approved you can download the test app here. After that it updates itself.</p>
+        </div>
+        <div>
+          <!-- beta.js runs this card: it shows one .beta-state at a time. -->
+          <div aria-live="polite" class="beta-card">
+<div class="beta-state" data-state="loading"><p class="muted">Checking your access…</p></div>
+<div class="beta-state" data-state="signed-out" hidden="">
+<h3>Sign in to join the beta</h3>
+<p>We use your sign-in only to know who asked. You can use the same account as in the app.</p>
+<div class="beta-row">
+<button class="btn btn-primary" data-beta="google" type="button">Continue with Google</button>
+</div>
+<div class="beta-or">or get a sign-in link by email</div>
+<form class="beta-form" data-beta="email-form">
+<input aria-label="Email address" autocomplete="email" name="email" placeholder="you@example.com" required="" type="email"/>
+<button class="btn btn-ghost" type="submit">Email me a link</button>
+</form>
+<p class="beta-msg" data-beta="msg" hidden=""></p>
+</div>
+<div class="beta-state" data-state="none" hidden="">
+<h3>Ask to join</h3>
+<p>We’ll use the email you signed in with. You’ll find the download here once you’re approved.</p>
+<form class="beta-row" data-beta="request-form">
+<button class="btn btn-primary" type="submit">Ask for access</button>
+</form>
+</div>
+<div class="beta-state" data-state="pending" hidden="">
+<span class="beta-pill wait">Waiting for approval</span>
+<h3>Thanks, you’re on the list.</h3>
+<p>We’ll look at your request soon. Come back to this page once you’re approved; the download will be right here.</p>
+</div>
+<div class="beta-state" data-state="revoked" hidden="">
+<span class="beta-pill off">Not active</span>
+<h3>Your beta access is switched off.</h3>
+<p>If you think this is a mistake, email <a href="mailto:stockflowapp.help@gmail.com">stockflowapp.help@gmail.com</a>.</p>
+</div>
+<div class="beta-state" data-state="approved" hidden="">
+<span class="beta-pill">You’re a tester</span>
+<h3>Download the test app</h3>
+<p data-beta="build-line">Android only for now.</p>
+<div class="beta-row">
+<button class="btn btn-primary" data-beta="download" type="button">Download for Android</button>
+</div>
+<ol class="beta-steps">
+<li>Open the downloaded file. If Android asks, allow installs from your browser.</li>
+<li>Open StockFlow and sign in with this same account, so the app knows you’re a tester.</li>
+<li>From then on, new versions arrive inside the app. You only come back here when the app asks for a fresh install.</li>
+</ol>
+</div>
+<p class="beta-msg" data-beta="status-msg" hidden=""></p>
+<div class="beta-who" data-beta="who" hidden=""><span data-beta="who-email"></span><button data-beta="signout" type="button">Sign out</button></div>
+</div>
+          <!-- Filled by beta.js from the releases the team publishes. -->
+          <div aria-labelledby="whats-new-title" class="news" hidden="" id="whats-new">
+<h3 id="whats-new-title">What’s new</h3>
+<p>What each test version added and fixed.</p>
+<div data-news="list"></div>
+<button class="news-more" data-news="more" hidden="" type="button">Show older updates</button>
+</div>
         </div>
       </div>
     </section>
 
-    <!-- FAQ -->
-    <section class="section" id="faq">
-      <div class="wrap faq-grid">
-        <div class="head reveal">
-          <span class="eyebrow">FAQ</span>
-          <h2>Good to know.</h2>
+    <section class="sec" id="faq">
+      <div class="wrap faq-in">
+        <div class="rise">
+          <h2>Good to know</h2>
           <p class="lead">Something we didn’t cover? Write to <a href="mailto:stockflowapp.help@gmail.com">stockflowapp.help@gmail.com</a>.</p>
         </div>
         <div class="faq">
-          <details class="glass"><summary>Do I need internet to use StockFlow?</summary><p>No. You can sell, add stock and check your books with no data at all. When you’re connected, StockFlow backs everything up quietly in the background.</p></details>
-          <details class="glass"><summary>Do I need to create an account?</summary><p>No. You can start selling straight away and everything stays on your phone. Add an account when you want backup, sync across phones or staff logins.</p></details>
-          <details class="glass"><summary>What if I lose my phone?</summary><p>If you have an account, sign in on a new phone and your shop comes back: products, sales, customers and debts.</p></details>
-          <details class="glass"><summary>Can my staff use it without seeing everything?</summary><p>Yes. Each staff member unlocks the app with their own PIN, and you choose what they can see and do, for example selling without seeing your profit.</p></details>
-          <details class="glass"><summary>What kinds of businesses is it for?</summary><p>Retail shops and supermarkets, wholesalers who sell by the carton, and distributors with their own network of wholesalers. You pick what you stock, from food and drinks to phones, electronics, clothes and beauty, and StockFlow brings the tools that fit.</p></details>
-          <details class="glass"><summary>What is Flo?</summary><p>Flo is StockFlow’s assistant. It answers questions about your sales, stock and customers, and can record stock, sales and expenses for you when you ask. It comes with Pro Plus and up.</p></details>
-          <details class="glass"><summary>How do I join the beta?</summary><p>Sign in on <a href="#beta">the beta card</a> and ask for access. Once you’re approved, the Android download appears there. Shopflow and Dropflow have their own pages and accounts.</p></details>
-          <details class="glass"><summary>Is my data safe?</summary><p>Your records are sent over encrypted connections and only your business and the staff you invite can see them. Read our <a href="privacy.html">Privacy Policy</a> for the details.</p></details>
+          <details><summary>Do I need internet to use StockFlow?</summary><p>No. You can sell, add stock and check your books with no data at all. When you’re connected, StockFlow backs everything up quietly in the background.</p></details>
+          <details><summary>Do I need to create an account?</summary><p>No. You can start selling straight away and everything stays on your phone. Add an account when you want backup, sync across phones or staff logins.</p></details>
+          <details><summary>What if I lose my phone?</summary><p>If you have an account, sign in on a new phone and your shop comes back: products, sales, customers and debts.</p></details>
+          <details><summary>Can my staff use it without seeing everything?</summary><p>Yes. Each staff member unlocks the app with their own PIN, and you choose what they can see and do, for example selling without seeing your profit.</p></details>
+          <details><summary>What kinds of businesses is it for?</summary><p>Retail shops and supermarkets, wholesalers who sell by the carton, and distributors with their own network of wholesalers. You pick what you stock, from food and drinks to phones, electronics, clothes and beauty, and StockFlow brings the tools that fit.</p></details>
+          <details><summary>What is Flo?</summary><p>Flo is StockFlow’s assistant. It answers questions about your sales, stock and customers, and can record stock, sales and expenses for you when you ask. It comes with Pro Plus and up.</p></details>
+          <details><summary>How do I join the beta?</summary><p>Sign in on <a href="#beta">the beta card</a> and ask for access. Once you’re approved, the Android download appears there. Shopflow and Dropflow have their own pages and accounts.</p></details>
+          <details><summary>Is my data safe?</summary><p>Your records are sent over encrypted connections and only your business and the staff you invite can see them. Read our <a href="privacy.html">Privacy Policy</a> for the details.</p></details>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Closing call and footer -->
-  <div class="close">
-    <div class="crest" aria-hidden="true">
-      <svg class="b"><use href="#wave" fill="rgba(5,80,42,.4)"/></svg>
-      <svg><use href="#wave" fill="#05502A"/></svg>
+  <section class="final" data-nav="dark">
+    <div class="stars"></div>
+    <canvas class="snow" aria-hidden="true"></canvas>
+    <h2>Put your shop in flow</h2>
+    <p class="lead">Be one of the first businesses on StockFlow and help shape what comes next.</p>
+    <div class="acts"><a class="btn btn-light" href="#beta">Join the beta</a><a class="btn btn-ghost" href="mailto:stockflowapp.help@gmail.com">Talk to us</a></div>
+    <div class="road" id="road2" aria-hidden="true"></div>
+  </section>
+  <footer>
+    <div class="wrap">
+      <div><a class="logo" href="#top" aria-label="StockFlow, top of the page"><svg viewBox="28 14 44 72" aria-hidden="true"><g fill="none" stroke-width="11"><path d="M64 38V34Q64 22 52 22H48Q36 22 36 34V38Q36 50 48 50" stroke="currentColor"/><path d="M52 50Q64 50 64 62V66Q64 78 52 78H48Q36 78 36 66V62" stroke="var(--logo,var(--brand))"/></g></svg><svg class="word" viewBox="-10 -790 4620 1030" style="height:24px" aria-hidden="true"><path d="M269 12Q179 12 112.5 -30.5Q46 -73 22 -145L132 -197Q153 -153 189 -128Q225 -103 269 -103Q301 -103 318 -116Q335 -129 335 -152Q335 -164 329 -172.5Q323 -181 311 -188Q299 -195 281 -200L188 -226Q121 -245 85 -287.5Q49 -330 49 -388Q49 -439 75 -477Q101 -515 148 -536.5Q195 -558 256 -558Q336 -558 396.5 -520.5Q457 -483 482 -415L371 -363Q359 -397 327.5 -417.5Q296 -438 256 -438Q227 -438 210.5 -426Q194 -414 194 -393Q194 -382 200 -373Q206 -364 219.5 -357Q233 -350 253 -344L340 -318Q408 -298 444 -257.5Q480 -217 480 -158Q480 -107 453.5 -69Q427 -31 380 -9.5Q333 12 269 12ZM788 6Q689 6 634.5 -47.5Q580 -101 580 -197V-416H488V-546H493Q535 -546 557.5 -567Q580 -588 580 -630V-670H730V-546H858V-416H730V-207Q730 -179 740 -160.5Q750 -142 771 -133Q792 -124 823 -124Q830 -124 839 -125Q848 -126 858 -127V0Q843 2 824 4Q805 6 788 6ZM1172 12Q1091 12 1024.5 -25Q958 -62 918.5 -126.5Q879 -191 879 -273Q879 -356 918.5 -420Q958 -484 1024.5 -521Q1091 -558 1172 -558Q1253 -558 1319 -521Q1385 -484 1424.5 -420Q1464 -356 1464 -273Q1464 -191 1424.5 -126.5Q1385 -62 1319 -25Q1253 12 1172 12ZM1172 -123Q1213 -123 1243.5 -142Q1274 -161 1291.5 -195Q1309 -229 1309 -273Q1309 -317 1291.5 -350.5Q1274 -384 1243.5 -403.5Q1213 -423 1172 -423Q1131 -423 1100 -403.5Q1069 -384 1051.5 -350.5Q1034 -317 1034 -273Q1034 -229 1051.5 -195Q1069 -161 1100 -142Q1131 -123 1172 -123ZM1775 12Q1693 12 1627.5 -25.5Q1562 -63 1523.5 -128Q1485 -193 1485 -274Q1485 -355 1523 -419.5Q1561 -484 1627 -521Q1693 -558 1775 -558Q1836 -558 1888 -537Q1940 -516 1977 -478.5Q2014 -441 2030 -390L1900 -334Q1886 -375 1852.5 -399Q1819 -423 1775 -423Q1736 -423 1705.5 -404Q1675 -385 1657.5 -351Q1640 -317 1640 -273Q1640 -229 1657.5 -195Q1675 -161 1705.5 -142Q1736 -123 1775 -123Q1820 -123 1853 -147Q1886 -171 1900 -212L2030 -155Q2015 -107 1978 -69Q1941 -31 1889 -9.5Q1837 12 1775 12ZM2073 0V-757H2223V-272L2167 -290L2408 -546H2593L2395 -326L2592 0H2422L2257 -277L2344 -299L2177 -117L2223 -204V0Z" fill="currentColor"/><path d="M2680 0V-416H2588V-546H2680V-554Q2680 -619 2705.5 -664Q2731 -709 2779 -733Q2827 -757 2895 -757Q2908 -757 2923 -755.5Q2938 -754 2948 -752V-624Q2938 -626 2930.5 -626.5Q2923 -627 2915 -627Q2873 -627 2851.5 -608.5Q2830 -590 2830 -554V-546H2947V-416H2830V0ZM2979 0V-757H3129V0ZM3465 12Q3384 12 3317.5 -25Q3251 -62 3211.5 -126.5Q3172 -191 3172 -273Q3172 -356 3211.5 -420Q3251 -484 3317.5 -521Q3384 -558 3465 -558Q3546 -558 3612 -521Q3678 -484 3717.5 -420Q3757 -356 3757 -273Q3757 -191 3717.5 -126.5Q3678 -62 3612 -25Q3546 12 3465 12ZM3465 -123Q3506 -123 3536.5 -142Q3567 -161 3584.5 -195Q3602 -229 3602 -273Q3602 -317 3584.5 -350.5Q3567 -384 3536.5 -403.5Q3506 -423 3465 -423Q3424 -423 3393 -403.5Q3362 -384 3344.5 -350.5Q3327 -317 3327 -273Q3327 -229 3344.5 -195Q3362 -161 3393 -142Q3424 -123 3465 -123ZM3944 0 3756 -546H3911L4043 -152L3989 -153L4136 -546H4266L4412 -153L4358 -152L4490 -546H4646L4457 0H4327L4175 -422H4227L4074 0Z" fill="var(--logo,var(--brand))"/></svg></a><p>Stock, sales and books for businesses that move fast.</p></div>
+      <nav aria-label="Footer"><a href="#features">Features</a><a href="#flo">Flo</a><a href="/shopflow/">Shopflow</a><a href="/dropflow/">Dropflow</a><a href="#faq">FAQ</a><a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms of Use</a><a href="/changes.html">What changed</a><a href="mailto:stockflowapp.help@gmail.com">stockflowapp.help@gmail.com</a></nav>
+      <div class="copy"><span>© <span data-year>2026</span> StockFlow</span><span>Made for businesses in Nigeria</span></div>
     </div>
-    <section class="final">
-      <div class="wrap">
-        <h2>Put your shop in flow.</h2>
-        <p>Be one of the first businesses on StockFlow and help shape what comes next.</p>
-        <div class="cta-row">
-          <a class="btn btn-light" href="#beta">Join the beta <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          <a class="btn btn-ghost" href="mailto:stockflowapp.help@gmail.com">Talk to us</a>
-        </div>
-      </div>
-    </section>
+  </footer>
 
-    <footer>
-      <div class="wrap">
-        <div>
-          <a class="logo" href="#top"><svg class="mark"><use href="#mark"/></svg><span>stock<span class="flow">flow</span></span></a>
-          <p style="margin-top:12px;max-width:340px">Stock, sales and books for businesses that move fast.</p>
-        </div>
-        <nav aria-label="Footer">
-          <a href="#features">Features</a>
-          <a href="#flo">Flo</a>
-          <a href="#ecosystem">Shopflow &amp; Dropflow</a>
-          <a href="#faq">FAQ</a>
-          <a href="privacy.html">Privacy Policy</a>
-          <a href="terms.html">Terms of Use</a>
-          <a href="changes.html">What changed</a>
-          <a href="mailto:stockflowapp.help@gmail.com">stockflowapp.help@gmail.com</a>
-        </nav>
-        <div class="copy"><span>© <span id="year">2026</span> StockFlow</span><span>Made for businesses in Nigeria</span></div>
-      </div>
-    </footer>
-  </div>
-
+  <script src="/site.js"></script>
   <script>
     (function () {
-      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      document.getElementById('year').textContent = new Date().getFullYear();
+      var F = Flow, $ = F.$, $$ = F.$$, mix = F.mix, clamp = F.clamp, root = document.documentElement;
+      // The shutter goes up as the page opens: the shop is open.
+      if (!F.reduce) { root.classList.add('shut'); requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.remove('shut'); }); }); }
 
-      // The nav bar firms up once you scroll.
-      var nav = document.getElementById('nav');
-      var onScroll = function () { nav.classList.toggle('scrolled', window.scrollY > 8); };
-      window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
-
-      // A ripple where a button is pressed, like a drop landing on water.
-      document.addEventListener('pointerdown', function (e) {
-        if (reduce) return;
-        var b = e.target.closest && e.target.closest('.btn');
-        if (!b || b.disabled) return;
-        var r = b.getBoundingClientRect(), size = Math.max(r.width, r.height) * 2.2;
-        var s = document.createElement('span');
-        s.className = 'ripple';
-        s.style.cssText = 'width:' + size + 'px;height:' + size + 'px;left:' + (e.clientX - r.left - size / 2) + 'px;top:' + (e.clientY - r.top - size / 2) + 'px';
-        b.appendChild(s);
-        setTimeout(function () { s.remove(); }, 750);
+      var phone = F.Phone($('#phone')), sky = $$('.day .sky'), day = $('#day');
+      var sun = $('.sun'), moon = $('.moon'), stars = $('.day .stars'), road = $('#road'), lights = $('#lights'), lit = $('.lit', lights), bus = $('.danfo'), shadow = $('.shadow'), sleigh = $('.sleigh');
+      var SCREENS = [['morning', '7:40'], ['sell', '10:15'], ['stock', '14:30'], ['credit', '16:20'], ['evening', '17:41'], ['brief', '20:05']];
+      var rows, shop, rw;
+      F.Stage(day, {
+        measure: function (W, H) {
+          rw = road.clientWidth;
+          if (W > 800) {
+            var s = H < 520 ? (H - 92) / 874 : Math.min(H * .8 / 874, W * (H > W ? .4 : .3) / 415), y = 1 - (437 * s + H * .052) / H;
+            //       p  x    y       scale    tilt
+            rows = [[0, .75, y, s, 2, -24, 1], [.7, .71, y - .02, s * 1.03, 0, -7, 0], [2, .71, y - .02, s * 1.03, 0, 6, 0], [3, .71, y - .02, s * 1.03, 0, -6, 0], [4, .71, y - .02, s * 1.06, 0, 5, 0], [5, .71, y - .02, s * 1.03, 0, -8, 0]];
+            shop = W * (H < 520 ? .4 : .285) - rw * .47;
+          } else {
+            var m = Math.min((H - 250) / 874, W * .78 / 415), y2 = 1 - (437 * m + 16) / H, hs = Math.min(W * .86 / 415, .84), b = $('.b0').offsetHeight;
+            rows = [[0, .5, (b + 112 + 437 * hs) / H, hs, 9, 0, 0], [.85, .5, y2, m, 0, 0, 0], [2, .5, y2, m, 0, 7, 0], [3, .5, y2, m, 0, -7, 0], [4, .5, y2, m, 0, 5, 0], [5, .5, y2, m, 0, 0, 0]];
+            shop = W * .5 - rw * .47;
+          }
+        },
+        beat: function (i) { phone.show(SCREENS[i][0], SCREENS[i][1]); day.classList.toggle('late', i > 3); },
+        draw: function (p, n, W, H) {
+          for (var i = 0; i < 6; i++) sky[i].style.opacity = clamp(i === 0 ? 1 : p - i + 1, 0, 1);
+          var night = clamp((p - 3.25) / 1.35, 0, 1), k = (p + .3) / 4.35;
+          F.place(phone.el, W, H, F.pose(rows, p));
+          var q = F.pose(rows, p);
+          shadow.style.transform = 'translate3d(' + (W * q[1]).toFixed(1) + 'px,' + (-H * (1 - q[2]) + 437 * q[3] + 14).toFixed(1) + 'px,0) scale(' + (q[3] * 1.2).toFixed(3) + ')';
+          sun.style.transform = 'translate3d(' + mix(W * .02, W * .98, k).toFixed(1) + 'px,' + (H * (.9 - .74 * Math.sin(Math.PI * clamp(k, 0, 1)))).toFixed(1) + 'px,0)';
+          moon.style.opacity = clamp((p - 4.15) / .5, 0, 1); moon.style.transform = 'translate3d(' + (W * (W > 800 ? .5 : .86)).toFixed(1) + 'px,' + (H * mix(.5, W > 800 ? .2 : .36, night)).toFixed(1) + 'px,0)';
+          stars.style.opacity = clamp((p - 4) / .8, 0, 1); sun.style.opacity = 1 - clamp((p - 3.7) / .5, 0, 1);
+          road.style.filter = night > 0 ? 'brightness(' + mix(1, .46, night).toFixed(3) + ') saturate(' + mix(1, .82, night).toFixed(3) + ')' : '';
+          lit.style.opacity = clamp((p - 3.4) / .9, 0, 1);
+          var shift = 'translate3d(' + (shop - p * W * .012).toFixed(1) + 'px,0,0)';
+          road.style.transform = shift; lights.style.transform = shift;
+          // A danfo goes past twice a day.
+          var b = (p * .9 + .62) % 2; bus.style.transform = 'translate3d(' + mix(rw + 260, -320, b > 1 ? 1 : b).toFixed(1) + 'px,0,0) scaleX(-1)';
+          if (F.Season.on) { var g = clamp((p - 4.05) / .95, 0, 1); sleigh.style.opacity = g > 0 && g < 1 || F.reduce ? 1 : g; sleigh.style.transform = 'translate3d(' + mix(-240, W * (W > 800 ? .42 : .62), g).toFixed(1) + 'px,' + (H * (W > 800 ? .5 - .4 * Math.sin(g * 1.7) : .62 - .33 * Math.sin(g * 1.6))).toFixed(1) + 'px,0) rotate(' + mix(-16, 0, g).toFixed(1) + 'deg)'; }
+        }
       });
 
-      var fmt = function (n) { return Math.round(n).toLocaleString('en-NG'); };
-      function countUp(el, delay) {
-        var target = +el.getAttribute('data-count');
-        if (reduce) { el.textContent = fmt(target); return; }
-        setTimeout(function () {
-          var start = performance.now(), dur = 1600;
-          (function tick(now) {
-            // A frame timestamp can be a hair earlier than `start`, so clamp at 0 as well.
-            var k = Math.max(0, Math.min(1, (now - start) / dur)), e = 1 - Math.pow(1 - k, 3);
-            el.textContent = fmt(target * e);
-            if (k < 1) requestAnimationFrame(tick);
-          })(start);
-        }, delay || 0);
-      }
+      // The closing scene is the same street at night.
+      var r2 = $('#road2'), base = $('#road svg').cloneNode(true); base.setAttribute('class', 'base'); var sh = $('#shutter', base); if (sh) sh.remove();
+      r2.appendChild(base); r2.appendChild(lit.cloneNode(true)).style.opacity = 1; if (F.Season.on) r2.appendChild($('.fairy', lights).cloneNode(true));
 
-      document.querySelectorAll('.hero [data-count]').forEach(function (el) { countUp(el, 900); });
+      // The shelf
+      var shelf = $('#shelf'), push = $$('[data-push]');
+      push.forEach(function (b) { b.addEventListener('click', function () { shelf.scrollBy({ left: +b.getAttribute('data-push') * Math.min(shelf.clientWidth * .8, 660), behavior: F.reduce ? 'auto' : 'smooth' }); }); });
+      shelf.addEventListener('scroll', function () { push[0].disabled = shelf.scrollLeft < 8; push[1].disabled = shelf.scrollLeft > shelf.scrollWidth - shelf.clientWidth - 8; }, { passive: true });
+      $$('.sw').forEach(function (b) { b.addEventListener('click', function () { b.setAttribute('aria-checked', b.getAttribute('aria-checked') !== 'true'); }); });
+      var pick = function (set) { set.forEach(function (b) { b.addEventListener('click', function () { set.forEach(function (o) { o.setAttribute('aria-pressed', o === b); }); }); }); };
+      pick($$('.who button'));
 
-      var ledger = document.getElementById('ledger');
-      var ledgerTotal = ledger.querySelector('[data-count]');
-      var types = document.querySelectorAll('#types > div');
-
-      if (reduce || !('IntersectionObserver' in window)) {
-        // Everything shows in its finished state.
-        document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
-        document.querySelectorAll('[data-play]').forEach(function (el) { el.classList.add('play'); });
-        ledger.classList.add('play');
-        ledgerTotal.textContent = fmt(+ledgerTotal.getAttribute('data-count'));
-        if (types[0]) types[0].classList.add('on');
-        return;
-      }
-
-      // Sections rise in gently, once.
-      var seen = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (!e.isIntersecting) return;
-          e.target.classList.add('in');
-          seen.unobserve(e.target);
-        });
-      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
-      document.querySelectorAll('.reveal').forEach(function (el) { seen.observe(el); });
-
-      // Feature drawings fill once they come into view.
-      var play = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (!e.isIntersecting) return;
-          e.target.classList.add('play');
-          play.unobserve(e.target);
-        });
-      }, { threshold: 0.35 });
-      document.querySelectorAll('[data-play]').forEach(function (el) { play.observe(el); });
-
-      // The sales book writes itself once, then the total counts up.
-      var book = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (!e.isIntersecting) return;
-          ledger.classList.add('play');
-          countUp(ledgerTotal, 3300);
-          book.disconnect();
-        });
-      }, { threshold: 0.4 });
-      book.observe(ledger);
-
-      // Retailer, wholesaler, distributor: one lights up at a time while the card is in view.
-      var k = 0, timer = null;
-      function step() { types.forEach(function (t, i) { t.classList.toggle('on', i === k); }); k = (k + 1) % types.length; }
-      new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (e.isIntersecting && !timer) { step(); timer = setInterval(step, 2400); }
-          else if (!e.isIntersecting && timer) { clearInterval(timer); timer = null; }
-        });
-      }, { threshold: 0.3 }).observe(document.getElementById('types'));
+      // Ask Flo: the same three questions, answered from Mama Ada's day.
+      var A = ['Two people. Mr. Bello owes ₦24,000 and is 2 days late. Chioma’s Kitchen owes ₦8,500, due in 5 days.', 'You made ₦184,500 from 12 sales, up 16% on yesterday. Profit is ₦25,582. Rice 50kg brought in the most.', 'Done. Coca-Cola 50cl went from 96 to 120 pieces. Tap Undo if that’s not right.'], asks = $$('#asks button'), chat = $('#chat'), wait = 0;
+      pick(asks);
+      asks.forEach(function (b, i) { b.addEventListener('click', function () {
+        clearTimeout(wait); chat.innerHTML = '<p class="me"></p><p class="it">…</p>'; chat.firstChild.textContent = b.textContent;
+        wait = setTimeout(function () { chat.lastChild.textContent = A[i]; }, F.reduce ? 0 : 650);
+      }); });
     })();
   </script>
   <script>
@@ -1417,6 +812,6 @@
   <!-- Beta sign-in and download. The key in beta.js is Supabase's public (publishable) key; row security
        and the beta-download function decide who gets what. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" defer></script>
-  <script defer src="beta.js"></script>
+  <script defer src="/beta.js"></script>
 </body>
 </html>
