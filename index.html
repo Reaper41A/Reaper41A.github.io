@@ -19,7 +19,7 @@
     /* A day at the shop */
     .day { height: 720vh; background: #2b3331; }
     .sky, .stars { position: absolute; inset: 0; }
-    .sky { opacity: 0; will-change: opacity; }
+    .sky { opacity: 0; }
     .k0 { background: linear-gradient(#9CC9E2 0%, #F3DCC4 52%, #FFC79A 78%); opacity: 1; }
     .k1 { background: linear-gradient(#8FD0EE 0%, #D9F0F2 58%, #FBF3DD 84%); }
     .k2 { background: linear-gradient(#6FC0EA 0%, #C6E9F3 60%, #F1F6E7 86%); }
@@ -409,10 +409,15 @@
         },
         beat: function (i) { phone.show(SCREENS[i][0], SCREENS[i][1]); day.classList.toggle('late', i > 3); },
         draw: function (p, n, W, H) {
-          for (var i = 0; i < 6; i++) sky[i].style.opacity = clamp(i === 0 ? 1 : p - i + 1, 0, 1);
+          // Only blend the two skies around the current time of day.
+          var hour = Math.floor(p);
+          for (var i = 0; i < sky.length; i++) {
+            var opacity = i === hour ? 1 : i === hour + 1 ? p - hour : 0;
+            if (sky[i]._alpha !== opacity) sky[i].style.opacity = sky[i]._alpha = opacity;
+          }
           var night = clamp((p - 3.25) / 1.35, 0, 1), k = (p + .3) / 4.35;
-          F.place(phone.el, W, H, F.pose(rows, p));
           var q = F.pose(rows, p);
+          F.place(phone.el, W, H, q);
           shadow.style.transform = 'translate3d(' + (W * q[1]).toFixed(1) + 'px,' + (-H * (1 - q[2]) + 437 * q[3] + 14).toFixed(1) + 'px,0) scale(' + (q[3] * 1.2).toFixed(3) + ')';
           sun.style.transform = 'translate3d(' + mix(W * .02, W * .98, k).toFixed(1) + 'px,' + (H * (.9 - .74 * Math.sin(Math.PI * clamp(k, 0, 1)))).toFixed(1) + 'px,0)';
           moon.style.opacity = clamp((p - 4.15) / .5, 0, 1); moon.style.transform = 'translate3d(' + (W * (W > 800 ? .5 : .86)).toFixed(1) + 'px,' + (H * mix(.5, W > 800 ? .2 : .36, night)).toFixed(1) + 'px,0)';
@@ -531,7 +536,7 @@
         "}"
       ].join('\n');
       // CPU port of the liquid-metal shader (idle look), used where WebGL is missing. Draws one still frame.
-      function floCpu(W, H, o) {
+      function floCpu(W, H, o, out, first, end) {
         var C = [[0.25, 0.95, 0.45], [0.2, 0.6, 1.0], [1.0, 0.25, 0.55], [1.0, 0.62, 0.15]];
         var t = o.t, ph = o.ph, R = o.R, ang0 = o.ang, amp = 0.1, flame = 0.22, en = 0.9, halo = 0.22, light = 1;
         function G(x) { return Math.exp(-x * x); }
@@ -545,9 +550,9 @@
           return mix3(C[3], C[0], ss(3, 4, x));
         }
         function wave(x) { return (Math.sin(x * 2.3 + ph) * 0.55 + Math.sin(x * 3.9 - ph * 1.37 + 1.3) * 0.3 + Math.sin(x * 7.3 + ph * 2.3 + 0.7) * 0.15) * amp; }
-        var out = new Uint8ClampedArray(W * H * 4), S = Math.min(W, H), px = 2 / (S * R);
+        var S = Math.min(W, H), px = 2 / (S * R);
         var ca = Math.cos(ang0), sa = Math.sin(ang0);
-        for (var j = 0; j < H; j++) for (var i = 0; i < W; i++) {
+        for (var j = first; j < end; j++) for (var i = 0; i < W; i++) {
           var ux = (i + 0.5 - 0.5 * W) / (0.5 * S), uy = -(j + 0.5 - 0.5 * H) / (0.5 * S);
           var p0 = ux / R, p1 = uy / R, r = Math.hypot(p0, p1), ang = Math.atan2(uy, ux);
           var hp = pal(ang / 6.2832 + t * 0.05), hg = G((r - 1) / 0.16) * halo * 0.45;
@@ -589,21 +594,29 @@
           for (c = 0; c < 3; c++) { var pm = col[c] * inA + g[c] * (1 - inA); out[idx + c] = A > 0 ? pm / A * 255 : 0; }
           out[idx + 3] = A * 255;
         }
-        return out;
       }
-      // Without WebGL, draw one still frame of the same shader on the CPU.
+      // Without WebGL, paint a still in short slices so the fallback doesn't stall scrolling.
       var drawGL = null;
       function still() {
         var c = document.createElement('canvas');
         canvas.replaceWith(c); canvas = c;
-        setTimeout(function () {
-          var k = Math.min(window.devicePixelRatio || 1, 1.5), W = Math.round(c.clientWidth * k) || 400;
-          c.width = W; c.height = W;
-          var ctx = c.getContext('2d');
-          if (!ctx) return;
-          ctx.putImageData(new ImageData(floCpu(W, W, { t: 12, ph: 3, R: 0.66, ang: 0.01 }), W, W), 0, 0);
+        var W = Math.min(360, Math.round(c.clientWidth * (devicePixelRatio || 1)) || 360);
+        c.width = c.height = W;
+        var ctx = c.getContext('2d');
+        if (!ctx) return;
+        var img = ctx.createImageData(W, W), row = 0;
+        function paint() {
+          var until = performance.now() + 5;
+          do {
+            var end = Math.min(row + 4, W);
+            floCpu(W, W, { t: 12, ph: 3, R: .66, ang: .01 }, img.data, row, end);
+            row = end;
+          } while (row < W && performance.now() < until);
+          if (row < W) return Flow.idle(paint);
+          ctx.putImageData(img, 0, 0);
           face.classList.add('gl');
-        }, 300);
+        }
+        Flow.idle(paint);
       }
 
       // The app's idle look and how its liquid moves (LOOKS.idle).
@@ -637,7 +650,7 @@
         gl.uniform1f(U.u_dpr, 1); gl.uniform1f(U.u_lv, 0); gl.uniform1f(U.u_fill, 0); gl.uniform1f(U.u_sat, 1);
         gl.uniform1f(U.u_warm, 0); gl.uniform1f(U.u_en, L.en); gl.uniform1f(U.u_light, 1); gl.uniform1f(U.u_chop, 0);
         function fit() {
-          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          var dpr = Math.min(window.devicePixelRatio || 1, 2, 560 / canvas.clientWidth);
           var w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
           if (w && h && (canvas.width !== w || canvas.height !== h)) { canvas.width = w; canvas.height = h; }
           gl.viewport(0, 0, canvas.width, canvas.height);
@@ -770,19 +783,26 @@
       })();
 
       var on = false, last = 0, raf = 0, prevY = null, prevX = null, vX = 0, vY = 0, greeted = false;
+      var holder = face.parentNode;
       function frame(now) {
+        // The idle liquid needs fewer frames than a hop or pointer interaction.
+        if (!on) { raf = 0; return; }
+        if (last && now - last < (happy > .1 || now < pointerUntil ? 15 : 30)) {
+          raf = requestAnimationFrame(frame); return;
+        }
         var dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
         last = now;
         if (dt > 0) {
-          var size = face.clientWidth;
+          var b = holder.getBoundingClientRect(), size = b.width;
           var x = gx.step(dt), y = gy.step(dt), tl = tilt.step(dt), hp = hop.step(dt);
           happy *= Math.exp(-dt / 1.1);
           var rot = tl + x * 4;
-          face.style.transform = 'translate(' + (x * size * 0.05).toFixed(2) + 'px,' + (y * size * 0.04 + hp).toFixed(2) + 'px) rotate(' + rot.toFixed(2) + 'deg)';
+          var dx = x * size * .05, dy = y * size * .04 + hp;
+          face.style.transform = 'translate(' + dx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px) rotate(' + rot.toFixed(2) + 'deg)';
           eyes.style.transform = 'translate(' + (x * size * 0.12).toFixed(2) + 'px,' + (y * size * 0.09).toFixed(2) + 'px)';
           eyes.style.setProperty('--sq', (1 - 0.4 * Math.min(1, happy * 1.4)).toFixed(3));
           // How fast Flo is moving on screen (scrolling and hops), turned into a push on the liquid.
-          var b = face.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+          var cx = b.left + b.width / 2 + dx, cy = b.top + b.height / 2 + dy;
           var ax = 0, ay = 0;
           if (prevY !== null) {
             var nvX = (cx - prevX) / dt, nvY = (cy - prevY) / dt, kv = 1 - Math.exp(-dt / 0.05);

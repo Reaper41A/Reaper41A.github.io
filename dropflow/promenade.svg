@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 290">
+  <defs>
+    <g id="palm" fill="#1E123E">
+      <path d="M-13 0Q18-120-8-214Q-1-224 5-214Q27-103 10 0Z"/>
+      <path id="frond" d="M-2-211q66-60 132 8l-33-12 6-8-16 5-20-3 5-8-13 7q-27-2-61 11"/>
+      <use href="#frond" transform="translate(0 -211) rotate(33) scale(.88) translate(0 211)"/>
+      <use href="#frond" transform="translate(0 -211) rotate(67) scale(.65) translate(0 211)"/>
+      <use href="#frond" transform="translate(0 -211) rotate(-29) scale(.74) translate(0 211)"/>
+      <use href="#frond" transform="scale(-1 1)"/>
+      <use href="#frond" transform="translate(0 -211) rotate(-35) scale(-.8 .8) translate(0 211)"/>
+      <use href="#frond" transform="translate(0 -211) rotate(-69) scale(-.63 .63) translate(0 211)"/>
+    </g>
+    <pattern id="rail" width="80" height="52" patternUnits="userSpaceOnUse">
+      <path d="M0 0h7v52H0z" fill="#1E123E"/><path d="M7 0h2v52H7z" fill="#9366BC"/>
+    </pattern>
+  </defs>
+  <path fill="url(#rail)" d="M0 244h1100v46H0z"/>
+  <path stroke="#1E123E" stroke-width="9" d="M0 245h1100M0 285h1100"/>
+  <path stroke="#C493D7" stroke-width="2" d="M0 241h1100"/>
+  <use href="#palm" transform="translate(145 290) scale(.92)"/>
+  <use href="#palm" transform="translate(672 290) scale(.6)"/>
+  <path fill="#1E123E" d="M0 290v-18q21-18 46-4 27-27 51-5 38-40 59-6 28-15 44 11 38-14 65 22zm562 0q32-39 58-22 18-26 41-10 56-33 91 32z"/>
+</svg>
