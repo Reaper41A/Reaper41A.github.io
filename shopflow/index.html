@@ -366,7 +366,7 @@
           sheet(o.getContext('2d', { alpha: false }), d, ready, paint); if (hand) hand.transferFromImageBitmap(o.transferToImageBitmap()); land.style.cssText = css;
         };
         if (!painter) return here();
-        painter.onmessage = function (e) { if (e.data.n === turn) { hand.transferFromImageBitmap(e.data.b); land.style.cssText = css; } };
+        painter.onmessage = function (e) { if (e.data.n === turn) { hand.transferFromImageBitmap(e.data.b); land.style.cssText = css; } else e.data.b.close(); };
         painter.onerror = function () { painter = null; here(); };
         painter.postMessage(d);
       }
@@ -377,7 +377,7 @@
         M.trees.sort(function (a, b) { return a[1] - b[1]; });
         M.len = [0]; for (var i = 1; i < M.route.length; i++) M.len.push(M.len[i - 1] + Math.hypot(M.route[i][0] - M.route[i - 1][0], M.route[i][1] - M.route[i - 1][1]));
         survey(); draw(now);
-        new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { o.disconnect(); night(); addEventListener('resize', night); } }, { rootMargin: '600px' }).observe($('#town'));
+        F.near($('#town'), function () { new ResizeObserver(night).observe($('#town')); }, '600px');
       });
       function night() {
         var t = $('#town'), w = t.clientWidth, h = t.clientHeight, d = Math.min(devicePixelRatio || 1, 1.5), c = t.getContext('2d'), z = Math.max(w / 2300, .52);
@@ -400,7 +400,9 @@
         for (var p = 0; p <= 6; p += .05) { var q = F.pose(cam, p); zm = Math.max(zm, q[3]); [[0, 0], [VW, 0], [0, H], [VW, H]].forEach(function (c) { var m = under(q, c[0], c[1]); x0 = Math.min(x0, m[0]); x1 = Math.max(x1, m[0]); y0 = Math.min(y0, m[1]); y1 = Math.max(y1, m[1]); }); }
         x0 = Math.floor(Math.max(-1200, x0)) - 8; y0 = Math.floor(Math.max(-900, y0)) - 8; x1 = Math.ceil(Math.min(4600, x1)) + 8; y1 = Math.ceil(Math.min(2560, y1)) + 8;
         var w = x1 - x0, h = y1 - y0;
-        S0 = Math.min(zm * dpr, 4096 / w, 4096 / h, Math.sqrt((big ? 14e6 : 9e6) / (w * h)));
+        // A single map sheet is retained for the whole visit. Bound its pixel cost on high-DPI screens.
+        var pixels = big ? 8e6 : 5e6;
+        S0 = Math.min(zm * dpr, 4096 / w, 4096 / h, Math.sqrt(pixels / (w * h)));
         var fit = function (c, x, y, w, h) { c.width = Math.round(w * S0); c.height = Math.round(h * S0); c.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px'; };
         paintLand(x0, y0, w, h);
         // The route has its own small sheet on top, because it grows as you scroll.
@@ -426,12 +428,16 @@
         ground.style.transform = 'translate3d(' + ox.toFixed(1) + 'px,' + oy.toFixed(1) + 'px,0) perspective(1500px) rotateX(' + q[4].toFixed(2) + 'deg) rotate(' + q[5].toFixed(2) + 'deg) scale(' + z.toFixed(4) + ') translate(' + (-q[1]).toFixed(1) + 'px,' + (-q[2]).toFixed(1) + 'px)';
         set(haze, 'opacity', clamp(q[4] / 42, 0, 1).toFixed(3));
         set(wash, 'opacity', clamp(1 - p * 1.6, 0, 1).toFixed(3));
+        // Update stacking only when two pins actually trade places.
+        var order = [];
         // Pins stand up on the tilted map.
         var C = Math.cos(tilt), S = Math.sin(tilt), cr = Math.cos(rot), sr = Math.sin(rot);
         var floor = big ? 0 : (heroB + 178) * clamp(1 - p * 1.5, 0, 1) - 200 * clamp(p * 1.5, 0, 1); // On a phone, pins stay clear of the headline and buttons.
-        var put = function (el, x, y) { x = (x - q[1]) * z; y = (y - q[2]) * z; var X = x * cr - y * sr, Y = x * sr + y * cr, k = 1500 / (1500 - Y * S); el.style.transform = 'translate3d(' + (ox + X * k).toFixed(1) + 'px,' + (oy + Y * C * k).toFixed(1) + 'px,0) scale(' + clamp(k, .6, 1.25).toFixed(3) + ')'; set(el, 'zIndex', Math.round(Y) + 5000); if (el !== pins.ride && !big) set(el, 'opacity', clamp((oy + Y * C * k - floor) / 24, 0, 1).toFixed(2)); };
+        var put = function (el, x, y) { x = (x - q[1]) * z; y = (y - q[2]) * z; var X = x * cr - y * sr, Y = x * sr + y * cr, k = 1500 / (1500 - Y * S); el.style.transform = 'translate3d(' + (ox + X * k).toFixed(1) + 'px,' + (oy + Y * C * k).toFixed(1) + 'px,0) scale(' + clamp(k, .6, 1.25).toFixed(3) + ')'; el._depth = Y; order.push(el); if (el !== pins.ride && !big) set(el, 'opacity', clamp((oy + Y * C * k - floor) / 24, 0, 1).toFixed(2)); };
         for (var k in M.places) put(pins[k], M.places[k][0], M.places[k][1]);
         var r = at(total * go); put(pins.ride, r[0], r[1]); set(pins.ride, 'opacity', clamp((p - 3.9) / .25, 0, 1).toFixed(2));
+        order.sort(function (a, b) { return a._depth - b._depth; });
+        order.forEach(function (el, i) { set(el, 'zIndex', i + 1); });
       }
 
       F.Stage($('#walk'), {

@@ -1,5 +1,5 @@
 /* Shared by the three app pages: the season, the pinned scenes, the app previews and small behaviours.
-   No libraries. Scenes only write transform and opacity, and only run while they are on screen. */
+   No libraries. Scene motion follows the current scroll position while a stage is visible. */
 (function () {
   'use strict';
   var html = document.documentElement;
@@ -43,8 +43,7 @@
   /* ---- App previews: the apps' real screens, copied from the running apps into /previews. ---- */
   function Phone(el) {
     var view = $('.view', el), bar = $('.sbar', el), clock = $('.sbar span', el);
-    var want = null, screens = {}, waiting = [];
-    function add(s) { waiting.splice(waiting.indexOf(s), 1); screens[s.getAttribute('data-screen')] = s; view.appendChild(s); }
+    var want = null, screens = {};
     var file = el.getAttribute('data-preview');
     if (file === 'stock' && Season.on) file = 'stock-xmas';
     var html = fetch('/previews/' + file + '.html').then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); });
@@ -56,68 +55,69 @@
         var w = document.createTreeWalker(t.content, 4), n;
         while ((n = w.nextNode())) if (n.nodeValue === '10 days to Christmas') n.nodeValue = Season.greeting;
       }
-      // The screen on show goes in first. The rest follow one at a time, while the page is idle.
-      waiting = list;
+      // Leave unseen previews in the inert template until a beat actually needs them.
+      list.forEach(function (s) { screens[s.getAttribute('data-screen')] = s; });
       if (want) api.show(want.name, want.time, want.light);
-      (function next() { if (waiting.length) idle(function () { if (waiting.length) add(waiting[0]); next(); }); })();
     }).catch(function () { /* The frame stays; the words beside it still tell the story. */ });
     var api = {
       el: el,
       show: function (name, time, light) {
-        if (want && want.name === name && screens[name] && screens[name].classList.contains('on')) return;
+        var next = screens[name];
         want = { name: name, time: time, light: light };
-        if (time) clock.textContent = time;
+        if (time && clock.textContent !== time) clock.textContent = time;
         bar.classList.toggle('light', !!light);
-        // Scrolled here before its turn came: add it now.
-        waiting.slice().forEach(function (s) { if (s.getAttribute('data-screen') === name) add(s); });
-        for (var k in screens) screens[k].classList.toggle('on', k === name);
+        if (!next || next.parentNode === view) return;
+        // Only one screen participates in style and layout, also when scrolling back.
+        next.classList.add('on');
+        view.replaceChildren(next);
       }
     };
     return api;
   }
 
-  /* ---- A pinned scene. `p` runs from 0 to the number of beats as you scroll, and glides to a stop. ---- */
+  /* ---- A pinned scene. Scroll is the clock, even when a swipe skips several beats. ---- */
   function Stage(root, opt) {
-    var pin = $('.pin', root), beats = $$('.beat', root), n = beats.length - 1;
-    var cur = null, target = 0, last = 0, raf = 0, seen = false, at = -1, W = 0, H = 0, top = 0, span = 1;
+    var pin = $('.pin', root), ui = $('.pin-ui', root), beats = $$('.beat', root), n = beats.length - 1;
+    var W, H, top, span, seen = false, raf = 0, at = -1, last = -1;
     function measure() {
-      W = pin.clientWidth; H = $('.pin-ui', root).clientHeight;
-      var r = root.getBoundingClientRect(); top = r.top + scrollY; span = Math.max(1, r.height - pin.offsetHeight);
+      W = pin.clientWidth; H = ui.clientHeight;
+      var r = root.getBoundingClientRect();
+      top = r.top + scrollY; span = Math.max(1, r.height - pin.offsetHeight);
       if (opt.measure) opt.measure(W, H);
-      read(); cur = target; draw(0);
+      last = -1;
+      draw();
     }
-    function read() { target = clamp((scrollY - top) / span, 0, 1) * n; }
-    function draw(dt) {
-      var p = cur;
-      for (var i = 0; i <= n; i++) {
-        var d = p - i, a = Math.abs(d), o = clamp((.44 - a) / .16, 0, 1);
-        if (i === 0 && d < 0) o = 1;
-        if (i === n && d > 0) o = 1;
-        var b = beats[i], on = o > 0;
-        if (on !== b._on) { b._on = on; b.classList.toggle('on', on); }
-        if (on) { b.style.opacity = o; b.style.transform = reduce ? '' : 'translate3d(0,' + (d * -90).toFixed(1) + 'px,0)'; }
+    function draw() {
+      var p = clamp((scrollY - top) / span, 0, 1) * n, now = Math.round(p);
+      // Use still poses for reduced motion, with the same screens and captions.
+      if (reduce) p = now;
+      if (p === last) return;
+      last = p;
+      var b = beats[now];
+      if (now !== at) {
+        if (at >= 0) beats[at].classList.remove('on');
+        b.classList.add('on');
+        at = now;
+        if (opt.beat) opt.beat(now, b);
       }
-      var now = Math.round(p);
-      if (now !== at) { at = now; if (opt.beat) opt.beat(now, beats[now]); }
-      opt.draw(p, n, W, H, dt);
+      // Keep a readable caption even when scrolling stops exactly between beats.
+      var d = p - now;
+      b.style.opacity = 1 - .45 * ease(clamp((Math.abs(d) - .32) / .18, 0, 1));
+      if (!reduce) b.style.transform = 'translate3d(0,' + (d * -44).toFixed(1) + 'px,0)';
+      opt.draw(p, n, W, H);
     }
-    function tick(t) {
-      raf = 0;
-      var dt = Math.min(64, t - (last || t)); last = t;
-      var gap = target - cur;
-      cur = reduce || Math.abs(gap) < .0006 ? target : cur + gap * (1 - Math.exp(-dt / 110));
-      draw(dt);
-      if (seen && (opt.alive || Math.abs(target - cur) > .0006)) raf = requestAnimationFrame(tick); else last = 0;
-    }
-    function wake() { if (!raf && seen) raf = requestAnimationFrame(tick); }
-    addEventListener('scroll', function () { if (!seen) return; read(); wake(); }, { passive: true });
-    var rw = 0;
-    addEventListener('resize', function () { if (innerWidth === rw && 'ontouchstart' in window) return; rw = innerWidth; measure(); });
-    rw = innerWidth;
-    new IntersectionObserver(function (e) { seen = e[0].isIntersecting; if (seen) { read(); wake(); } }).observe(root);
+    function frame() { raf = 0; if (seen) draw(); }
+    function wake() { if (seen && !raf) raf = requestAnimationFrame(frame); }
+    addEventListener('scroll', wake, { passive: true });
+    // Observe the actual viewport units, so mobile browser chrome doesn't force a relayout.
+    var size = new ResizeObserver(measure);
+    size.observe(ui); size.observe(root);
+    new IntersectionObserver(function (entries) {
+      seen = entries[entries.length - 1].isIntersecting;
+      wake();
+    }).observe(pin);
     measure();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
-    addEventListener('load', measure);
+    if (document.fonts) document.fonts.ready.then(measure);
   }
   /* Reads a pose from a list of [p, x, y, s, rx, ry, rz] rows. */
   function pose(rows, p) {
@@ -134,8 +134,8 @@
     if (gx !== el._gx) { el._gx = gx; g.style.transform = 'translate3d(' + gx + '%,0,0)'; }
   }
 
-  /* ---- Snow (gold at New Year). One small canvas per scene, at 1x, only while in view.
-     It is drawn in a worker where the browser can, so falling snow never competes with scrolling. ---- */
+  /* ---- Snow (gold at New Year). One pixel-budgeted canvas per visible scene.
+     Use a worker for the animation where available. ---- */
   function flakes(x, gold) {
     var f = [], W = 0, H = 0, on = false, last = 0, raf = 0;
     function go(t) {
@@ -151,7 +151,16 @@
       }
     }
     return {
-      size: function (w, h) { W = x.canvas.width = w; H = x.canvas.height = h; f = []; for (var i = Math.min(90, Math.round(W * H / 11000)); i--;) f.push({ x: Math.random() * W, y: Math.random() * H, z: .35 + Math.random() * .65, w: Math.random() * 6.3 }); },
+      size: function (w, h) {
+        // Keep positions in CSS pixels, even when a large display uses a smaller bitmap.
+        var scale = Math.min(1, Math.sqrt(480000 / (w * h)));
+        x.canvas.width = Math.round(w * scale); x.canvas.height = Math.round(h * scale);
+        x.setTransform(x.canvas.width / w, 0, 0, x.canvas.height / h, 0, 0);
+        W = w; H = h; f = [];
+        for (var i = Math.min(90, Math.round(W * H / 11000)); i--;) {
+          f.push({ x: Math.random() * W, y: Math.random() * H, z: .35 + Math.random() * .65, w: Math.random() * 6.3 });
+        }
+      },
       run: function (v) { on = v; if (on && !raf) { last = 0; raf = requestAnimationFrame(go); } }
     };
   }
@@ -175,11 +184,14 @@
       if (!a || !b || a === w && Math.abs(b - h) < 120) return;
       w = a; h = b; if (api) api.size(w, h);
     }).observe(c);
-    new IntersectionObserver(function (e) {
-      var v = e[e.length - 1].isIntersecting;
-      if (v && !api) { api = start(); if (w) api.size(w, h); }
-      if (api) api.run(v);
-    }).observe(c);
+    var visible = false;
+    function sync() {
+      var active = visible && !document.hidden;
+      if (active && !api) { api = start(); if (w) api.size(w, h); }
+      if (api) api.run(active);
+    }
+    new IntersectionObserver(function (e) { visible = e[e.length - 1].isIntersecting; sync(); }).observe(c);
+    document.addEventListener('visibilitychange', sync);
   }
 
   /* ---- Small things ---- */
@@ -203,7 +215,14 @@
     var dio = new IntersectionObserver(function (es) { es.forEach(function (e) { var i = dark.indexOf(e.target); if (e.isIntersecting && i < 0) dark.push(e.target); else if (!e.isIntersecting && i > -1) dark.splice(i, 1); }); tone(); }, { rootMargin: '-44px 0px ' + (45 - innerHeight) + 'px 0px' });
     $$('[data-nav]').forEach(function (e) { dio.observe(e); });
     // The parcel moves along the order as the section passes by.
-    $$('.order').forEach(function (o) { follow(o, function (k) { o.style.setProperty('--k', reduce ? 1 : k.toFixed(3)); }, .82, .34); });
+    $$('.order').forEach(function (o) {
+      var line = $('.parcel-line', o), parcel = $('.pc', o);
+      follow(o, function (k) {
+        var progress = reduce ? 1 : k.toFixed(3);
+        line.style.setProperty('--k', progress);
+        parcel.style.setProperty('--k', progress);
+      }, .82, .34);
+    });
     // Smooth jumps to a section, unless motion is turned down.
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return;

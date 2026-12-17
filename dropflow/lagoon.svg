@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320">
+  <defs>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#A966B2"/><stop offset=".29" stop-color="#623DA0"/><stop offset="1" stop-color="#2A1B61"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".6" y2="1">
+      <stop stop-color="#7652B9"/><stop offset=".6" stop-color="#493183"/><stop offset="1" stop-color="#302163"/>
+    </linearGradient>
+    <pattern id="lit" width="50" height="51" patternUnits="userSpaceOnUse">
+      <path fill="#D8BDFF" d="M2 2h7v6H2zM15 2h7v6h-7zM28 16h7v6h-7zM2 32h7v6H2zM39 32h7v6h-7z" opacity=".57"/>
+      <path fill="#FFD082" d="M15 16h7v6h-7zM28 2h7v6h-7zM28 32h7v6h-7zM39 16h7v6h-7z"/>
+    </pattern>
+    <g id="tower">
+      <path d="M0 0h62v157H0z" fill="#362365"/><path d="M62 0l25 13v144H62z" fill="#251952"/>
+      <path d="M6 7h50v145H6z" fill="url(#lit)"/><path d="M0 0h62" stroke="#B384D8" stroke-width="4"/>
+      <path d="M8 0v-8h25v8" fill="#362365"/>
+    </g>
+    <g id="arc">
+      <path d="M0 32L-249 205M0 46L-213 205M0 61L-177 205M0 76L-141 205M0 91L-105 205M0 106L-69 205M0 121L-33 205" stroke="#FBC0BC" stroke-width="2" opacity=".83"/>
+      <path d="M0 27L-11 206" stroke="#35205B" stroke-width="8"/>
+      <path d="M-8 204L0 27" stroke="#FFC996" stroke-width="3"/>
+    </g>
+    <path id="glimmer" d="M-16 0h28m-20 6h28m-46 7h33m-14 8h22m-32 10h16m2 9h22m-39 12h23m-6 12h12" stroke-width="3" stroke-linecap="round"/>
+    <pattern id="rail" width="130" height="68" patternUnits="userSpaceOnUse">
+      <path d="M0 0h15v68H0z" fill="#362258"/>
+      <path d="M4 0h4v68H4z" fill="#B978AC"/>
+    </pattern>
+  </defs>
+  <!-- Skyline across the lagoon -->
+  <path fill="url(#glass)" d="M0 137h46V97h34v24h64V51h35v15h26v90h64v-39h23v-11h18v69h62v-40h37v14h64v-16h57v-29h31v47h33v-36h32v40h52v-18h52v-29h31v8h23v61h53v-42h70v19h30v-24h25v51h53v-22h62v-28h23v-11h23v44h58v-35h60v-25h44v40h30V92h66v20h50v123H0z"/>
+  <use href="#tower" x="8" y="72"/><use href="#tower" x="117" y="123"/>
+  <use href="#tower" x="393" y="111"/><use href="#tower" x="472" y="80"/>
+  <use href="#tower" x="564" y="135"/><use href="#tower" x="1150" y="133"/>
+  <use href="#tower" x="1226" y="74"/><use href="#tower" x="1330" y="46"/>
+  <path fill="#26184F" d="M225 237V102l60-44v179zm99 0V121h94v116zm351 0v-54h474v54z"/>
+  <path d="M236 109l37-27v127h-37zm98 26h64v71h-64zm350 60h465v30H684z" fill="url(#lit)"/>
+  <!-- Cable stays, deck, streetlights and ripples -->
+  <g transform="translate(914)" fill="none">
+    <use href="#arc"/><use href="#arc" transform="scale(-1 1)"/>
+    <path d="M0 8v29" stroke="#392253" stroke-width="8"/><circle cy="8" r="4" fill="#FF9079"/>
+  </g>
+  <path d="M0 204H1440v12H0z" fill="#201641"/>
+  <path d="M0 205H1440" stroke="#FFA765" stroke-width="5"/>
+  <path d="M0 201H1440" stroke="#FFF2B9" stroke-dasharray="4 18" stroke-linecap="round" stroke-width="4"/>
+  <path fill="url(#rail)" d="M0 215h1440v22H0z"/>
+  <path fill="url(#water)" d="M0 231h1440v89H0z"/>
+  <path stroke="#FFC48E" stroke-width="3" stroke-dasharray="19 7 43 8 6 26" d="M0 232h1440"/>
+  <g stroke="#FFD184" opacity=".7">
+    <use href="#glimmer" x="66" y="237"/><use href="#glimmer" x="294" y="240"/>
+    <use href="#glimmer" x="531" y="239"/><use href="#glimmer" x="749" y="242"/>
+    <use href="#glimmer" x="914" y="237"/><use href="#glimmer" x="1147" y="235"/>
+    <use href="#glimmer" x="1298" y="238"/>
+  </g>
+  <g stroke="#EDD3FF" opacity=".5">
+    <use href="#glimmer" x="166" y="242"/><use href="#glimmer" x="427" y="247"/>
+    <use href="#glimmer" x="863" y="238"/><use href="#glimmer" x="994" y="241"/>
+    <use href="#glimmer" x="1357" y="236"/>
+  </g>
+</svg>
