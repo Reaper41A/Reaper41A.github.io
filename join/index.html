@@ -6,57 +6,22 @@
   <meta name="robots" content="noindex">
   <meta name="referrer" content="no-referrer">
   <title>Join your team · StockFlow</title>
-  <style>
-    @font-face { font-family: "Bricolage Grotesque"; src: url("/fonts/bricolage-grotesque.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
-    /* Same glass and water as the homepage, in StockFlow green. Follows the phone's light or dark setting. */
-    :root { color-scheme: light dark; --ink: #0B1F15; --sub: #3D5146; --bg: #E9F5EE; --green: #0B9D4F; --green-ink: #087A3D; --red: #B3261E;
-      --glass: linear-gradient(140deg, rgba(255,255,255,.8), rgba(255,255,255,.52)); --glass-edge: rgba(255,255,255,.85); --field: rgba(255,255,255,.72); --line: rgba(11,31,21,.12);
-      --lift: 0 1px 0 rgba(255,255,255,.9) inset, 0 24px 60px -30px rgba(6,60,33,.38), 0 2px 6px -2px rgba(6,60,33,.08);
-      --pool-a: #9FE6BE; --pool-b: #C9F2DC; --pool-top: #F6FCF8; --pool-end: #DDF0E5;
-      --display: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    @media (prefers-color-scheme: dark) { :root { --ink: #E9F3ED; --sub: #9DB2A5; --bg: #07170F; --green: #22C46E; --green-ink: #5BDC97; --red: #F2B8B5;
-      --glass: linear-gradient(140deg, rgba(30,52,40,.72), rgba(16,34,25,.5)); --glass-edge: rgba(255,255,255,.1); --field: rgba(0,0,0,.25); --line: rgba(255,255,255,.14);
-      --lift: 0 1px 0 rgba(255,255,255,.06) inset, 0 24px 60px -30px rgba(0,0,0,.7);
-      --pool-a: #0F6B3C; --pool-b: #0A4429; --pool-top: #0B2016; --pool-end: #04110A; } }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; font: 400 17px/1.55 var(--display); background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
-    .pool { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: radial-gradient(120% 80% at 50% -10%, var(--pool-top) 0%, var(--bg) 55%, var(--pool-end) 100%); }
-    .pool i { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .5; animation: drift 40s cubic-bezier(.22,.61,.36,1) infinite alternate; }
-    .pool i:nth-child(1) { width: 70vmax; height: 70vmax; left: -30vmax; top: -30vmax; background: radial-gradient(circle, var(--pool-a), transparent 65%); }
-    .pool i:nth-child(2) { width: 60vmax; height: 60vmax; right: -28vmax; bottom: -24vmax; background: radial-gradient(circle, var(--pool-b), transparent 65%); animation-duration: 50s; animation-delay: -16s; }
-    @keyframes drift { to { transform: translate3d(5vmax, 4vmax, 0) scale(1.08); } }
-    @media (prefers-reduced-motion: reduce) { .pool i { animation: none; } }
-    main { max-width: 460px; margin: 0 auto; padding: 40px 18px; }
-    .brand { display: inline-flex; align-items: center; gap: 9px; margin: 0 0 18px 6px; font-weight: 800; font-size: 20px; letter-spacing: -0.04em; color: var(--ink); text-decoration: none; }
-    .brand svg { width: 16px; height: 24px; }
-    .brand b { color: var(--green); font-weight: 800; }
-    .card { border-radius: 32px; padding: 30px 24px; background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7); border: 1px solid var(--glass-edge); box-shadow: var(--lift); }
-    .badge { width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; color: #fff; background: linear-gradient(160deg, #17B862, #05502A); box-shadow: 0 12px 22px -12px rgba(5,80,42,.8); }
-    .badge svg { width: 28px; height: 28px; }
-    h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.12; margin: 18px 0 6px; text-wrap: balance; }
-    p { color: var(--sub); margin: 8px 0; }
-    label { display: block; font-weight: 700; margin: 18px 0 6px; }
-    .hint { font-size: 14px; color: var(--sub); margin-top: 6px; }
-    input { font: inherit; width: 100%; min-height: 52px; padding: 0 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--field); color: var(--ink); }
-    input:focus { outline: 3px solid color-mix(in srgb, var(--green) 35%, transparent); border-color: var(--green); }
-    .btn { display: flex; align-items: center; justify-content: center; font: inherit; font-weight: 700; border: 0; border-radius: 999px; min-height: 54px; padding: 0 24px; width: 100%; margin-top: 22px; color: #fff; background: linear-gradient(180deg, #14B060, #087A3D); box-shadow: 0 14px 26px -14px rgba(5,80,42,.85), inset 0 1px 0 rgba(255,255,255,.28); cursor: pointer; text-decoration: none; transition: transform .2s ease, filter .2s ease; }
-    .btn:hover { filter: brightness(1.05); }
-    .btn:active { transform: scale(.98); }
-    .btn.ghost { background: var(--field); color: var(--green-ink); box-shadow: inset 0 0 0 1px var(--line); margin-top: 10px; }
-    .btn[disabled] { opacity: .5; cursor: default; }
-    .btn:focus-visible, a:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
-    .err { color: var(--red); font-weight: 700; min-height: 22px; margin-top: 14px; }
-    [hidden] { display: none !important; }
-  </style>
+  <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/account.css">
 </head>
 <body>
-<div class="pool" aria-hidden="true"><i></i><i></i></div>
 <main>
   <span class="brand"><svg viewBox="24 12 52 76" aria-hidden="true"><g fill="none" stroke-width="11"><path d="M64 38V34Q64 22 52 22H48Q36 22 36 34V38Q36 50 48 50" stroke="currentColor"/><path d="M52 50Q64 50 64 62V66Q64 78 52 78H48Q36 78 36 66V62" stroke="var(--green)"/></g></svg><span>stock<b>flow</b></span></span>
   <div class="card">
     <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 19c0-2.8 2.2-5 5-5s5 2.2 5 5M16 8v6M13 11h6"/></svg></span>
 
     <section id="loading"><h1>Opening your invite…</h1></section>
+
+    <section id="unavailable" hidden>
+      <h1>Couldn’t open your invite</h1>
+      <p>Check your connection and try again.</p>
+      <button type="button" id="retry">Try again</button>
+    </section>
 
     <section id="invalid" hidden>
       <h1>This invite no longer works</h1>
@@ -74,16 +39,16 @@
       <p data-t="sub"></p>
       <form id="setup-form" novalidate>
         <label for="name">Your name</label>
-        <input id="name" autocomplete="name" required placeholder="e.g. Ada Obi">
-        <div class="hint">Your team sees this.</div>
+        <input id="name" aria-describedby="name-hint" autocomplete="name" required placeholder="e.g. Ada Obi">
+        <div class="hint" id="name-hint">Your team sees this.</div>
 
         <label for="username">Username</label>
-        <input id="username" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="ada" maxlength="24">
+        <input id="username" aria-describedby="username-hint" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="ada" maxlength="24">
         <div class="hint" id="username-hint">3–24 letters, numbers, . or _</div>
 
         <label for="password">Password</label>
-        <input id="password" type="password" autocomplete="new-password" required minlength="6">
-        <div class="hint">At least 6 characters. You sign in to the app with your email and this.</div>
+        <input id="password" aria-describedby="password-hint" type="password" autocomplete="new-password" required minlength="6">
+        <div class="hint" id="password-hint">At least 6 characters. You sign in to the app with your email and this.</div>
 
         <div class="err" id="setup-err" role="alert" aria-live="assertive"></div>
         <button class="btn" type="submit" id="setup-go">Join</button>
@@ -126,13 +91,15 @@
 
     var token = new URLSearchParams(location.search).get('invite') || '';
     var $ = function (id) { return document.getElementById(id); };
-    var sections = ['loading', 'invalid', 'no-session', 'setup', 'existing', 'wrong', 'done'];
+    var sections = ['loading', 'unavailable', 'invalid', 'no-session', 'setup', 'existing', 'wrong', 'done'];
     function show(id) { sections.forEach(function (s) { $(s).hidden = s !== id; }); }
 
     var appLink = 'stockflow://join?invite=' + encodeURIComponent(token);
     document.querySelectorAll('[data-open-app]').forEach(function (a) { a.href = appLink; });
 
-    if (!token || !window.supabase || !window.supabase.createClient) { show('invalid'); return; }
+    $('retry').addEventListener('click', function () { location.reload(); });
+    if (!token) { show('invalid'); return; }
+    if (!window.supabase || !window.supabase.createClient) { show('unavailable'); return; }
     var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
       auth: { flowType: 'implicit', detectSessionInUrl: true, persistSession: true },
     });

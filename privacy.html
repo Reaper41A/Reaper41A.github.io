@@ -11,11 +11,11 @@
   <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="legal.css">
 </head>
-<body>
-  <div class="pool" aria-hidden="true"><i></i><i></i><i></i></div>
+<body id="top">
   <a class="skip" href="#content">Skip to the policy</a>
   <header class="nav"><div>
     <a class="logo" href="./" aria-label="StockFlow home"><svg viewBox="24 12 52 76" aria-hidden="true"><g fill="none" stroke-width="11"><path d="M64 38V34Q64 22 52 22H48Q36 22 36 34V38Q36 50 48 50" stroke="currentColor"/><path d="M52 50Q64 50 64 62V66Q64 78 52 78H48Q36 78 36 66V62" stroke="var(--green)"/></g></svg><span>stock<span class="flow">flow</span></span></a>
+    <a class="contents-link" href="#toc">Contents ↓</a>
     <nav class="navlinks" aria-label="Legal pages"><a href="privacy.html" aria-current="page">Privacy</a><a href="terms.html">Terms</a><a href="changes.html">What changed</a></nav>
   </div></header>
   <section class="hero">
@@ -25,8 +25,38 @@
     <p>Takes effect at once for new accounts, and on 26 November 2026 for existing accounts.</p>
     <p><a href="changes.html">See exactly what changed</a></p>
   </section>
-  <main id="content">
-    <article class="doc">
+  <main class="reader">
+    <details class="toc" id="toc" open>
+      <summary>On this page</summary>
+      <nav aria-label="On this page">
+      <ol>
+        <li><a href="#short">The short version</a></li>
+        <li><a href="#everyone">What we collect from everyone</a></li>
+        <li><a href="#stockflow">If you use StockFlow (shops)</a></li>
+        <li><a href="#shopflow">If you use Shopflow (shoppers)</a></li>
+        <li><a href="#dropflow">If you use Dropflow (delivery)</a></li>
+        <li><a href="#location">Location: exactly when and why</a></li>
+        <li><a href="#who-sees">Who sees what on an order</a></li>
+        <li><a href="#permissions">Phone permissions</a></li>
+        <li><a href="#use">How we use your information</a></li>
+        <li><a href="#providers">Companies that help us run the apps</a></li>
+        <li><a href="#keep">How long we keep things</a></li>
+        <li><a href="#security">Security</a></li>
+        <li><a href="#rights">Your rights and how to use them</a></li>
+        <li><a href="#website">This website</a></li>
+        <li><a href="#age">Age</a></li>
+        <li><a href="#changes">Changes to this policy</a></li>
+      </ol>
+      </nav>
+    </details>
+    <script>
+      // Keep the first paragraph in reach on phones and open the index on a direct link.
+      const contents = document.getElementById('toc');
+      if (matchMedia('(max-width: 920px)').matches && location.hash !== '#toc') contents.open = false;
+      document.querySelector('.contents-link').addEventListener('click', () => { contents.open = true; });
+      addEventListener('hashchange', () => { if (location.hash === '#toc') contents.open = true; });
+    </script>
+    <article class="doc" id="content">
 
     <p>This policy covers three apps and this website:</p>
     <ul>
@@ -49,26 +79,6 @@
       </ul>
     </section>
 
-    <nav class="box toc" aria-labelledby="toc">
-      <h3 id="toc">On this page</h3>
-      <ol>
-        <li><a href="#everyone">What we collect from everyone</a></li>
-        <li><a href="#stockflow">If you use StockFlow (shops)</a></li>
-        <li><a href="#shopflow">If you use Shopflow (shoppers)</a></li>
-        <li><a href="#dropflow">If you use Dropflow (delivery)</a></li>
-        <li><a href="#location">Location: exactly when and why</a></li>
-        <li><a href="#who-sees">Who sees what on an order</a></li>
-        <li><a href="#permissions">Phone permissions</a></li>
-        <li><a href="#use">How we use your information</a></li>
-        <li><a href="#providers">Companies that help us run the apps</a></li>
-        <li><a href="#keep">How long we keep things</a></li>
-        <li><a href="#security">Security</a></li>
-        <li><a href="#rights">Your rights and how to use them</a></li>
-        <li><a href="#website">This website</a></li>
-        <li><a href="#age">Age</a></li>
-        <li><a href="#changes">Changes to this policy</a></li>
-      </ol>
-    </nav>
 
     <h2 id="everyone">1. What we collect from everyone</h2>
     <ul>
@@ -230,6 +240,7 @@
     <p>Every change is listed, in plain words, on the <a href="changes.html">What changed</a> page. For an important change, we tell you in the app <strong>at least 14 days before</strong> it takes effect. If we ever want to use your information in a new way, we will ask you first.</p>
 
     <p class="muted">Contact: StockFlow · <a href="mailto:stockflowapp.help@gmail.com">stockflowapp.help@gmail.com</a></p>
+    <a class="back" href="#toc">↑ Back to contents</a>
     </article>
   </main>
   <footer><span>Contact: <a href="mailto:stockflowapp.help@gmail.com">stockflowapp.help@gmail.com</a></span><span><a href="terms.html">Terms</a> · <a href="changes.html">What changed</a> · © 2026 StockFlow</span></footer>

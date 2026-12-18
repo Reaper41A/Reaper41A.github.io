@@ -17,7 +17,7 @@
     :root { --foot: #04140C; --logo-dark: #3BD487; }
     .sg { font-family: var(--display); font-weight: 800; letter-spacing: -.01em; }
     /* A day at the shop */
-    .day { height: 720vh; background: #2b3331; }
+    .day { height: 600vh; height: 600svh; background: #2b3331; }
     .sky, .stars { position: absolute; inset: 0; }
     .sky { opacity: 0; }
     .k0 { background: linear-gradient(#9CC9E2 0%, #F3DCC4 52%, #FFC79A 78%); opacity: 1; }
@@ -54,7 +54,6 @@
     .beat h2 { font-size: clamp(30px, 3.6vw, 54px); margin-top: 26px; }
     .beat p { margin-top: 14px; font-size: clamp(18px, 1.5vw, 22px); line-height: 1.45; font-weight: 500; max-width: 34ch; }
     @media (max-width: 800px) {
-      .day { height: 640vh; }
       .road { width: 1000px; } .b0 { top: 100px; width: auto; right: var(--gut); } .b0 h1 { font-size: clamp(42px, 12.4vw, 60px); } .b0 .lead { margin: 14px 0 18px; font-size: 17.5px; line-height: 1.42; }
       .b0 .btn { min-height: 50px; padding: 0 22px; } .b0 .tags { margin-bottom: 14px; }
       .beat:not(.b0) { top: 98px; right: var(--gut); width: auto; display: grid; grid-template-columns: auto 1fr; column-gap: 16px; align-items: end; }
@@ -87,7 +86,7 @@
     .push { display: flex; gap: 8px; flex: none; } .push button { width: 56px; height: 56px; border: 0; border-radius: 22px; background: #E6E3DB; display: grid; place-items: center; cursor: pointer; transition: opacity .2s, transform .16s; } .push button:active { transform: scale(.94); } .push button:disabled { opacity: .4; cursor: default; } .push svg { width: 24px; height: 24px; }
     .shelf { margin-top: clamp(36px, 4.5vw, 64px); display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: max(var(--gut), calc((100vw - 1280px) / 2 + var(--gut))); padding: 6px max(var(--gut), calc((100vw - 1280px) / 2 + var(--gut))) 40px; scrollbar-width: none; }
     .shelf::-webkit-scrollbar { display: none; }
-    .item { flex: none; width: min(84vw, 430px); min-height: 560px; scroll-snap-align: start; border-radius: var(--r-l); padding: 34px 32px 32px; background: var(--card); display: flex; flex-direction: column; }
+    .item { flex: none; width: min(84vw, 430px); min-height: 480px; scroll-snap-align: start; border-radius: var(--r-l); padding: 34px 32px 32px; background: var(--card); display: flex; flex-direction: column; }
     .item.wide { width: min(88vw, 640px); }
     .item p { margin-top: 12px; color: var(--sub); } .item .art { margin-top: auto; padding-top: 30px; }
     .item.g { background: #0A5A31; color: #fff; } .item.g p { color: rgba(255, 255, 255, .82); }
@@ -107,8 +106,7 @@
     .m .list > div { background: rgba(255, 255, 255, .62); }
     .who { display: grid; gap: 10px; } .who button { display: grid; gap: 2px; text-align: left; border: 0; border-radius: 24px; padding: 17px 22px; background: var(--paper); cursor: pointer; transition: background-color .25s, color .25s; } .who b { font-size: 20px; letter-spacing: -.02em; } .who span { color: var(--sub); transition: color .25s; } .who [aria-pressed="true"] { background: #0A5A31; color: #fff; } .who [aria-pressed="true"] span { color: rgba(255, 255, 255, .84); }
     .goods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; } .goods div { border-radius: 24px; background: rgba(255, 255, 255, .12); padding: 16px 14px; font-weight: 700; line-height: 1.25; } .goods svg { width: min(100%, 92px); margin: 0 auto 14px; } .goods small { display: block; font-size: 16px; opacity: .84; }
-    @media (max-width: 800px) { .push { display: none; } }
-    @media (max-width: 600px) { .item { min-height: 520px; padding: 28px 24px 24px; } .tins { gap: 8px; } .tin { font-size: 15px; } .tin i { height: 190px; border-radius: 17px; } .tin i::after { border-radius: 0 0 17px 17px; } .goods { gap: 8px; } .goods div { padding: 12px 10px; font-size: 16px; border-radius: 20px; } }
+    @media (max-width: 600px) { .tins { gap: 8px; } .tin { font-size: 15px; } .tin i { height: 190px; border-radius: 17px; } .tin i::after { border-radius: 0 0 17px 17px; } .goods { gap: 8px; } .goods div { padding: 12px 10px; font-size: 16px; border-radius: 20px; } }
 
     /* Flo */
     .flo { background: #06110B; color: #fff; position: relative; overflow: hidden; isolation: isolate; }
@@ -130,6 +128,100 @@
     .final .road { position: relative; left: 50%; width: max(1180px, 98vw); margin: clamp(30px, 5vw, 70px) 0 0; transform: translateX(-47%); } .final .road .lit { opacity: 1; } .final .road .base { filter: brightness(.5) saturate(.9); }
     .final .stars { opacity: .9; z-index: -1; } .final #shutter2 { display: none; }
     @media (prefers-reduced-motion: reduce) { .js .row .w, .js .stamp, .js .tin i::after, .js .bars i { transition: none !important; clip-path: none; opacity: 1; } .js #shutter { transition: none; } }
+    :root { --btn: #087b40; }
+    .day .chapters { width: min(44vw, 480px); }
+    .day .beat:not(.b0) { top: calc(max(104px, 13svh) + 84px); }
+    .day .beat time { font-size: clamp(74px, min(11vw, 15svh), 168px); }
+    .day .beat:not(.b0) p { max-width: 32ch; }
+    .day .beat:not(.b0) h2 { font-size: clamp(30px, min(3.6vw, 6svh), 52px); }
+    .day .b0 h1 { max-width: 16ch; }
+    @media (min-width: 901px) and (max-width: 980px) {
+      .book .sum strong { font-size: 27px; }
+      .book .stamp { font-size: 15px; }
+    }
+    .day .b0 .lead { max-width: 48ch; }
+    @media (max-width: 800px) {
+      .day .chapters { width: min(540px, 96%); }
+      .day .beat:not(.b0) { top: 100px; }
+      .day .beat time { font-size: clamp(45px, 14vw, 68px); }
+      .day .beat:not(.b0) h2 { font-size: clamp(21px, 6vw, 30px); }
+      .day .beat:not(.b0) p { max-width: none; }
+    }
+    @media (max-height: 700px) and (min-width: 801px) {
+      .day .beat:not(.b0) { top: 176px; }
+      .day .beat time { font-size: 11svh; }
+      .day .beat:not(.b0) h2 { font-size: 31px; margin-top: 12px; }
+      .day .beat:not(.b0) p { font-size: 17px; margin-top: 8px; }
+      .day .b0 h1 { font-size: min(5.3vw, 8.8svh); }
+      .day .b0 .lead { margin: 10px 0 14px; }
+    }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .day .chapters { width: 52vw; }
+      .day .beat:not(.b0) { top: 128px; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px 14px; width: 54vw; }
+      .day .beat time { font-size: clamp(34px, 6vw, 50px); }
+      .day .beat:not(.b0) h2 { font-size: 21px; margin: 0; }
+      .day .beat:not(.b0) p { font-size: 15px; grid-column: 1 / -1; margin: 0; }
+      .day .b0 h1 { font-size: clamp(26px, 8.3svh, 38px); }
+      .day .b0 .lead { font-size: 14px; }
+      .day .b0 .btn { font-size: 14px; padding-inline: 12px; }
+      .day .btn-ghost { background: #fff; }
+    }
+    /* The carousel follows the start of each card even when the cards differ in width. */
+    .shelf { position: relative; overscroll-behavior-x: contain; }
+    .push { align-items: center; }
+    .push output { color: var(--sub); font-weight: 700; font-variant-numeric: tabular-nums; margin-right: 10px; }
+    .item { box-shadow: 0 14px 24px -21px #251e1740; }
+    .item .art { min-width: 0; }
+    .tin i { height: 155px; }
+    .goods div { align-content: center; }
+    .sw { flex: none; }
+    .chat .me { background: #087b40; }
+    .chat button { display: block; margin-top: 8px; padding: 6px 16px; border-radius: 18px; min-height: 44px; border: 0; color: #123123; background: #d3f8df; cursor: pointer; font-weight: 700; }
+    @media (prefers-reduced-motion: no-preference) {
+      .chat p { animation: speak .38s var(--out); }
+      .chat .thinking { animation: think .36s ease-in-out alternate infinite; }
+      @keyframes speak { from { transform: translateY(8px); opacity: .4; } }
+      @keyframes think { to { opacity: .6; transform: translateY(3px); } }
+      .in .goods div { animation: unpack .47s var(--out) backwards; }
+      .in .goods div:nth-child(2) { animation-delay: .1s; }
+      .in .goods div:nth-child(3) { animation-delay: .2s; }
+      @keyframes unpack { from { opacity: .2; transform: translateY(20px) rotate(2deg); } }
+    }
+    @media (max-width: 800px) {
+      .shelf-h { display: grid; gap: 18px; }
+      .shelf-h .lead { margin-top: 14px; }
+      .push output { margin-right: auto; }
+      .push button { width: 46px; height: 46px; border-radius: 17px; }
+      .shelf { margin-top: 12px; gap: 12px; padding-bottom: 22px; }
+      .item, .item.wide { width: min(88vw, 500px); padding: clamp(18px, 5vw, 26px); border-radius: 28px; }
+      .face { width: min(260px, 65vw); }
+      .flo .wrap { row-gap: 24px; }
+      .chat { margin-top: 24px; }
+      .asks { margin-top: 18px; gap: 8px; }
+      .asks button { font-size: 16px; padding: 9px 16px; }
+      .list[aria-hidden] > div { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; }
+      .list .pill { grid-column: 1/-1; justify-self: start; font-size: 14px; padding: 4px 10px; }
+      .tin { font-size: 14px; }
+      .tin small { font-size: 13px; }
+      .tin i { height: 126px; }
+    }
+    @media (max-width: 440px) {
+      .book { margin-left: 2px; padding: 24px 13px 12px 27px; background-position: 0 71px; }
+      .book::before { left: 19px; }
+      .row { grid-template-columns: minmax(0, 1fr) 36px 83px; font-size: clamp(21px, 6.2vw, 26px); }
+      .book-h { font-size: 18px; }
+      .book .sum { gap: 5px; }
+      .book .sum strong { font-size: clamp(23px, 7vw, 30px); }
+      .tins { gap: 5px; }
+      .q div { flex-wrap: wrap; gap: 4px; padding: 12px; }
+      .q b { font-size: 14px; }
+      .item .who button { padding: 12px 14px; line-height: 1.35; }
+      .item .who b { font-size: 18px; }
+      .goods { grid-template-columns: 1fr; }
+      .goods div { display: grid; grid-template-columns: 60px 1fr; column-gap: 14px; align-items: center; }
+      .goods svg { grid-row: span 2; margin: 0; }
+      .item .list > div { padding: 12px; }
+    }
   </style>
 </head>
 <body>
@@ -137,7 +229,8 @@
   <header class="nav" id="nav">
     <div class="nav-in">
       <a class="logo" href="#top" aria-label="StockFlow, top of the page"><svg viewBox="28 14 44 72" aria-hidden="true"><g fill="none" stroke-width="11"><path d="M64 38V34Q64 22 52 22H48Q36 22 36 34V38Q36 50 48 50" stroke="currentColor"/><path d="M52 50Q64 50 64 62V66Q64 78 52 78H48Q36 78 36 66V62" stroke="var(--logo,var(--brand))"/></g></svg><svg class="word" viewBox="-10 -790 4620 1030" style="height:24px" aria-hidden="true"><path d="M269 12Q179 12 112.5 -30.5Q46 -73 22 -145L132 -197Q153 -153 189 -128Q225 -103 269 -103Q301 -103 318 -116Q335 -129 335 -152Q335 -164 329 -172.5Q323 -181 311 -188Q299 -195 281 -200L188 -226Q121 -245 85 -287.5Q49 -330 49 -388Q49 -439 75 -477Q101 -515 148 -536.5Q195 -558 256 -558Q336 -558 396.5 -520.5Q457 -483 482 -415L371 -363Q359 -397 327.5 -417.5Q296 -438 256 -438Q227 -438 210.5 -426Q194 -414 194 -393Q194 -382 200 -373Q206 -364 219.5 -357Q233 -350 253 -344L340 -318Q408 -298 444 -257.5Q480 -217 480 -158Q480 -107 453.5 -69Q427 -31 380 -9.5Q333 12 269 12ZM788 6Q689 6 634.5 -47.5Q580 -101 580 -197V-416H488V-546H493Q535 -546 557.5 -567Q580 -588 580 -630V-670H730V-546H858V-416H730V-207Q730 -179 740 -160.5Q750 -142 771 -133Q792 -124 823 -124Q830 -124 839 -125Q848 -126 858 -127V0Q843 2 824 4Q805 6 788 6ZM1172 12Q1091 12 1024.5 -25Q958 -62 918.5 -126.5Q879 -191 879 -273Q879 -356 918.5 -420Q958 -484 1024.5 -521Q1091 -558 1172 -558Q1253 -558 1319 -521Q1385 -484 1424.5 -420Q1464 -356 1464 -273Q1464 -191 1424.5 -126.5Q1385 -62 1319 -25Q1253 12 1172 12ZM1172 -123Q1213 -123 1243.5 -142Q1274 -161 1291.5 -195Q1309 -229 1309 -273Q1309 -317 1291.5 -350.5Q1274 -384 1243.5 -403.5Q1213 -423 1172 -423Q1131 -423 1100 -403.5Q1069 -384 1051.5 -350.5Q1034 -317 1034 -273Q1034 -229 1051.5 -195Q1069 -161 1100 -142Q1131 -123 1172 -123ZM1775 12Q1693 12 1627.5 -25.5Q1562 -63 1523.5 -128Q1485 -193 1485 -274Q1485 -355 1523 -419.5Q1561 -484 1627 -521Q1693 -558 1775 -558Q1836 -558 1888 -537Q1940 -516 1977 -478.5Q2014 -441 2030 -390L1900 -334Q1886 -375 1852.5 -399Q1819 -423 1775 -423Q1736 -423 1705.5 -404Q1675 -385 1657.5 -351Q1640 -317 1640 -273Q1640 -229 1657.5 -195Q1675 -161 1705.5 -142Q1736 -123 1775 -123Q1820 -123 1853 -147Q1886 -171 1900 -212L2030 -155Q2015 -107 1978 -69Q1941 -31 1889 -9.5Q1837 12 1775 12ZM2073 0V-757H2223V-272L2167 -290L2408 -546H2593L2395 -326L2592 0H2422L2257 -277L2344 -299L2177 -117L2223 -204V0Z" fill="currentColor"/><path d="M2680 0V-416H2588V-546H2680V-554Q2680 -619 2705.5 -664Q2731 -709 2779 -733Q2827 -757 2895 -757Q2908 -757 2923 -755.5Q2938 -754 2948 -752V-624Q2938 -626 2930.5 -626.5Q2923 -627 2915 -627Q2873 -627 2851.5 -608.5Q2830 -590 2830 -554V-546H2947V-416H2830V0ZM2979 0V-757H3129V0ZM3465 12Q3384 12 3317.5 -25Q3251 -62 3211.5 -126.5Q3172 -191 3172 -273Q3172 -356 3211.5 -420Q3251 -484 3317.5 -521Q3384 -558 3465 -558Q3546 -558 3612 -521Q3678 -484 3717.5 -420Q3757 -356 3757 -273Q3757 -191 3717.5 -126.5Q3678 -62 3612 -25Q3546 12 3465 12ZM3465 -123Q3506 -123 3536.5 -142Q3567 -161 3584.5 -195Q3602 -229 3602 -273Q3602 -317 3584.5 -350.5Q3567 -384 3536.5 -403.5Q3506 -423 3465 -423Q3424 -423 3393 -403.5Q3362 -384 3344.5 -350.5Q3327 -317 3327 -273Q3327 -229 3344.5 -195Q3362 -161 3393 -142Q3424 -123 3465 -123ZM3944 0 3756 -546H3911L4043 -152L3989 -153L4136 -546H4266L4412 -153L4358 -152L4490 -546H4646L4457 0H4327L4175 -422H4227L4074 0Z" fill="var(--logo,var(--brand))"/></svg></a>
-      <nav class="nav-links" aria-label="Sections"><a href="#features">Features</a><a href="#flo">Flo</a><a href="#how">How it works</a><a href="#ecosystem">Shopflow &amp; Dropflow</a><a href="#faq">FAQ</a></nav>
+      <button class="menu" type="button" aria-label="Page sections" aria-expanded="false" aria-controls="sections" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button>
+      <nav class="nav-links" id="sections" aria-label="Sections"><a class="mobile-only" href="#overview">Sales book</a><a href="#features">Features</a><a href="#flo">Flo</a><a href="#how">How it works</a><a href="#ecosystem">Shopflow &amp; Dropflow</a><a href="#faq">FAQ</a></nav>
       <a class="btn btn-primary" href="#beta">Join the beta</a>
       <div class="garland" aria-hidden="true"></div><div class="garland b" aria-hidden="true"></div>
     </div>
@@ -155,12 +248,19 @@
         <canvas class="snow" aria-hidden="true"></canvas>
         <div class="shadow"></div>
         <div class="phone" id="phone" data-preview="stock" aria-hidden="true"><div class="phone-b"></div><div class="phone-s"><div class="view" inert></div><div class="sbar"><span></span><svg viewBox="0 0 50 13" fill="currentColor" aria-hidden="true"><path d="M1 12.5a1 1 0 0 1-.7-1.7L10 1.2q1-1 1 .5v9.8a1 1 0 0 1-1 1z"/><path d="M23 12.3q-.7 0-1.2-.6L15.4 4q-.6-.8.2-1.4A12 12 0 0 1 23 .2a12 12 0 0 1 7.4 2.4q.8.6.2 1.4l-6.4 7.7q-.5.6-1.2.6z"/><rect x="35" y="2" width="13" height="9" rx="2.6"/><rect x="48.6" y="4.6" width="1.4" height="3.8" rx=".7"/></svg></div><div class="hbar"></div><div class="glint"></div></div></div>
+        <nav class="chapters" aria-label="StockFlow walkthrough" hidden>
+          <button type="button">Sell</button>
+          <button type="button">Stock</button>
+          <button type="button">Credit</button>
+          <button type="button">Sales</button>
+          <button type="button">Close</button>
+        </nav>
         <ol class="pin-ui">
           <li class="beat b0">
             <div class="tags"><span class="test">Android beta</span><span class="greet"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="12" r="6.4" fill="#fff"/><path d="M4.2 10.2q5.8 3 11.6 0" stroke="#C8242F" stroke-width="2" fill="none"/><rect x="8" y="3.2" width="4" height="3" rx="1.2" fill="#FFD873"/></svg><span></span></span></div>
             <h1>Your whole shop, in your pocket</h1>
             <p class="lead">StockFlow keeps your stock, sales and books right, even with no data. For retail shops, wholesalers and distributors who are done with notebooks.</p>
-            <div class="acts"><a class="btn btn-primary" href="#beta">Join the beta</a><a class="btn btn-ghost" href="#features">See what it does</a></div>
+            <div class="acts"><a class="btn btn-primary" href="#beta">Join the beta</a><button type="button" class="btn btn-ghost start-tour">Follow the day <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2v15m-6-6 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
           </li>
           <li class="beat"><time>10:15</time><h2>Sell in seconds</h2><p>Scan, tap, charge. It works with no data, and the receipt goes out on WhatsApp.</p></li>
           <li class="beat"><time>14:30</time><h2>Know every shelf</h2><p>Stock goes down as you sell. Three things are running low, and you know before your customers do.</p></li>
@@ -172,7 +272,7 @@
       <div id="dusk" data-nav="dark" aria-hidden="true"></div>
     </section>
 
-    <section class="sec book-sec">
+    <section id="overview" class="sec book-sec">
       <div class="wrap book-in">
         <div data-in>
           <div class="book" role="img" aria-label="A sales book filling in line by line and totalling 108,700 naira">
@@ -202,7 +302,7 @@
           <h2>Built for how you really sell</h2>
           <p class="lead">From the carton in the store room to the naira in your hand, StockFlow follows every item through your business.</p>
         </div>
-        <div class="push" aria-hidden="true"><button type="button" tabindex="-1" data-push="-1" disabled><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" tabindex="-1" data-push="1"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+        <div class="push" role="group" aria-label="Browse features"><output aria-live="off">1 / 7</output><button type="button" aria-controls="shelf" aria-label="Previous feature" data-push="-1" disabled><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" aria-controls="shelf" aria-label="Next feature" data-push="1"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       </div>
       <div class="shelf" id="shelf" tabindex="0" role="region" aria-label="Features. Scroll sideways for more">
         <article class="item wide" data-in><h3>Know what’s on every shelf</h3><p>Count by carton, pack or piece, with sizes, colours and scents as variants. You’re warned before anything runs low or expires.</p>
@@ -217,7 +317,7 @@
           <div class="art list"><div>Make sales<button class="sw" type="button" role="switch" aria-checked="true" aria-label="Make sales"></button></div><div>Give discounts<button class="sw" type="button" role="switch" aria-checked="true" aria-label="Give discounts"></button></div><div>See profit<button class="sw" type="button" role="switch" aria-checked="false" aria-label="See profit"></button></div></div></article>
         <article class="item wide"><h3>Retail, wholesale or distribution</h3><p>Tell StockFlow who you sell to and it sets your prices and screens to match. Sell anything from groceries to phones and fashion.</p>
           <div class="art who"><button type="button" aria-pressed="true"><b>Retailer</b><span>People buy for themselves. Shoppers find you on Shopflow.</span></button><button type="button" aria-pressed="false"><b>Wholesaler</b><span>Sell by carton to other shops, with a retail price too.</span></button><button type="button" aria-pressed="false"><b>Distributor</b><span>Your own network of wholesalers, with trade prices.</span></button></div></article>
-        <article class="item g wide"><h3>Your own online shop</h3><p>Publish your products and take orders online. Buyers pay by card through Paystack or from their StockFlow wallet, and wallet payments are held until the order arrives.</p>
+        <article class="item g wide" data-in><h3>Your own online shop</h3><p>Publish your products and take orders online. Buyers pay by card through Paystack or from their StockFlow wallet, and wallet payments are held until the order arrives.</p>
           <div class="art goods" aria-hidden="true"><div><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M20 72q-8-24 2-46q-4-8 2-14q16 6 32 0q6 6 2 14q10 22 2 46q-20 5-40 0z" fill="#F3EBD6"/><path d="M22 26q18 6 36 0" stroke="#CDBE98" stroke-width="3" fill="none"/><rect x="26" y="38" width="28" height="20" rx="7" fill="#0B9D4F"/><path d="M33 48q7-8 14 0q-7 8-14 0z" fill="#fff"/></svg>Rice 50kg<small>₦68,000</small></div><div><svg viewBox="0 0 80 80" aria-hidden="true"><rect x="32" y="6" width="16" height="9" rx="3.5" fill="#B3261E"/><path d="M30 15h20q10 8 10 20v31a8 8 0 0 1-8 8H28a8 8 0 0 1-8-8V35q0-12 10-20z" fill="#E7772B"/><rect x="26" y="40" width="28" height="22" rx="7" fill="#FFF3DC"/><path d="M40 43q8 10 0 16q-8-6 0-16z" fill="#E7772B"/></svg>Palm oil 25L<small>₦42,500</small></div><div><svg viewBox="0 0 80 80" aria-hidden="true"><rect x="16" y="10" width="48" height="62" rx="9" fill="#2E6FD0"/><path d="M16 26h48v18q-24 12-48 0z" fill="#fff"/><circle cx="30" cy="58" r="5" fill="#9CC4FF"/><circle cx="44" cy="62" r="3.4" fill="#9CC4FF"/><circle cx="50" cy="54" r="4.2" fill="#9CC4FF"/></svg>Detergent ctn<small>₦15,800</small></div></div></article>
       </div>
     </section>
@@ -282,6 +382,7 @@
     <section class="sec beta-sec" id="beta">
       <div class="wrap beta-in">
         <div class="rise">
+          <span class="platform">Android beta</span>
           <h2>Try StockFlow first</h2>
           <p class="lead">Testers get new features first. Ask to join, and once you’re approved you can download the test app here. After that it updates itself.</p>
         </div>
@@ -377,8 +478,8 @@
   <footer>
     <div class="wrap">
       <div><a class="logo" href="#top" aria-label="StockFlow, top of the page"><svg viewBox="28 14 44 72" aria-hidden="true"><g fill="none" stroke-width="11"><path d="M64 38V34Q64 22 52 22H48Q36 22 36 34V38Q36 50 48 50" stroke="currentColor"/><path d="M52 50Q64 50 64 62V66Q64 78 52 78H48Q36 78 36 66V62" stroke="var(--logo,var(--brand))"/></g></svg><svg class="word" viewBox="-10 -790 4620 1030" style="height:24px" aria-hidden="true"><path d="M269 12Q179 12 112.5 -30.5Q46 -73 22 -145L132 -197Q153 -153 189 -128Q225 -103 269 -103Q301 -103 318 -116Q335 -129 335 -152Q335 -164 329 -172.5Q323 -181 311 -188Q299 -195 281 -200L188 -226Q121 -245 85 -287.5Q49 -330 49 -388Q49 -439 75 -477Q101 -515 148 -536.5Q195 -558 256 -558Q336 -558 396.5 -520.5Q457 -483 482 -415L371 -363Q359 -397 327.5 -417.5Q296 -438 256 -438Q227 -438 210.5 -426Q194 -414 194 -393Q194 -382 200 -373Q206 -364 219.5 -357Q233 -350 253 -344L340 -318Q408 -298 444 -257.5Q480 -217 480 -158Q480 -107 453.5 -69Q427 -31 380 -9.5Q333 12 269 12ZM788 6Q689 6 634.5 -47.5Q580 -101 580 -197V-416H488V-546H493Q535 -546 557.5 -567Q580 -588 580 -630V-670H730V-546H858V-416H730V-207Q730 -179 740 -160.5Q750 -142 771 -133Q792 -124 823 -124Q830 -124 839 -125Q848 -126 858 -127V0Q843 2 824 4Q805 6 788 6ZM1172 12Q1091 12 1024.5 -25Q958 -62 918.5 -126.5Q879 -191 879 -273Q879 -356 918.5 -420Q958 -484 1024.5 -521Q1091 -558 1172 -558Q1253 -558 1319 -521Q1385 -484 1424.5 -420Q1464 -356 1464 -273Q1464 -191 1424.5 -126.5Q1385 -62 1319 -25Q1253 12 1172 12ZM1172 -123Q1213 -123 1243.5 -142Q1274 -161 1291.5 -195Q1309 -229 1309 -273Q1309 -317 1291.5 -350.5Q1274 -384 1243.5 -403.5Q1213 -423 1172 -423Q1131 -423 1100 -403.5Q1069 -384 1051.5 -350.5Q1034 -317 1034 -273Q1034 -229 1051.5 -195Q1069 -161 1100 -142Q1131 -123 1172 -123ZM1775 12Q1693 12 1627.5 -25.5Q1562 -63 1523.5 -128Q1485 -193 1485 -274Q1485 -355 1523 -419.5Q1561 -484 1627 -521Q1693 -558 1775 -558Q1836 -558 1888 -537Q1940 -516 1977 -478.5Q2014 -441 2030 -390L1900 -334Q1886 -375 1852.5 -399Q1819 -423 1775 -423Q1736 -423 1705.5 -404Q1675 -385 1657.5 -351Q1640 -317 1640 -273Q1640 -229 1657.5 -195Q1675 -161 1705.5 -142Q1736 -123 1775 -123Q1820 -123 1853 -147Q1886 -171 1900 -212L2030 -155Q2015 -107 1978 -69Q1941 -31 1889 -9.5Q1837 12 1775 12ZM2073 0V-757H2223V-272L2167 -290L2408 -546H2593L2395 -326L2592 0H2422L2257 -277L2344 -299L2177 -117L2223 -204V0Z" fill="currentColor"/><path d="M2680 0V-416H2588V-546H2680V-554Q2680 -619 2705.5 -664Q2731 -709 2779 -733Q2827 -757 2895 -757Q2908 -757 2923 -755.5Q2938 -754 2948 -752V-624Q2938 -626 2930.5 -626.5Q2923 -627 2915 -627Q2873 -627 2851.5 -608.5Q2830 -590 2830 -554V-546H2947V-416H2830V0ZM2979 0V-757H3129V0ZM3465 12Q3384 12 3317.5 -25Q3251 -62 3211.5 -126.5Q3172 -191 3172 -273Q3172 -356 3211.5 -420Q3251 -484 3317.5 -521Q3384 -558 3465 -558Q3546 -558 3612 -521Q3678 -484 3717.5 -420Q3757 -356 3757 -273Q3757 -191 3717.5 -126.5Q3678 -62 3612 -25Q3546 12 3465 12ZM3465 -123Q3506 -123 3536.5 -142Q3567 -161 3584.5 -195Q3602 -229 3602 -273Q3602 -317 3584.5 -350.5Q3567 -384 3536.5 -403.5Q3506 -423 3465 -423Q3424 -423 3393 -403.5Q3362 -384 3344.5 -350.5Q3327 -317 3327 -273Q3327 -229 3344.5 -195Q3362 -161 3393 -142Q3424 -123 3465 -123ZM3944 0 3756 -546H3911L4043 -152L3989 -153L4136 -546H4266L4412 -153L4358 -152L4490 -546H4646L4457 0H4327L4175 -422H4227L4074 0Z" fill="var(--logo,var(--brand))"/></svg></a><p>Stock, sales and books for businesses that move fast.</p></div>
-      <nav aria-label="Footer"><a href="#features">Features</a><a href="#flo">Flo</a><a href="/shopflow/">Shopflow</a><a href="/dropflow/">Dropflow</a><a href="#faq">FAQ</a><a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms of Use</a><a href="/changes.html">What changed</a><a href="mailto:stockflowapp.help@gmail.com">stockflowapp.help@gmail.com</a></nav>
-      <div class="copy"><span>© <span data-year>2026</span> StockFlow</span><span>Made for businesses in Nigeria</span></div>
+      <nav aria-label="Footer"><a href="#overview">Sales book</a><a href="#how">How it works</a><a href="#features">Features</a><a href="#flo">Flo</a><a href="/shopflow/">Shopflow</a><a href="/dropflow/">Dropflow</a><a href="#faq">FAQ</a><a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms of Use</a><a href="/changes.html">What changed</a><a href="mailto:stockflowapp.help@gmail.com">stockflowapp.help@gmail.com</a></nav>
+      <div class="copy"><a class="to-top" href="#top">Back to top ↑</a><span>© <span data-year>2026</span> StockFlow</span><span>Made for businesses in Nigeria</span></div>
     </div>
   </footer>
 
@@ -396,14 +497,17 @@
       F.Stage(day, {
         measure: function (W, H) {
           rw = road.clientWidth;
-          if (W > 800) {
-            var s = H < 520 ? (H - 92) / 874 : Math.min(H * .8 / 874, W * (H > W ? .4 : .3) / 415), y = 1 - (437 * s + H * .052) / H;
+          if (W > 800 || H <= 520 && W > H) {
+            var s = Math.min((H - (H <= 520 ? 102 : 170)) / 874, H * .8 / 874, W * .29 / 415), y = 1 - (437 * s + H * .052) / H;
             //       p  x    y       scale    tilt
-            rows = [[0, .75, y, s, 2, -24, 1], [.7, .71, y - .02, s * 1.03, 0, -7, 0], [2, .71, y - .02, s * 1.03, 0, 6, 0], [3, .71, y - .02, s * 1.03, 0, -6, 0], [4, .71, y - .02, s * 1.06, 0, 5, 0], [5, .71, y - .02, s * 1.03, 0, -8, 0]];
+            rows = [[0, .77, y, s, 2, -16, 1], [.7, .755, y - .012, s * 1.03, 0, -7, 0], [2, .755, y - .012, s * 1.03, 0, 6, 0], [3, .755, y - .012, s * 1.03, 0, -6, 0], [4, .755, y - .012, s * 1.06, 0, 5, 0], [5, .755, y - .012, s * 1.03, 0, -8, 0]];
             shop = W * (H < 520 ? .4 : .285) - rw * .47;
           } else {
-            var m = Math.min((H - 250) / 874, W * .78 / 415), y2 = 1 - (437 * m + 16) / H, hs = Math.min(W * .86 / 415, .84), b = $('.b0').offsetHeight;
-            rows = [[0, .5, (b + 112 + 437 * hs) / H, hs, 9, 0, 0], [.85, .5, y2, m, 0, 0, 0], [2, .5, y2, m, 0, 7, 0], [3, .5, y2, m, 0, -7, 0], [4, .5, y2, m, 0, 5, 0], [5, .5, y2, m, 0, 0, 0]];
+            var b = $('.b0').offsetHeight, hs = Math.min(W * .82 / 415, .8);
+            var top = Math.max.apply(null, $$('.beat:not(.b0)').map(function (el) { return el.offsetTop + el.offsetHeight; })) + 20;
+            var bottom = H - 78 - (parseFloat(getComputedStyle($('.pin-ui', day)).paddingBottom) || 0);
+            var m = Math.max(.14, Math.min((bottom - top) / 874, W * .78 / 415)), y2 = (top + bottom) / (2 * H);
+            rows = [[.36, .5, (b + 112 + 437 * hs) / H, hs, 9, 0, 0], [.85, .5, y2, m, 0, 0, 0], [2, .5, y2, m, 0, 7, 0], [3, .5, y2, m, 0, -7, 0], [4, .5, y2, m, 0, 5, 0], [5, .5, y2, m, 0, 0, 0]];
             shop = W * .5 - rw * .47;
           }
         },
@@ -439,9 +543,40 @@
       }, '1400px 0px');
 
       // The shelf
-      var shelf = $('#shelf'), push = $$('[data-push]');
-      push.forEach(function (b) { b.addEventListener('click', function () { shelf.scrollBy({ left: +b.getAttribute('data-push') * Math.min(shelf.clientWidth * .8, 660), behavior: F.reduce ? 'auto' : 'smooth' }); }); });
-      shelf.addEventListener('scroll', function () { push[0].disabled = shelf.scrollLeft < 8; push[1].disabled = shelf.scrollLeft > shelf.scrollWidth - shelf.clientWidth - 8; }, { passive: true });
+      var shelf = $('#shelf'), push = $$('[data-push]'), count = $('.push output');
+      var cards = $$('.item', shelf), offsets, current = 0;
+      function updateShelf() {
+        var x = shelf.scrollLeft, max = shelf.scrollWidth - shelf.clientWidth;
+        current = offsets.reduce(function (best, pos, i) { return Math.abs(x - pos) < Math.abs(x - offsets[best]) ? i : best; }, 0);
+        if (x >= max - 2) current = cards.length - 1;
+        push[0].disabled = x < 2;
+        push[1].disabled = x >= max - 2;
+        var label = (current + 1) + ' / ' + cards.length;
+        if (count.textContent !== label) count.textContent = label;
+      }
+      function measureShelf() {
+        offsets = cards.map(function (card) { return card.offsetLeft - cards[0].offsetLeft; });
+        updateShelf();
+      }
+      function slide(i) {
+        shelf.scrollTo({ left: offsets[clamp(i, 0, cards.length - 1)], behavior: F.reduce ? 'auto' : 'smooth' });
+      }
+      push.forEach(function (b) {
+        b.addEventListener('click', function () {
+          // At the end several cards may already be visible. Step to the preceding snap point.
+          var x = shelf.scrollLeft;
+          if (b.dataset.push === '1') slide(offsets.findIndex(function (left) { return left > x + 2; }));
+          else slide(offsets.filter(function (left) { return left < x - 2; }).length - 1);
+        });
+      });
+      shelf.addEventListener('keydown', function (e) {
+        if (e.target !== shelf) return;
+        var action = { ArrowLeft: 0, ArrowRight: 1 }[e.key];
+        if (action !== undefined) { e.preventDefault(); push[action].click(); }
+      });
+      shelf.addEventListener('scroll', updateShelf, { passive: true });
+      measureShelf();
+      new ResizeObserver(measureShelf).observe(shelf);
       $$('.sw').forEach(function (b) { b.addEventListener('click', function () { b.setAttribute('aria-checked', b.getAttribute('aria-checked') !== 'true'); }); });
       var pick = function (set) { set.forEach(function (b) { b.addEventListener('click', function () { set.forEach(function (o) { o.setAttribute('aria-pressed', o === b); }); }); }); };
       pick($$('.who button'));
@@ -450,8 +585,20 @@
       var A = ['Two people. Mr. Bello owes ₦24,000 and is 2 days late. Chioma’s Kitchen owes ₦8,500, due in 5 days.', 'You made ₦184,500 from 12 sales, up 16% on yesterday. Profit is ₦25,582. Rice 50kg brought in the most.', 'Done. Coca-Cola 50cl went from 96 to 120 pieces. Tap Undo if that’s not right.'], asks = $$('#asks button'), chat = $('#chat'), wait = 0;
       pick(asks);
       asks.forEach(function (b, i) { b.addEventListener('click', function () {
-        clearTimeout(wait); chat.innerHTML = '<p class="me"></p><p class="it">…</p>'; chat.firstChild.textContent = b.textContent;
-        wait = setTimeout(function () { chat.lastChild.textContent = A[i]; }, F.reduce ? 0 : 650);
+        clearTimeout(wait); chat.innerHTML = '<p class="me"></p><p class="it thinking">…</p>'; chat.firstChild.textContent = b.textContent;
+        wait = setTimeout(function () {
+          var answer = chat.lastChild;
+          answer.classList.remove('thinking');
+          answer.textContent = A[i];
+          if (i !== 2) return;
+          var undo = document.createElement('button');
+          undo.type = 'button'; undo.textContent = 'Undo';
+          undo.addEventListener('click', function () {
+            answer.textContent = 'Undone. Coca-Cola 50cl is back to 96 pieces.';
+            b.focus({ preventScroll: true });
+          });
+          answer.appendChild(undo);
+        }, F.reduce ? 0 : 420);
       }); });
     })();
   </script>
@@ -744,7 +891,7 @@
       // Curious: every few seconds it looks somewhere new: at something on the page, a random spot,
       // or back at you, sometimes with a small head tilt.
       var flo = document.getElementById('flo');
-      var sights = Array.prototype.slice.call(flo.querySelectorAll('.ask, h2, .flo-points b'));
+      var sights = Array.prototype.slice.call(flo.querySelectorAll('.asks button, h2, .can b'));
       var pointerUntil = 0, inView = false, curiousTimer = 0;
       function wonder() {
         clearTimeout(curiousTimer);
@@ -769,7 +916,7 @@
       });
       face.addEventListener('pointerdown', function () { cheer(performance.now()); });
       sights.forEach(function (el) {
-        if (el.classList.contains('ask')) el.addEventListener('pointerenter', function () { cheer(performance.now()); });
+        if (el.matches('.asks button')) el.addEventListener('click', function () { cheer(performance.now()); });
       });
 
       // Blinks at uneven moments, sometimes twice.
