@@ -11,8 +11,7 @@
   <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="legal.css">
 </head>
-<body>
-  <div class="pool" aria-hidden="true"><i></i><i></i><i></i></div>
+<body id="top">
   <a class="skip" href="#content">Skip to the changes</a>
   <header class="nav"><div>
     <a class="logo" href="./" aria-label="StockFlow home"><svg viewBox="24 12 52 76" aria-hidden="true"><g fill="none" stroke-width="11"><path d="M64 38V34Q64 22 52 22H48Q36 22 36 34V38Q36 50 48 50" stroke="currentColor"/><path d="M52 50Q64 50 64 62V66Q64 78 52 78H48Q36 78 36 66V62" stroke="var(--green)"/></g></svg><span>stock<span class="flow">flow</span></span></a>
@@ -24,7 +23,8 @@
     <p>Every change to our Privacy Policy and Terms of Use, newest first.</p>
   </section>
   <main id="content">
-    <article class="doc">
+    <nav class="versions" aria-label="Versions"><a href="#v2">Version 2</a><a href="#v1">Version 1</a></nav>
+    <article class="doc changes">
     <p>We list every change here, however small. For an important change, we also tell you in the app at least 14 days before it takes effect. The apps show the version number of the page you agreed to.</p>
 
     <!--
@@ -89,6 +89,7 @@
     </section>
 
     <p class="muted">Questions about a change? Email <a href="mailto:stockflowapp.help@gmail.com">stockflowapp.help@gmail.com</a>.</p>
+    <a class="back" href="#top">↑ Back to top</a>
     </article>
   </main>
   <footer><span>Contact: <a href="mailto:stockflowapp.help@gmail.com">stockflowapp.help@gmail.com</a></span><span><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · © 2026 StockFlow</span></footer>

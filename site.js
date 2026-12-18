@@ -79,11 +79,25 @@
   function Stage(root, opt) {
     var pin = $('.pin', root), ui = $('.pin-ui', root), beats = $$('.beat', root), n = beats.length - 1;
     var W, H, top, span, seen = false, raf = 0, at = -1, last = -1;
+    var tour = $('.chapters, .route', root), start = $('.start-tour', root);
+    var stops = $$('button', tour);
+    function jump(step) {
+      var target = top + span * step / n;
+      var adjacent = Math.abs(target - scrollY) <= span / n * 1.25;
+      scrollTo({ top: target, behavior: !reduce && adjacent ? 'smooth' : 'auto' });
+    }
+    start.addEventListener('click', function () { jump(1); });
+    stops.forEach(function (button, i) {
+      button.addEventListener('click', function () { jump(i + 1); });
+    });
     function measure() {
       W = pin.clientWidth; H = ui.clientHeight;
       var r = root.getBoundingClientRect();
       top = r.top + scrollY; span = Math.max(1, r.height - pin.offsetHeight);
+      // Size the phone for the longest caption, then take inactive steps out of layout.
+      root.classList.add('measuring');
       if (opt.measure) opt.measure(W, H);
+      root.classList.remove('measuring');
       last = -1;
       draw();
     }
@@ -95,15 +109,24 @@
       last = p;
       var b = beats[now];
       if (now !== at) {
+        var entering = document.activeElement === start, leaving = tour.contains(document.activeElement);
+        tour.hidden = now === 0;
+        stops.forEach(function (button, i) {
+          if (i + 1 === now) button.setAttribute('aria-current', 'step');
+          else button.removeAttribute('aria-current');
+          button.classList.toggle('past', i + 1 < now);
+        });
         if (at >= 0) beats[at].classList.remove('on');
         b.classList.add('on');
+        if (entering && now) stops[now - 1].focus({ preventScroll: true });
+        if (leaving && !now) start.focus({ preventScroll: true });
         at = now;
         if (opt.beat) opt.beat(now, b);
       }
       // Keep a readable caption even when scrolling stops exactly between beats.
       var d = p - now;
-      b.style.opacity = 1 - .45 * ease(clamp((Math.abs(d) - .32) / .18, 0, 1));
-      if (!reduce) b.style.transform = 'translate3d(0,' + (d * -44).toFixed(1) + 'px,0)';
+      b.style.opacity = 1 - .18 * ease(clamp((Math.abs(d) - .32) / .18, 0, 1));
+      if (!reduce) b.style.transform = 'translate3d(0,' + (d * -20).toFixed(1) + 'px,0)';
       opt.draw(p, n, W, H);
     }
     function frame() { raf = 0; if (seen) draw(); }
@@ -194,6 +217,47 @@
     document.addEventListener('visibilitychange', sync);
   }
 
+  function navigation() {
+    var nav = $('#nav'), button = $('.menu', nav), links = $$('.nav-links a', nav);
+    var small = matchMedia('(max-width: 1040px)');
+    function expand(open) { button.setAttribute('aria-expanded', open); }
+    button.hidden = false;
+    button.addEventListener('click', function () { expand(button.getAttribute('aria-expanded') !== 'true'); });
+    document.addEventListener('click', function (e) { if (!button.contains(e.target)) expand(false); });
+    document.addEventListener('focusin', function (e) { if (!nav.contains(e.target)) expand(false); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
+        expand(false); button.focus();
+      }
+    });
+    // Rebuild both observation bands after rotation. Their pixel margins depend on viewport height.
+    var tone, active, height, compact;
+    function observe() {
+      if (compact === small.matches && Math.abs(height - innerHeight) < 80) return;
+      height = innerHeight;
+      if (compact !== small.matches) expand(false);
+      compact = small.matches;
+      if (tone) { tone.disconnect(); active.disconnect(); }
+      function band(y) { return { rootMargin: -y + 'px 0px ' + (y + 1 - height) + 'px 0px' }; }
+      var dark = new Set();
+      tone = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) dark.add(e.target); else dark.delete(e.target); });
+        nav.classList.toggle('dark', dark.size > 0);
+      }, band(44));
+      $$('[data-nav]').forEach(function (el) { tone.observe(el); });
+      active = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          var a = $('.nav-links a[href="#' + e.target.id + '"]', nav);
+          if (e.isIntersecting) a.setAttribute('aria-current', 'location');
+          else a.removeAttribute('aria-current');
+        });
+      }, band(Math.round(height * .32)));
+      links.forEach(function (a) { active.observe($(a.hash)); });
+    }
+    observe();
+    addEventListener('resize', observe);
+  }
+
   /* ---- Small things ---- */
   function ready() {
     $$('.greet').forEach(function (g) { $('span', g).textContent = Season.greeting; });
@@ -210,24 +274,29 @@
     $$('[data-year]').forEach(function (y) { y.textContent = new Date().getFullYear(); });
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -10% 0px', threshold: .12 });
     $$('.rise, [data-in]').forEach(function (e) { io.observe(e); });
-    // The bar turns dark over the dark sections (data-nav="dark").
-    var nav = $('#nav'), dark = [], tone = function () { nav.classList.toggle('dark', dark.length > 0); };
-    var dio = new IntersectionObserver(function (es) { es.forEach(function (e) { var i = dark.indexOf(e.target); if (e.isIntersecting && i < 0) dark.push(e.target); else if (!e.isIntersecting && i > -1) dark.splice(i, 1); }); tone(); }, { rootMargin: '-44px 0px ' + (45 - innerHeight) + 'px 0px' });
-    $$('[data-nav]').forEach(function (e) { dio.observe(e); });
+    navigation();
     // The parcel moves along the order as the section passes by.
     $$('.order').forEach(function (o) {
-      var line = $('.parcel-line', o), parcel = $('.pc', o);
+      var line = $('.parcel-line', o), parcel = $('.pc', o), stops = $$('.stop', o);
       follow(o, function (k) {
         var progress = reduce ? 1 : k.toFixed(3);
         line.style.setProperty('--k', progress);
         parcel.style.setProperty('--k', progress);
+        stops.forEach(function (el, i) { el.classList.toggle('reached', progress >= i / (stops.length - 1)); });
       }, .82, .34);
     });
     // Smooth jumps to a section, unless motion is turned down.
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return;
       var t = document.getElementById(a.getAttribute('href').slice(1)); if (!t) return;
-      e.preventDefault(); t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); history.replaceState(null, '', a.getAttribute('href'));
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.defaultPrevented) return;
+      e.preventDefault();
+      // Don't run through a whole pinned animation to reach the form or footer.
+      var far = Math.abs(t.getBoundingClientRect().top) > innerHeight * 2;
+      t.scrollIntoView({ behavior: reduce || far ? 'auto' : 'smooth' });
+      if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1');
+      t.focus({ preventScroll: true });
+      history.replaceState(null, '', a.hash);
     });
   }
   /* Beta sign-in and What's new sit far down the page, so their scripts load on the way there.
@@ -252,6 +321,7 @@
     var ask = function () { if (on && !q) q = requestAnimationFrame(run); };
     addEventListener('scroll', ask, { passive: true });
     new IntersectionObserver(function (e) { on = e[0].isIntersecting; ask(); }, { rootMargin: '20% 0px' }).observe(el);
+    addEventListener('resize', ask);
     run();
   }
   window.Flow = { Season: Season, Phone: Phone, Stage: Stage, pose: pose, place: place, follow: follow, near: near, idle: idle, clamp: clamp, mix: mix, ease: ease, reduce: reduce, $: $, $$: $$ };
